@@ -1,0 +1,30 @@
+{
+  "name": "no-detours",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/build.mjs --dev",
+    "build": "node scripts/build.mjs",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "check": "biome check . && npm run typecheck && npm test",
+    "watch": "node --watch-path=src scripts/build.mjs --dev"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/firefox-webext-browser": "143.0.1",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "typescript": "7.1.2"
+  },
+  "allowScripts": {
+    "esbuild": true
+  }
+}
