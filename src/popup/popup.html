@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="color-scheme" content="light dark">
+    <title>No Detours</title>
+    <link rel="stylesheet" href="popup.css">
+    <script defer src="popup.js"></script>
+  </head>
+  <body>
+    <header>
+      <img src="icon.svg" width="36" height="36" alt="">
+      <div>
+        <h1>No Detours</h1>
+        <p>Browse what you came for.</p>
+      </div>
+    </header>
+    <main>
+      <label id="site">
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+        >
+          <path d="M1.5 1.5h4L14.5 14.5h-4zM1.5 14.5 7 8.3M9 7.7l5.5-6.2" stroke-width="1.4" />
+        </svg>
+        <span id="state">Enable on X</span>
+        <input type="checkbox" id="enabled" aria-label="Enable on X" disabled>
+      </label>
+      <fieldset id="features" disabled>
+        <legend>Settings for X</legend>
+        <section id="timeline"><h2>Timeline</h2></section>
+        <section id="interface"><h2>Interface</h2></section>
+      </fieldset>
+    </main>
+    <p role="alert" hidden></p>
+  </body>
+</html>
