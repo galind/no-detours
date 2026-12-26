@@ -195,11 +195,13 @@
   }
 }
 
-/* The same secondary column can host a live chat, transcript or queue. */
-[data-nd-youtube="watch"]
+/* The watch page can appear before its route event and outlive its URL.
+   Keep the rail, player width and end screens stable for that whole interval. */
+[data-nd-youtube]
   ytd-watch-flexy
   :is(#related, ytd-watch-next-secondary-results-renderer, ytd-merch-shelf-renderer),
-[data-nd-youtube="watch"]
+[data-nd-youtube]
+  ytd-watch-flexy
   #movie_player:not(.ad-showing, .ad-interrupting)
   :is(
     .ytp-videowall-still,
@@ -214,7 +216,7 @@
 
 /* Only collapse a known recommendations column when no panel needs it.
    Keep the player's native height cap and let YouTube resize the video. */
-[data-nd-youtube="watch"]
+[data-nd-youtube]
   ytd-watch-flexy[is-two-columns_]:not([theater], [fullscreen])
   > #columns:has(> #secondary #related):not(
     :has(

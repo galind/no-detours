@@ -94,6 +94,63 @@ test("Home stays quiet through loading and delayed page swaps", { timeout: 30000
   );
 });
 
+test("Search, Subscriptions and videos stay filtered between page swaps", {
+  timeout: 30000,
+}, async (t) => {
+  const { yt, shown, resize } = await youtube(t);
+  await resize(1440);
+  const results = "/results?search_query=demo";
+  const subs = "/feed/subscriptions";
+  await yt(`go("${results}");
+    const watch = document.querySelector("ytd-watch-flexy");
+    const grid = document.querySelector("#contents");
+    grid.append(document.querySelector("#ranked-shelf").content.cloneNode(true));
+    grid.insertAdjacentHTML("beforeend", '<ytd-rich-item-renderer id="upload"><a href="/watch?v=one">Upload</a></ytd-rich-item-renderer>')`);
+
+  const checkBrowse = async (path) => {
+    if (path === results) {
+      await shown(true, "hit", "filters");
+      await shown(false, "sponsor", "reel", "extra");
+    } else {
+      await shown(true, "latest", "upload");
+      await shown(false, "ranked", "sub-shorts");
+    }
+  };
+  const checkWatch = async () => {
+    await shown(true, "video", "next", "captions");
+    await shown(false, "related", "wall", "card");
+    assert.equal(await yt('document.querySelector("#secondary").offsetWidth'), 0);
+  };
+  const changeRoute = (path) =>
+    yt(`history.pushState(null, "", "${path}");
+      document.dispatchEvent(new Event("yt-page-data-updated"))`);
+  for (const [from, to] of [
+    [results, subs],
+    [subs, results],
+  ]) {
+    // A previous page can stay visible while the destination is loading.
+    await changeRoute(to);
+    await checkBrowse(from);
+    await yt("render()");
+    await checkBrowse(to);
+
+    // On entry the player can render before YouTube signals the new route.
+    await yt(`document.dispatchEvent(new Event("yt-navigate-start"));
+      history.pushState(null, "", "/watch?v=one");
+      document.querySelector("ytd-page-manager > :not([hidden])").hidden = true;
+      watch.hidden = false`);
+    await checkWatch();
+    await yt("render()");
+    await checkWatch();
+
+    // On exit the URL can change while the old player is still visible.
+    await changeRoute(to);
+    await checkWatch();
+    await yt("render()");
+    await checkBrowse(to);
+  }
+});
+
 test("Signed-out Home, search, watch and Back", { timeout: 30000 }, async (t) => {
   const { yt, load, resize, shown, key } = await youtube(t);
   await t.test(
