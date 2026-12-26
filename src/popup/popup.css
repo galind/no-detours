@@ -1,0 +1,290 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fffefb, #222320);
+  --ink: light-dark(#24241e, #faf9ee);
+  --muted: light-dark(#6a6b63, #bcbbb2);
+  --rule: light-dark(#e4e3da, #3d3e37);
+  --wash: light-dark(#f0efe9, #33342f);
+  --selected: light-dark(var(--paper), #53544e);
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    14px / 1.35 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.012em;
+}
+
+body {
+  width: 324px;
+  margin: 0;
+  padding-inline: 20px;
+}
+
+main {
+  min-height: 280px;
+}
+
+header,
+#site,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+header,
+#site {
+  border-bottom: 1px solid var(--rule);
+}
+
+header {
+  min-height: 62px;
+}
+
+h1,
+h2,
+h3,
+p,
+fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+h1 {
+  font:
+    500 21px / 1.15 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.04em;
+  word-spacing: 0.04em;
+}
+
+svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+button {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+#info {
+  color: var(--muted);
+  margin: 0 -8px 0 auto;
+}
+
+button:hover {
+  background: var(--wash);
+}
+
+#site {
+  min-height: 59px;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+
+label,
+input {
+  cursor: pointer;
+}
+
+#enabled {
+  appearance: none;
+  background: light-dark(#8a8b8d, #74767a);
+  margin: 0 0 0 auto;
+  width: 38px;
+  height: 22px;
+  padding: 2px;
+  border: 0;
+  border-radius: 20px;
+}
+
+#enabled:checked {
+  background: var(--ink);
+}
+
+#enabled::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 1px 2px #0001;
+}
+
+#enabled:checked::before {
+  transform: translateX(16px);
+}
+
+fieldset {
+  min-width: 0;
+}
+
+#features {
+  padding: 10px 0 14px;
+}
+
+#features:disabled {
+  opacity: 0.62;
+}
+
+label:has(:disabled),
+input:disabled {
+  cursor: default;
+}
+
+.row {
+  font-size: 13.5px;
+  min-height: 45px;
+}
+
+.row fieldset {
+  display: flex;
+  width: 146px;
+  margin-left: auto;
+  padding: 3px;
+  background: var(--wash);
+  border-radius: 9px;
+}
+
+.row label {
+  flex: 1;
+  position: relative;
+}
+
+/* The radio covers the entire segment and retains native arrow key behavior. */
+.row input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.row label span {
+  display: grid;
+  place-items: center;
+  min-height: 26px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.row input:where(:enabled):hover + span {
+  color: var(--ink);
+}
+
+.row input:checked + span {
+  font-weight: 560;
+  color: var(--ink);
+  background: var(--selected);
+  box-shadow:
+    0 1px 3px #0001,
+    0 0 0 1px #0000000c;
+}
+
+button:focus-visible,
+#enabled:focus-visible,
+.row input:focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+#details {
+  padding-bottom: 20px;
+}
+
+#details header {
+  gap: 5px;
+}
+
+#back {
+  margin-left: -8px;
+}
+
+h2 {
+  font-size: 14px;
+  font-weight: 620;
+}
+
+h3 {
+  margin-top: 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+[role="alert"] {
+  margin: 0 0 14px;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:focus-within #enabled::before {
+    transition: transform 140ms ease-out;
+  }
+}
+
+@media (pointer: coarse) {
+  body {
+    max-width: 100vw;
+  }
+  button {
+    width: 44px;
+    height: 44px;
+  }
+  .row {
+    min-height: 52px;
+  }
+  .row label span {
+    min-height: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  #enabled {
+    appearance: auto;
+  }
+  #enabled::before {
+    display: none;
+  }
+  .row input:checked + span {
+    border: 2px solid Highlight;
+  }
+  #features:disabled {
+    opacity: 1;
+    color: GrayText;
+  }
+}

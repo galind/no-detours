@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>X fixture</title>
+    <style>
+    :root {
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0;
+    }
+    [data-app-frame] {
+      --x-main-column-width: 600px;
+      max-width: 1024px;
+      margin-inline: auto;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 72px minmax(0, var(--x-main-column-width));
+      justify-content: center;
+    }
+    nav a {
+      display: block;
+    }
+    .columns {
+      display: grid;
+      min-width: 0;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    main {
+      max-width: var(--x-main-column-width);
+      width: 100%;
+      min-width: 0;
+      margin-inline: auto;
+    }
+    article {
+      min-height: 120px;
+    }
+    aside {
+      display: none;
+    }
+    @media (width < 40rem) {
+      .shell {
+        display: block;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+      }
+    }
+    @media (min-width: 64rem) {
+      .shell {
+        grid-template-columns: 72px minmax(0, 1fr);
+      }
+      .columns {
+        grid-template-columns: var(--x-main-column-width) minmax(0, 1fr);
+      }
+      aside {
+        display: block;
+      }
+    }
+    @media (min-width: 80rem) {
+      [data-app-frame] {
+        max-width: 1280px;
+      }
+      .shell {
+        grid-template-columns: 256px minmax(0, 1fr);
+      }
+    }
+    </style>
+  </head>
+  <body>
+    <div data-app-frame>
+      <div class="shell">
+        <nav data-app-frame-nav aria-label="Primary">
+          <a href="/home">Home</a><a href="/explore">Explore</a>
+          <a href="/i/bookmarks">Bookmarks</a><a href="/i/lists">Lists</a>
+          <a href="/notifications">Notifications</a><a href="/i/chat">Chat</a>
+          <a href="/example">Profile</a><a href="/compose/post">Post</a>
+          <a href="/i/grok" id="ai">Grok</a><a href="/i/history" id="history-link">History</a>
+        </nav>
+        <div class="columns">
+          <main>
+            <header data-page-header>
+              <div role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  data-pinned-timeline="for-you"
+                  aria-selected="true"
+                  id="for"
+                >
+                  For you
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  data-pinned-timeline="following"
+                  aria-haspopup="menu"
+                  aria-selected="false"
+                  id="follow"
+                >
+                  Following
+                </button>
+                <button type="button" role="tab" aria-selected="false" id="list">Design</button>
+              </div>
+            </header>
+            <ul id="feed">
+              <li data-index="0">
+                <article id="ordinary">
+                  <span data-testid="socialContext">Alex reposted</span>
+                  <p data-testid="tweetText">Suggested for you. Who to follow. Ad.</p>
+                  <!-- biome-ignore lint/a11y/useSemanticElements: model X action markup -->
+                  <div role="group">
+                    <button
+                      type="button"
+                      data-engagement-action="reply"
+                      id="reply"
+                      aria-label="3 Replies. Reply"
+                    >
+                      <svg aria-hidden="true" width="12" height="12"></svg
+                      ><span class="x-animated-count-visual" id="number">3</span>
+                    </button>
+                    <button type="button" data-testid="like" id="like">
+                      <svg aria-hidden="true" width="12" height="12"></svg
+                      ><span id="likes">42</span>
+                    </button>
+                  </div>
+                </article>
+              </li>
+              <li data-index="1" id="ad">
+                <div data-testid="placementTracking"><article>Promoted</article></div>
+              </li>
+              <li data-index="2" id="suggested">
+                <article><span data-testid="socialContext">Suggested for you</span></article>
+              </li>
+              <li data-index="3" id="discover">
+                <div><h2>Discover more</h2></div>
+                <article>Related</article>
+              </li>
+              <li data-index="4" id="ordinary-end"><article>Another post</article></li>
+            </ul>
+          </main>
+          <aside>
+            <!-- biome-ignore lint/a11y/useSemanticElements: model X search markup -->
+            <form role="search"><input type="search" aria-label="Search" id="search"></form>
+            <section id="news">
+              <h2>Today’s News</h2>
+              <a href="/i/news/1">Headline</a>
+            </section>
+            <section id="trends">
+              <h2>What’s happening</h2>
+              <a href="/i/trending/1">Topic</a>
+            </section>
+            <section id="people">
+              <div data-who-to-follow><h2>Who to follow</h2></div>
+            </section>
+            <section id="offer"><a href="/i/premium_sign_up">Subscribe</a></section>
+            <section id="filters">
+              <a href="/search-advanced">Search filters</a>
+              <a href="/search?q=example">Try another search</a>
+            </section>
+            <section id="login">
+              <h2>Sign in</h2>
+              <a href="/i/jf/onboarding/web">Log in</a>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <script>
+    const root = document.documentElement;
+    // X returns focus to the trigger after the menu's exit animation.
+    function dismiss(menu) {
+      if (!menu || menu.dataset.closing) return;
+      menu.dataset.closing = "true";
+      const owner = document.getElementById(menu.getAttribute("aria-labelledby"));
+      setTimeout(() => {
+        menu.remove();
+        if (owner?.isConnected && document.activeElement === document.body) owner.focus();
+        root.dataset.closed = "true";
+      }, 120);
+    }
+    const select = (tab) => {
+      for (const item of document.querySelectorAll('[role="tab"]'))
+        item.ariaSelected = String(tab === item);
+    };
+    document.addEventListener("click", (event) => {
+      if (event.target.role === "tab") {
+        select(event.target);
+        event.target.focus();
+      }
+      if (event.target.id === "reply") root.dataset.reply = "opened";
+    });
+    root.dataset.opens = "0";
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") dismiss(event.target.closest('[role="menu"]'));
+      if (event.key !== "ArrowDown" || event.target.id !== "follow") return;
+      root.dataset.opens = String(Number(root.dataset.opens) + 1);
+      const menu = document.createElement("div");
+      delete root.dataset.closed;
+      menu.role = "menu";
+      menu.dataset.slot = "xds-menu-content";
+      menu.setAttribute("aria-labelledby", "follow");
+      document.body.append(menu);
+      setTimeout(() => {
+        for (const name of ["Popular", "Recent"]) {
+          const item = document.createElement("button");
+          item.role = "menuitemradio";
+          item.textContent = name;
+          item.ariaChecked = String(name === (root.dataset.order || "Popular"));
+          item.onclick = () => {
+            root.dataset.order = name;
+            dismiss(menu);
+          };
+          menu.append(item);
+        }
+        if (
+          !menu.dataset.closing &&
+          (document.activeElement === document.body || document.activeElement === event.target)
+        )
+          menu.firstElementChild.focus();
+      }, 30);
+    });
+    </script>
+  </body>
+</html>
