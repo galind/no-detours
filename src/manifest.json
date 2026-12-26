@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "No Detours",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Browse what you came for. Open X on Following and use YouTube without the Home feed, recommended videos or Shorts promotions.",
   "browser_specific_settings": {
     "gecko": {
