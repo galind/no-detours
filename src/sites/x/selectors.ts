@@ -1,4 +1,8 @@
 // Behavioral selectors only. Purely visual rules live together in x.css.
+const disclosure =
+  'article a[href]:has(+ button :is(use[href="#icon-more-dots-hor"], [data-icon="icon-more-dots-hor"]))';
+const social = '[data-testid="socialContext"]';
+
 export const ui = {
   tabs: 'main header[data-page-header] [role="tablist"], :is([data-testid="primaryColumn"], [data-testid="TopNavBar"]) nav [role="tablist"]',
   tab: '[role="tab"]',
@@ -10,9 +14,10 @@ export const ui = {
   menu: '[data-slot="xds-menu-content"], [data-testid="Dropdown"], [data-testid="sheetDialog"], [role="menu"]',
   choice: '[role="menuitemradio"], [role="menuitem"], [role="radio"]',
   checked: '[aria-checked="true"], [aria-selected="true"]',
-  marker:
-    'h2, [data-testid="socialContext"], article a[href]:has(+ button :is(use[href="#icon-more-dots-hor"], [data-icon="icon-more-dots-hor"]))',
-  social: '[data-testid="socialContext"]',
+  // Include marked nodes so recycled labels are rechecked even after they change roles.
+  marker: `h2, ${social}, ${disclosure}, [data-nd-ad], [data-nd-suggested]`,
+  social,
+  disclosure,
   heading: "h2",
   row: 'li[data-index], [data-testid="cellInnerDiv"]',
   post: 'article, [data-testid="tweet"]',

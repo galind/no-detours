@@ -270,6 +270,67 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
   );
 });
 
+test("Incremental rendering and recycled timeline labels", { timeout: 30000 }, async (t) => {
+  const { evaluate, page } = await firefox(t, html);
+  const x = (e) => evaluate(page, e);
+  await until(() => x('document.documentElement.dataset.closed==="true"'), "Home ready");
+  const shown = (id) =>
+    x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
+  await t.test("the disclosure and More button can appear in separate renders", async () => {
+    await x(
+      `document.getElementById("feed").insertAdjacentHTML("beforeend",'<li data-index="5" id="ad-row"><article><a href="/example">Ad</a><button type="button"></button></article></li>')`,
+    );
+    assert.equal(await shown("ad-row"), true);
+    await x(
+      `document.querySelector("#ad-row button").innerHTML='<svg data-icon="icon-more-dots-hor"></svg>'`,
+    );
+    assert.equal(await shown("ad-row"), false);
+    await x('document.querySelector("#ad-row a").href="/example/status/1"');
+    assert.equal(await shown("ad-row"), true);
+    await x('document.querySelector("#ad-row a").href="/example"');
+    assert.equal(await shown("ad-row"), false);
+    await x('document.querySelector("#ad-row button").remove()');
+    assert.equal(await shown("ad-row"), true);
+  });
+  await t.test("a label reused as post text no longer hides the post", async () => {
+    assert.equal(await shown("suggested"), false);
+    await x('document.querySelector("#suggested span").dataset.testid="tweetText"');
+    assert.equal(await shown("suggested"), true);
+    await x(
+      'document.querySelector("#discover article").append(document.querySelector("#discover h2"))',
+    );
+    assert.equal(await shown("discover"), true);
+  });
+  await t.test(
+    "one thousand row updates preserve posts, scroll position and sort state",
+    async () => {
+      await x(`const batch = document.createElement('ul');
+      batch.id = "batch";
+      batch.innerHTML='<li data-index="0"><article><span data-testid="socialContext">Alex reposted</span></article></li>'.repeat(50);
+      document.querySelector("main").append(batch);
+      scrollTo(0,200);`);
+      const scroll = await x("scrollY");
+      assert.ok(scroll > 0);
+      for (let n = 0; n < 20; n++) {
+        await x(`document.querySelectorAll("#batch span").forEach((label,i)=>{
+        label.closest("li").dataset.index=String(${n * 50}+i);
+        label.firstChild.data = (i+${n})%5===0 ? "Suggested for you" : "Lee reposted";
+      })`);
+        assert.equal(await x('document.querySelectorAll("#batch [data-nd-suggested]").length'), 10);
+        assert.equal(
+          await x(
+            'Array.from(document.querySelectorAll("#batch article")).filter(post=>post.checkVisibility()).length',
+          ),
+          40,
+        );
+      }
+      assert.equal(await x("scrollY"), scroll);
+      assert.equal(await x("document.documentElement.dataset.opens"), "1");
+      assert.equal(await x('document.querySelector("#batch li:last-child").dataset.index'), "999");
+    },
+  );
+});
+
 test("Dark theme, missing sort control, unrelated menu and legacy tabs", {
   timeout: 30000,
 }, async (t) => {
