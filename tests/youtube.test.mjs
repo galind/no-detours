@@ -307,41 +307,110 @@ test("Signed-out Home, search, watch and Back", { timeout: 30000 }, async (t) =>
   });
 });
 
+async function subscriptions(t, dark = false) {
+  const browser = await youtube(t, dark);
+  const { yt } = browser;
+  await yt(`go("/feed/subscriptions");
+    document.querySelector("#empty").hidden = true;
+    const list = document.querySelector("#contents");
+    const ranked = document.querySelector("#ranked-shelf").content.firstElementChild.cloneNode(true);
+    const uploads = Array.from({length: 21}, (_, i) => {
+      const card = document.createElement("ytd-rich-item-renderer");
+      const link = document.createElement("a");
+      link.href = "/watch?v=" + (i + 1);
+      link.textContent = "Most relevant " + (i + 1);
+      card.append(link);
+      return card;
+    })`);
+  const rows = () =>
+    yt(
+      "Object.values(Object.groupBy(uploads, card => card.offsetTop)).map(row => row.length).join()",
+    );
+  return { ...browser, rows };
+}
+
+test("Subscriptions fills the first row across a ranked shelf after four uploads", {
+  timeout: 30000,
+}, async (t) => {
+  const { yt, shown, resize, key, panel, rows } = await subscriptions(t, true);
+  await resize(2560);
+  await yt(`list.style.marginInlineStart = "72px";
+    list.append(...uploads);
+    uploads[3].firstChild.focus()`);
+  // Compare every original upload's position with the uninterrupted grid.
+  const positions = () =>
+    yt("JSON.stringify(uploads.map(card => [card.offsetLeft, card.offsetTop]))");
+  const uninterrupted = await positions();
+  await yt("uploads[3].after(ranked)");
+  const checkGrid = async () => {
+    assert.equal(await rows(), "7,7,7");
+    assert.equal(await positions(), uninterrupted);
+    await shown(false, "ranked", "ranked-title", "show-more-button");
+    await shown(true, "latest", "all");
+  };
+  await checkGrid();
+  assert.ok(await yt("document.activeElement === uploads[3].firstChild"));
+  await key("\uE004");
+  assert.ok(await yt("document.activeElement === uploads[4].firstChild"));
+  await yt('go("/watch?v=5")');
+  await shown(true, "video");
+  await yt("history.back()");
+  await until(() => yt("list.checkVisibility()"), "Back to Subscriptions");
+  await checkGrid();
+  await panel('browser.storage.local.set({"youtube.enabled":false})');
+  await until(() => yt("!document.documentElement.dataset.ndYoutube"), "Disabled");
+  await shown(true, "ranked", "ranked-title", "show-more-button");
+  await panel('browser.storage.local.set({"youtube.enabled":true})');
+  await until(() => yt("!!document.documentElement.dataset.ndYoutube"), "Enabled");
+  await checkGrid();
+});
+
+test("Subscriptions keeps unfamiliar shelves and waits for a regular upload", {
+  timeout: 30000,
+}, async (t) => {
+  const { yt, shown } = await subscriptions(t);
+  await yt(`const card = uploads[0];
+    card.hidden = true;
+    list.append(ranked, card, document.querySelector("#other-shelves").content.cloneNode(true))`);
+  await shown(true, "ranked");
+  await yt("card.hidden = false");
+  await shown(false, "ranked");
+  await shown(true, "events", "collection-shelf", "more");
+  // A single action is insufficient. Wait for the paired expansion controls.
+  await yt(`document.querySelector("#more-actions").insertAdjacentHTML("beforeend",
+    '<div hidden><button-view-model><button>Mostrar menos</button></button-view-model></div>')`);
+  await shown(false, "more");
+  await yt('document.querySelector("#more").append(document.querySelector("#all"))');
+  await shown(true, "more", "all");
+  await yt("card.remove()");
+  await shown(true, "ranked");
+});
+
 test("Subscriptions keeps uploads in order without gaps from hidden shelves", {
   timeout: 30000,
 }, async (t) => {
-  const { yt, shown, panel, resize } = await youtube(t);
-  await yt(`go("/feed/subscriptions");
-    const list = document.querySelector("#contents");
-    list.append(document.querySelector("#ranked-shelf").content.cloneNode(true))`);
+  const { yt, shown, panel, resize, rows } = await subscriptions(t);
+  await yt("list.append(ranked)");
   // Keep the only available videos until YouTube mounts the regular grid.
   await shown(true, "latest", "all", "ranked", "show-more-button");
-  await yt(`document.querySelector("#empty").hidden = true;
-    document.querySelector("#show-more-button").focus();
-    for (let i=0; i<21; i++) {
-      const card = document.createElement("ytd-rich-item-renderer");
-      const link = document.createElement("a");
-      link.href="/watch?v="+i;
-      link.textContent="Most relevant "+i;
-      card.append(link);
-      list.append(card);
-    }
-    list.lastElementChild.firstChild.id="last"`);
+  await yt(`document.querySelector("#show-more-button").focus();
+    list.append(...uploads.slice(0, 4))`);
   await shown(true, "ranked");
-  await yt('document.querySelector("#last").focus()');
+  assert.equal(await yt("document.activeElement.id"), "show-more-button");
+  await yt("uploads[3].firstChild.focus()");
   await shown(false, "ranked", "show-more-button");
+  await yt("list.append(ranked)");
+  await shown(false, "ranked");
+  await yt(`list.append(...uploads.slice(4));
+    list.lastElementChild.firstChild.id = "last";
+    document.querySelector("#last").focus()`);
   await shown(true, "latest", "all", "last");
   // A full-width shelf after eight uploads used to split a seven-column
   // layout into rows of 7, 1, 7 and 6 even though its contents were hidden.
-  await yt(`const uploads = [...list.querySelectorAll(":scope > ytd-rich-item-renderer")];
-    const section = document.createElement("ytd-rich-section-renderer");
+  await yt(`const section = document.createElement("ytd-rich-section-renderer");
     section.id = "mid-feed";
     uploads[7].after(section);
     section.append(document.querySelector("#sub-shorts"))`);
-  const rows = () =>
-    yt(
-      `Object.values(Object.groupBy(uploads, card => card.offsetTop)).map(row => row.length).join()`,
-    );
   for (const [width, count] of [
     [740, 2],
     [1024, 3],
@@ -372,11 +441,7 @@ test("Subscriptions keeps uploads in order without gaps from hidden shelves", {
   await yt('section.replaceChildren(document.createElement("ytd-reel-shelf-renderer"))');
   assert.equal(await rows(), "7,7,7");
   assert.equal(await yt("document.activeElement.id"), "last");
-  await yt('list.append(document.querySelector("#ranked"))');
-  await shown(true, "ranked");
-  await yt(
-    'list.querySelector(":scope > ytd-rich-item-renderer").before(document.querySelector("#ranked"))',
-  );
+  await yt("uploads[0].before(ranked)");
   await shown(false, "ranked");
   await yt('list.closest("ytd-browse").setAttribute("page-subtype", "channel")');
   await shown(true, "ranked", "last", "mid-feed");

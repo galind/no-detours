@@ -187,11 +187,35 @@
       <ytd-rich-section-renderer id="ranked">
         <div>
           <ytd-rich-shelf-renderer has-expansion-button>
-            Más relevantes
+            <h2 id="ranked-title">Más relevantes</h2>
             <ytd-rich-item-renderer><a href="/watch?v=1">Duplicate</a></ytd-rich-item-renderer>
+            <ytd-rich-item-renderer><a href="/watch?v=2">Duplicate</a></ytd-rich-item-renderer>
+            <ytd-rich-item-renderer><a href="/watch?v=3">Duplicate</a></ytd-rich-item-renderer>
+            <ytd-rich-item-renderer><a href="/watch?v=4">Duplicate</a></ytd-rich-item-renderer>
             <button type="button" id="show-more-button">Mostrar más</button>
           </ytd-rich-shelf-renderer>
         </div>
+      </ytd-rich-section-renderer>
+    </template>
+    <template id="other-shelves">
+      <ytd-rich-item-renderer><a href="/shorts/demo">Clip</a></ytd-rich-item-renderer>
+      <ytd-rich-section-renderer id="events">
+        <ytd-rich-shelf-renderer><a href="/watch?v=live">Live</a></ytd-rich-shelf-renderer>
+      </ytd-rich-section-renderer>
+      <ytd-rich-section-renderer id="collection-shelf">
+        <ytd-rich-shelf-renderer has-expansion-button>
+          <a href="/playlist?list=demo">Playlist</a><a href="/watch?v=preview">Preview</a>
+        </ytd-rich-shelf-renderer>
+      </ytd-rich-section-renderer>
+      <ytd-rich-section-renderer id="more">
+        <grid-shelf-view-model>
+          <a href="/watch?v=demo">Video</a>
+          <div id="more-actions">
+            <div>
+              <button-view-model><button type="button">Mostrar más</button></button-view-model>
+            </div>
+          </div>
+        </grid-shelf-view-model>
       </ytd-rich-section-renderer>
     </template>
     <script>
