@@ -127,8 +127,10 @@ test("Home automation and real keyboard input", { timeout: 45000 }, async (t) =>
     await restart(slowMenu);
     await pending();
     await panel('document.querySelector("#enabled").click()');
-    await delay(300);
+    await until(() => x("document.documentElement.dataset.nd===undefined"), "X disabled");
+    // Disabling must start dismissal immediately, before the normal sort timeout.
+    assert.equal(await x('!!document.querySelector("[role=menu]:not([data-closing])")'), false);
+    await closed();
     assert.equal(await x('document.querySelector("[role=menu]")===null'), true);
-    assert.equal(await x("document.documentElement.dataset.nd"), undefined);
   });
 });
