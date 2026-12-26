@@ -157,7 +157,7 @@
 [data-nd-youtube]
   ytd-browse[page-subtype="subscriptions"]
   ytd-rich-grid-renderer
-  > #contents:has(> ytd-rich-item-renderer:not([hidden])) {
+  > #contents:has(> ytd-rich-item-renderer:not([hidden]) a[href^="/watch?"]) {
   container: nd-subscriptions / inline-size;
 
   & > ytd-rich-section-renderer:not(:focus-within, :has(a[href="/feed/channels"])) {
@@ -166,9 +166,15 @@
     &:has(ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts], a[href^="/shorts/"]):not(
       :has(a[href^="/watch?"])
     ),
-    /* "Most relevant" sits above the first regular upload. */
-    &:not(ytd-rich-item-renderer ~ *):has(
-      :is(ytd-rich-shelf-renderer, grid-shelf-view-model) a[href^="/watch?"]
+    /* "Most relevant" can interrupt any row. The grid variant has paired
+       Show more / Show less controls outside its cards, one always hidden. */
+    &:not(
+      :has(a[href^="/shorts/"], a[href^="/playlist?"], [is-shorts], ytd-reel-shelf-renderer)
+    ):is(
+      :has(ytd-rich-shelf-renderer[has-expansion-button] a[href^="/watch?"]),
+      :has(grid-shelf-view-model a[href^="/watch?"]):has(
+        grid-shelf-view-model > div > div[hidden] > button-view-model
+      ):has(grid-shelf-view-model > div > div:not([hidden]) > button-view-model)
     ) {
       display: none !important;
     }
