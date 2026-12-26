@@ -56,6 +56,34 @@ test("Only desktop YouTube joins X", () => {
 
 test("Signed-out Home, search, watch and Back", { timeout: 30000 }, async (t) => {
   const { yt, load, resize, shown, key } = await youtube(t);
+  await t.test(
+    "shortcut text and icon strokes track YouTube's theme independently of Firefox",
+    async () => {
+      const colors = async (expected) => {
+        assert.equal(
+          await yt(`Array.from(document.querySelectorAll("#nd-shortcuts a")).every(link =>
+          getComputedStyle(link).color === "${expected}" &&
+          getComputedStyle(link.querySelector("path")).stroke === "${expected}")`),
+          true,
+          expected,
+        );
+      };
+      await yt(
+        'document.body.style.color = "black"; document.documentElement.setAttribute("dark", "")',
+      );
+      await colors("rgb(241, 241, 241)");
+      await yt('document.body.style.setProperty("--yt-spec-text-primary", "#ededed")');
+      await colors("rgb(237, 237, 237)");
+      await yt(
+        'document.body.style.setProperty("--yt-sys-color-baseline--text-primary", "#f7f7f7")',
+      );
+      await colors("rgb(247, 247, 247)");
+      await yt(
+        'document.body.removeAttribute("style"); document.documentElement.removeAttribute("dark")',
+      );
+      await colors("rgb(15, 15, 15)");
+    },
+  );
   await t.test("native search, focus and shortcuts survive a resize", async () => {
     assert.equal(await yt("location.pathname"), "/");
     assert.equal(await yt("document.activeElement.tagName"), "BODY");
@@ -280,6 +308,13 @@ test("Independent popup switches, persistence and dark appearance", {
   assert.equal(await panel('document.querySelector("#watch").checkVisibility()'), true);
   await load("/watch?v=one");
   await shown(false, "editor");
+  await yt(
+    'document.documentElement.setAttribute("dark", ""); document.body.style.color = "black"',
+  );
+  assert.equal(
+    await yt('getComputedStyle(document.querySelector("#nd-comments")).color'),
+    "rgb(241, 241, 241)",
+  );
   await panel('document.querySelector("input[name=foldComments][value=false]").click()');
   await until(() => yt('document.querySelector("#editor").checkVisibility()'), "Comments open");
   await shown(false, "related");

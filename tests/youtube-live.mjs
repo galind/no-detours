@@ -1,8 +1,8 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { firefox, until } from "./firefox.mjs";
 
-export async function openYouTube(t, stock = false) {
-  const { send, navigate, evaluate, press } = await firefox(t, undefined, { stock });
+export async function openYouTube(t, options = {}) {
+  const { send, navigate, evaluate, press } = await firefox(t, undefined, options);
   const { context: page } = await send("browsingContext.create", { type: "tab" });
   const yt = (expression) => evaluate(page, expression);
   await send("browsingContext.setViewport", {

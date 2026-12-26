@@ -74,16 +74,34 @@ if (process.argv.includes("--live")) {
 }
 
 if (process.argv.includes("--youtube")) {
-  test("Public YouTube layout", { timeout: 60000 }, async (t) => {
-    const { send, navigate, page, yt } = await openYouTube(t);
+  async function home(t, dark) {
+    const browser = await openYouTube(t, { dark });
+    const { send, page, yt } = browser;
     const visible = (selector) => yt(`document.querySelector('${selector}')?.checkVisibility()`);
     await until(() => visible("#nd-shortcuts"), "YouTube shortcuts");
     assert.ok(await visible("input[name=search_query]"));
+    assert.equal(await yt('document.documentElement.hasAttribute("dark")'), dark);
     await yt(
       "document.fonts.ready.then(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())))",
     );
-    await capture(send, page, "youtube-home");
+    await capture(send, page, dark ? "youtube-home-dark" : "youtube-home");
+    return { ...browser, visible };
+  }
 
+  test("Public YouTube Home in dark mode", { timeout: 30000 }, async (t) => {
+    const { yt } = await home(t, true);
+    assert.ok(
+      await yt(`Array.from(document.querySelectorAll("#nd-shortcuts a")).every(link => {
+        const color = getComputedStyle(link).color;
+        return color === getComputedStyle(link.querySelector("path")).stroke &&
+          color.match(/\\d+/g).every(value => Number(value) > 180);
+      })`),
+      "Light shortcut labels and icons on dark Home",
+    );
+  });
+
+  test("Public YouTube layout", { timeout: 60000 }, async (t) => {
+    const { send, navigate, page, yt, visible } = await home(t, false);
     await navigate(page, "https://www.youtube.com/results?search_query=origami+paper+crane");
     await until(
       () =>

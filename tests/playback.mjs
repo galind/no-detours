@@ -59,7 +59,7 @@ function playerState() {
 
 for (const mode of ["stock", "standalone", "playlist", "queue"]) {
   test(`YouTube playback — ${mode}`, { timeout: 240000 }, async (t) => {
-    const browser = await openYouTube(t, mode === "stock");
+    const browser = await openYouTube(t, { stock: mode === "stock" });
     const { yt, press, navigate, page } = browser;
     let second;
     if (mode === "queue") second = await queue(browser);
