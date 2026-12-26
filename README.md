@@ -1,4 +1,4 @@
-# No Detours
+# <img src="src/icon.svg" width="30" height="30" alt=""> No Detours
 
 **Browse what you came for.**
 
@@ -13,15 +13,15 @@ No Detours is a Firefox extension that trims distractions from X. It opens Home 
 
 While No Detours is on, it hides For You, recognizable ads and suggested posts, Who to Follow, trends, news, Grok and Premium offers. These filters and the Home timeline choices work automatically.
 
-The popup has three appearance preferences. All start on.
+The toolbar popup has three appearance preferences. Select the info button to see what No Detours filters automatically.
 
-- **Wider reading area** lets the usual 600-pixel column grow to 800 pixels where space allows. Search stays available and phone layouts keep their native width.
-- **Simplify navigation** removes shortcuts such as History, Calls, Jobs and Creator Studio. Home, Explore, notifications, chat, bookmarks, lists, profiles and posting stay available.
-- **Hide engagement counts** removes the numbers beside actions. Reply, repost, like, bookmark and share controls retain their accessible names.
+- **Timeline** defaults to **Wide**. The usual 600-pixel column can grow to 800 pixels where space allows. Search stays available and phone layouts keep their native width. Choose **Standard** for X’s usual width.
+- **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. Home, Explore, notifications, chat, bookmarks, lists, profiles and posting stay available. Choose **Standard** to bring back the extra shortcuts.
+- **Counts** defaults to **Hide**. Reply, repost, like, bookmark and share controls retain their accessible names. Choose **Show** to see engagement numbers beside the actions.
 
 Changes apply to open X tabs. The site switch restores the original interface and stops automation without losing your preferences. X keeps any tab or sort choice already made.
 
-No Detours only runs on `https://x.com/*`. It stores switches locally and sends no data anywhere. [Privacy policy](PRIVACY.md)
+No Detours only runs on `https://x.com/*`. It stores preferences locally and sends no data anywhere. [Privacy policy](PRIVACY.md)
 
 ## Try it in Firefox
 

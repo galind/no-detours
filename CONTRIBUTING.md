@@ -10,7 +10,7 @@ CI runs the local fixtures on the oldest supported desktop Firefox (140.0) and t
 
 Use headless Firefox for development. Each run starts a separate process with a disposable profile. Local tests change the host match in a copy of the build to loopback and open the popup document in its own tab. Firefox needs WebDriver access to that extension page, so the runner sets `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS` only for those processes. Keep test permissions and fixture code out of the shipping package.
 
-`npm run preview` builds the extension and saves both popup themes as PNGs in `artifacts/`. For a layout check, `npm run preview -- --live` also installs the unchanged build in a fresh headless profile and visits [Firefox on X](https://x.com/Firefox) signed out. It measures the reading area and saves screenshots at five viewport widths from 390 to 1440 pixels. This check depends on public posts being available, so it stays out of CI.
+`npm run preview` builds the extension and saves the settings and info views in both themes as PNGs in `artifacts/`. For a layout check, `npm run preview -- --live` also installs the unchanged build in a fresh headless profile and visits [Firefox on X](https://x.com/Firefox) signed out. It measures the reading area and saves screenshots at five viewport widths from 390 to 1440 pixels. This check depends on public posts being available, so it stays out of CI.
 
 ## Optional signed-in checks
 
