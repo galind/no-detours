@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { writeFile } from "node:fs/promises";
+import test from "node:test";
+import { firefox, until } from "./firefox.mjs";
+
+async function capture(send, context, name, clip) {
+  const { data } = await send("browsingContext.captureScreenshot", { context, clip });
+  await writeFile(`artifacts/${name}.png`, Buffer.from(data, "base64"));
+}
+
+for (const dark of [false, true]) {
+  const name = dark ? "popup-dark" : "popup-light";
+  test(`artifacts/${name}.png`, { timeout: 30000 }, async (t) => {
+    const { popup, send, evaluate } = await firefox(t, "<!doctype html>", {
+      dark,
+      background: true,
+    });
+    const panel = (expr) => evaluate(popup, expr);
+    await until(
+      () => panel('document.querySelector("#enabled")?.checked'),
+      "Popup settings loaded",
+    );
+    await panel('document.fonts.ready.then(()=>document.querySelector("img").decode())');
+    const width = await panel("document.body.offsetWidth");
+    const height = await panel("document.body.offsetHeight");
+    await capture(send, popup, name, { type: "box", x: 0, y: 0, width, height });
+  });
+}
+
+// Opt in explicitly. Use the unmodified shipping build in a fresh signed-out profile.
+if (process.argv.includes("--live")) {
+  test("Public X profile", { timeout: 45000 }, async (t) => {
+    const { send, page, navigate, evaluate } = await firefox(t);
+    const x = (expression) => evaluate(page, expression);
+    await navigate(page, "https://x.com/Firefox");
+    await until(
+      () => x('document.querySelector("main article")?.checkVisibility()'),
+      "X did not load public posts",
+    );
+    for (const width of [1440, 1280, 1024, 840, 390]) {
+      await send("browsingContext.setViewport", {
+        context: page,
+        viewport: { width, height: 900 },
+      });
+      await x(
+        "new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))",
+      );
+      const reading = await x('document.querySelector("main").offsetWidth');
+      const name = `x-${width}`;
+      t.diagnostic(`artifacts/${name}.png — ${reading}px reading area`);
+      await capture(send, page, name);
+      assert.equal(
+        await x("document.documentElement.scrollWidth <= innerWidth"),
+        true,
+        `Overflow at ${width}px`,
+      );
+      assert.ok(width < 720 ? reading <= width : reading > 600, `Unexpected width at ${width}px`);
+    }
+  });
+}

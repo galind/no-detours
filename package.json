@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "node scripts/build.mjs --dev",
+    "preview": "npm run build && node tests/preview.mjs",
     "build": "node scripts/build.mjs",
     "lint": "biome lint .",
     "format": "biome format --write .",

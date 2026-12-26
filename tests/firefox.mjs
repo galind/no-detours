@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -8,25 +9,20 @@ import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
 import manifest from "../dist/manifest.json" with { type: "json" };
 
-// Use Firefox's native WebDriver BiDi endpoint with a disposable profile.
-export async function firefox(t, html, { dark = false, background = false } = {}) {
-  const temp = await mkdtemp(join(tmpdir(), "no-detours-"));
+export async function until(check, description) {
+  for (let i = 0; i < 80; i++) {
+    if (await check()) return;
+    await delay(50);
+  }
+  assert.fail(description);
+}
+
+async function fixture(t, temp, html, background) {
   const server = createServer((_req, res) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.end(html);
   });
-  let child;
-  let socket;
-  t.after(async () => {
-    socket?.close();
-    if (child?.pid && child.exitCode === null && child.signalCode === null) {
-      const ended = once(child, "exit");
-      child.kill();
-      await ended;
-    }
-    server.close();
-    await rm(temp, { recursive: true, force: true, maxRetries: 3 });
-  });
+  t.after(() => server.close());
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const origin = `http://127.0.0.1:${server.address().port}`;
@@ -41,6 +37,27 @@ export async function firefox(t, html, { dark = false, background = false } = {}
     `browser.tabs.create({url:browser.runtime.getURL("popup.html"),active:${background}});`,
   );
   await writeFile(join(extension, "manifest.json"), JSON.stringify(testManifest));
+  return { origin, extension };
+}
+
+// Use Firefox's native WebDriver BiDi endpoint with a disposable profile.
+export async function firefox(t, html, { dark = false, background = false } = {}) {
+  const temp = await mkdtemp(join(tmpdir(), "no-detours-"));
+  let child;
+  let socket;
+  t.after(async () => {
+    socket?.close();
+    if (child?.pid && child.exitCode === null && child.signalCode === null) {
+      const ended = once(child, "exit");
+      child.kill();
+      await ended;
+    }
+    await rm(temp, { recursive: true, force: true, maxRetries: 3 });
+  });
+  const local = html !== undefined;
+  const { origin, extension } = local
+    ? await fixture(t, temp, html, background)
+    : { extension: join(process.cwd(), "dist") };
   await writeFile(
     join(temp, "user.js"),
     `
@@ -53,11 +70,13 @@ export async function firefox(t, html, { dark = false, background = false } = {}
     (process.platform === "darwin"
       ? "/Applications/Firefox.app/Contents/MacOS/firefox"
       : "firefox");
-  // Firefox 160 requires explicit test-process access to evaluate the extension page.
+  const env = { ...process.env, MOZ_HEADLESS: "1" };
+  // Only local fixtures need privileged access to the popup document.
+  if (local) env.MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "1";
   child = spawn(
     binary,
     ["-headless", "-no-remote", "-profile", temp, "--remote-debugging-port", "0", "about:blank"],
-    { env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1" } },
+    { env },
   );
   await once(child, "spawn");
   for await (const line of createInterface({ input: child.stderr })) {
@@ -84,14 +103,6 @@ export async function firefox(t, html, { dark = false, background = false } = {}
     contexts: [{ context: page }],
   } = await send("browsingContext.getTree");
   await send("webExtension.install", { extensionData: { type: "path", path: extension } });
-  let popup;
-  for (let i = 0; i < 80; i++) {
-    const { contexts } = await send("browsingContext.getTree");
-    popup = contexts.find((ctx) => ctx.url.endsWith("/popup.html"))?.context;
-    if (popup) break;
-    await delay(50);
-  }
-  if (!popup) throw new Error("Firefox did not open popup");
   function navigate(context, url) {
     return send("browsingContext.navigate", { context, url, wait: "complete" });
   }
@@ -104,7 +115,17 @@ export async function firefox(t, html, { dark = false, background = false } = {}
     if (reply.type === "exception") throw new Error(reply.exceptionDetails.text);
     return reply.result.value;
   }
+  const session = { page, send, evaluate, navigate };
+  if (!local) return session;
+  let popup;
+  for (let i = 0; i < 80; i++) {
+    const { contexts } = await send("browsingContext.getTree");
+    popup = contexts.find((ctx) => ctx.url.endsWith("/popup.html"))?.context;
+    if (popup) break;
+    await delay(50);
+  }
+  if (!popup) throw new Error("Firefox did not open popup");
   const openPopup = () => evaluate(popup, "location.reload()");
   await navigate(page, `${origin}/home`);
-  return { page, popup, send, openPopup, evaluate, navigate, origin };
+  return { ...session, popup, openPopup, origin };
 }
