@@ -173,6 +173,10 @@ input:disabled {
   border-radius: 9px;
 }
 
+#features .row fieldset {
+  width: 182px;
+}
+
 .row label {
   flex: 1;
   position: relative;

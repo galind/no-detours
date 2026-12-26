@@ -46,19 +46,26 @@
         </label>
         <fieldset id="features" aria-label="Appearance" disabled>
           <div class="row">
-            <span id="timeline">Timeline</span>
+            <span id="timeline">Timeline (px)</span>
             <fieldset aria-labelledby="timeline">
-              <label><input type="radio" name="wide" value="false"><span>Standard</span></label>
-              <label><input type="radio" name="wide" value="true"><span>Wide</span></label>
+              <label><input type="radio" name="width" value="600"><span>600</span></label>
+              <label><input type="radio" name="width" value="720"><span>720</span></label>
+              <label><input type="radio" name="width" value="840"><span>840</span></label>
+              <label><input type="radio" name="width" value="960"><span>960</span></label>
             </fieldset>
           </div>
           <div class="row">
             <span id="navigation">Navigation</span>
             <fieldset aria-labelledby="navigation">
               <label
-                ><input type="radio" name="navigation" value="false"><span>Standard</span></label
+                ><input type="radio" name="navigation" value="standard"><span>Standard</span></label
               >
-              <label><input type="radio" name="navigation" value="true"><span>Simple</span></label>
+              <label
+                ><input type="radio" name="navigation" value="simple"><span>Simple</span></label
+              >
+              <label
+                ><input type="radio" name="navigation" value="minimal"><span>Minimal</span></label
+              >
             </fieldset>
           </div>
           <div class="row">
@@ -103,7 +110,15 @@
         </header>
         <div id="x-info">
           <h3>Timeline</h3>
-          <p>Home opens on Following, with Recent selected when available.</p>
+          <p>
+            Home opens on Following, with Recent selected when available. Choose 600 px for X’s
+            usual layout. Wider columns shrink to fit.
+          </p>
+          <h3>Minimal navigation</h3>
+          <p>
+            On desktop, show icons without labels and hide the legal footer and timeline side
+            borders.
+          </p>
           <h3>Hidden automatically</h3>
           <p>
             For You, ads, suggested posts, Who to Follow, trends, news, Grok and Premium offers.

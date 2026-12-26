@@ -12,6 +12,7 @@
     }
     [data-app-frame] {
       --x-main-column-width: 600px;
+      --x-sidebar-wide: 0;
       max-width: 1024px;
       margin-inline: auto;
     }
@@ -23,12 +24,75 @@
     nav a {
       display: block;
     }
+    a[href="/compose/post"] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: CanvasText;
+      color: Canvas;
+      height: 52px;
+    }
+    [role="tab"] {
+      display: flex;
+      justify-content: center;
+      position: relative;
+    }
+    [data-tab-underline] {
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+      background: currentColor;
+    }
+    #tools {
+      padding-block: 4px 12px;
+    }
+    .attachments {
+      display: flex;
+      flex-direction: column;
+    }
+    /* A positioned decoration must stay inside its window, never fill the dock. */
+    [data-slot="xds-dock"] {
+      position: fixed;
+      inset: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: end;
+      justify-content: end;
+      pointer-events: none;
+    }
+    [data-slot="xds-dock-item"] {
+      display: contents;
+    }
+    [data-slot="xds-dock-item"] > * {
+      pointer-events: auto;
+    }
+    [data-slot="xds-dock-window"] {
+      position: relative;
+    }
+    #dock-frame {
+      position: absolute;
+      inset: 0;
+      border: 1px solid #383838;
+      border-radius: 26px;
+      pointer-events: none;
+    }
+    [data-slot="xds-dock-window"]:is(:not([data-open]), [data-open="false"]) {
+      width: 50px;
+      height: 50px;
+      border: 1px solid #383838;
+      border-radius: 50%;
+      background: #141414;
+      box-shadow: 0 2px 6px #0004;
+    }
     .columns {
       display: grid;
       min-width: 0;
       grid-template-columns: minmax(0, 1fr);
     }
     main {
+      box-sizing: border-box;
+      border-inline: 1px solid;
+      border-bottom: 1px solid;
       max-width: var(--x-main-column-width);
       width: 100%;
       min-width: 0;
@@ -49,6 +113,16 @@
         flex-wrap: wrap;
       }
     }
+    @media (min-width: 40rem) {
+      [data-app-frame-nav] {
+        width: calc(72px + 184px * var(--x-sidebar-wide));
+      }
+      #chat-label {
+        display: inline-block;
+        overflow: hidden;
+        max-width: calc(100% * var(--x-sidebar-wide));
+      }
+    }
     @media (min-width: 64rem) {
       .shell {
         grid-template-columns: 72px minmax(0, 1fr);
@@ -62,6 +136,7 @@
     }
     @media (min-width: 80rem) {
       [data-app-frame] {
+        --x-sidebar-wide: 1;
         max-width: 1280px;
       }
       .shell {
@@ -76,8 +151,12 @@
         <nav data-app-frame-nav aria-label="Primary">
           <a href="/home">Home</a><a href="/explore">Explore</a>
           <a href="/i/bookmarks">Bookmarks</a><a href="/i/lists">Lists</a>
-          <a href="/notifications">Notifications</a><a href="/i/chat">Chat</a>
-          <a href="/example">Profile</a><a href="/compose/post">Post</a>
+          <a href="/notifications">Notifications</a>
+          <a href="/i/chat" id="chat" aria-label="Chat"
+            ><svg aria-hidden="true" id="chat-icon" width="24" height="24"></svg
+            ><span id="chat-label">Chat</span></a
+          >
+          <a href="/example">Profile</a><a href="/compose/post" id="post">Post</a>
           <a href="/i/grok" id="ai">Grok</a><a href="/i/history" id="history-link">History</a>
         </nav>
         <div class="columns">
@@ -101,11 +180,30 @@
                   aria-selected="false"
                   id="follow"
                 >
-                  Following
+                  Following<span data-tab-underline="true" aria-hidden="true" id="underline"></span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" id="list">Design</button>
               </div>
             </header>
+            <div data-composer="v2" id="inline">
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <textarea
+                  aria-autocomplete="list"
+                  id="draft"
+                  placeholder="What’s happening?"
+                  rows="1"
+                ></textarea>
+                <div id="tools">
+                  <div>
+                    <input type="file" hidden>
+                    <button type="button" id="gif">
+                      <svg data-icon="icon-gif" aria-hidden="true" width="16" height="16"></svg>GIF
+                    </button>
+                    <button type="button" disabled>Post</button>
+                  </div>
+                </div>
+              </div>
+            </div>
             <ul id="feed">
               <li data-index="0">
                 <article id="ordinary">
@@ -169,6 +267,53 @@
         </div>
       </div>
     </div>
+    <div data-slot="xds-dock">
+      <div data-slot="xds-dock-item">
+        <div data-slot="xds-dock-window" id="dock">
+          <div id="dock-frame" aria-hidden="true"></div>
+          <button type="button" data-slot="xds-dock-launcher" id="launcher" aria-expanded="false">
+            <svg data-icon="icon-chat" aria-hidden="true" width="16" height="16"></svg>Chat
+          </button>
+          <div data-slot="xds-dock-panel" id="chat-panel" hidden>
+            <button type="button" id="conversation" aria-label="Chat">Conversation</button>
+          </div>
+        </div>
+      </div>
+      <div data-slot="xds-dock-item">
+        <button type="button" data-slot="xds-dock-launcher" id="broadcast">
+          <svg data-icon="icon-chat-live" aria-hidden="true" width="16" height="16"></svg>Broadcast
+        </button>
+      </div>
+    </div>
+    <template id="post-media">
+      <div lang="en" dir="auto" style="font-size: 16px;" id="body-text">An ordinary post.</div>
+      <div class="attachments">
+        <div
+          style="aspect-ratio:0.75;--single-media-max-width:382.5px;max-width:var(--single-media-max-width);position:relative;overflow:hidden"
+        >
+          <a href="/example/status/1/photo/1" style="position: absolute; inset: 0;" id="photo"
+            >Photo</a
+          >
+        </div>
+      </div>
+      <div data-slot="embedded-tweet-frame">
+        <article>
+          <div
+            id="quoted"
+            style="aspect-ratio: 0.75; max-width: 382.5px; margin-inline: auto; overflow: hidden;"
+          >
+            <a href="/example/status/2/photo/1">Photo</a>
+          </div>
+          <div style="aspect-ratio: 1.5; height: 440px;" id="gallery">
+            <a href="/example/status/3/photo/1">First</a>
+            <a href="/example/status/3/photo/2">Second</a>
+          </div>
+          <div style="aspect-ratio: 0.75; height: 510px;" id="video">
+            <video muted></video>
+          </div>
+        </article>
+      </div>
+    </template>
     <script>
     const root = document.documentElement;
     // X returns focus to the trigger after the menu's exit animation.

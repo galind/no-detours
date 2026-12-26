@@ -87,10 +87,22 @@ settings.addEventListener("change", async (event) => {
   if (!(input instanceof HTMLInputElement)) return;
   error.hidden = true;
   try {
-    if (input === master) await (site === "x" ? x : youtube).save("enabled", input.checked);
-    else if (input.name === "foldComments")
+    if (input === master) {
+      await (site === "x"
+        ? x.save("enabled", input.checked)
+        : youtube.save("enabled", input.checked));
+    } else if (input.name === "foldComments") {
       await youtube.save("foldComments", input.value === "true");
-    else await x.save(input.name as keyof typeof saved.x, input.value === "true");
+    } else if (input.name === "width") {
+      const width = Number(input.value);
+      if (!x.isWidth(width)) throw new Error("Invalid timeline width");
+      await x.save("width", width);
+    } else if (input.name === "navigation") {
+      if (!x.isNavigation(input.value)) throw new Error("Invalid navigation mode");
+      await x.save("navigation", input.value);
+    } else if (input.name === "counts") {
+      await x.save("counts", input.value === "true");
+    }
   } catch {
     render();
     showError("Couldn’t save that change. Please try again.");

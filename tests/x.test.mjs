@@ -76,9 +76,9 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       await panel(
         'Array.from(document.querySelectorAll("#features input[type=radio]:checked"),el=>el.parentElement.textContent.trim()).join()',
       ),
-      "Wide,Simple,Hide",
+      "720,Simple,Hide",
     );
-    assert.equal(await panel('document.querySelectorAll("#features input[type=radio]").length'), 6);
+    assert.equal(await panel('document.querySelectorAll("#features input[type=radio]").length'), 9);
     assert.equal(await panel('matchMedia("(prefers-color-scheme: light)").matches'), true);
   });
 
@@ -93,12 +93,12 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
 
   await t.test("each appearance preference only reveals its own elements", async () => {
     for (const [option, target] of Object.entries(optional)) {
-      await choose(option, false);
+      await choose(option, option === "navigation" ? "standard" : false);
       await expectVisible(target, true);
       for (const other of hidden)
         if (other !== target)
           assert.equal(await visible(other), false, `${option} leaked ${other}`);
-      await choose(option, true);
+      await choose(option, option === "navigation" ? "simple" : true);
       await expectVisible(target, false);
     }
   });
@@ -146,6 +146,8 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
   });
 
   await t.test("master switch restores X and remembers exceptions across reloads", async () => {
+    await choose("width", 840);
+    await until(async () => (await column()) === 840, "Updated width");
     await choose("counts", false);
     await expectVisible("number", true);
     await toggleSite();
@@ -163,9 +165,10 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       await panel('document.querySelector("input[name=counts]:checked").value'),
       "false",
     );
+    assert.equal(await panel('document.querySelector("input[name=width]:checked").value'), "840");
     assert.equal(
       await panel('document.querySelectorAll("#features input[type=radio]:disabled").length'),
-      6,
+      9,
     );
     for (const id of hidden) await expectVisible(id, true);
     assert.equal(await x('document.querySelector("#for").ariaSelected'), "true");
@@ -173,7 +176,9 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     await until(ordered, "Following and Recent re-enabled");
     await expectVisible("number", true);
     await expectVisible("suggested", false);
-    assert.equal(await column(), 800);
+    assert.equal(await column(), 840);
+    await choose("width", 720);
+    await until(async () => (await column()) === 720, "Default width");
   });
 
   await t.test("a cold header ignores the first event and then accepts Recent", async () => {
@@ -211,7 +216,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
   await t.test("X hydration cannot remove filters or restart the sort menu", async () => {
     await x('document.documentElement.removeAttribute("data-nd")');
     await expectVisible("ad", false);
-    assert.equal(await column(), 800);
+    assert.equal(await column(), 720);
     assert.equal(await x("document.documentElement.dataset.opens"), "1");
     await x(`history.pushState(null,"","/example/status/1");
       document.querySelector("main").insertAdjacentHTML("beforeend",
@@ -227,30 +232,42 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
   await t.test(
     "width adapts to space for navigation and search, and respects the native layout",
     async () => {
-      await choose("wide", false);
+      await choose("width", 600);
       await until(async () => (await column()) === 600, "Native width");
       for (const id of fixed) await expectVisible(id, false);
-      await choose("wide", true);
-      await until(async () => (await column()) === 800, "Wider reading area");
-      await x('document.documentElement.setAttribute("data-has-theater-mode","")');
-      assert.equal(await column(), 600);
-      await x('document.documentElement.removeAttribute("data-has-theater-mode")');
-      for (const [width, expected] of [
-        [1920, 800],
-        [1440, 800],
-        [1280, 736],
-        [1024, 664],
-        [960, 800],
-        [780, 708],
-        [390, 390],
-      ]) {
-        await resize(width);
-        assert.equal(await column(), expected, `Reading width at ${width}px`);
-        assert.equal(await x("document.documentElement.scrollWidth <= innerWidth"), true);
-        await expectVisible("reply", true);
-        await expectVisible("search", width >= 1024);
-        if (width >= 1024)
-          assert.equal(await x('document.querySelector("aside").offsetWidth>=288'), true);
+      for (const preset of [720, 840, 960]) {
+        await resize(1920);
+        await choose("width", preset);
+        await until(async () => (await column()) === preset, `Selected ${preset}px`);
+        assert.equal(
+          await x(
+            'getComputedStyle(document.querySelector("main")).getPropertyValue("--x-timeline-max-width").trim()',
+          ),
+          `${preset}px`,
+        );
+        await x('document.documentElement.setAttribute("data-has-theater-mode","")');
+        assert.equal(await column(), 600);
+        await x('document.documentElement.removeAttribute("data-has-theater-mode")');
+        for (const [width, available] of [
+          [1440, 896],
+          [1280, 736],
+          [1024, 664],
+          [960, 888],
+          [780, 708],
+          [390, 390],
+        ]) {
+          await resize(width);
+          assert.equal(
+            await column(),
+            Math.min(preset, available),
+            `${preset}px preset at ${width}px`,
+          );
+          assert.equal(await x("document.documentElement.scrollWidth <= innerWidth"), true);
+          await expectVisible("reply", true);
+          await expectVisible("search", width >= 1024);
+          if (width >= 1024)
+            assert.equal(await x('document.querySelector("aside").offsetWidth>=288'), true);
+        }
       }
       assert.equal(await x('document.querySelector("nav a:nth-child(2)").checkVisibility()'), true);
     },
@@ -263,12 +280,15 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
         `document.body.innerHTML = '<main role="main"><div style="display:flex"><div data-testid="primaryColumn" style="width:600px"></div><div data-testid="sidebarColumn" style="flex:none;width:350px"></div></div></main>'`,
       );
       const primary = () => x('document.querySelector("[data-testid=primaryColumn]").offsetWidth');
-      assert.equal(await primary(), 800);
+      for (const preset of [720, 840, 960]) {
+        await choose("width", preset);
+        await until(async () => (await primary()) === preset, `Legacy width ${preset}px`);
+      }
       assert.equal(
         await x('document.querySelector("[data-testid=sidebarColumn]").offsetWidth'),
         350,
       );
-      await choose("wide", false);
+      await choose("width", 600);
       await until(async () => (await primary()) === 600, "Restored native width");
     },
   );

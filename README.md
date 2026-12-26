@@ -33,10 +33,12 @@ The toolbar popup opens on YouTube when its content script is available in the a
 
 X still loads and orders every post. No Detours hides For You, recognizable ads and suggested posts, Who to Follow, trends, news, Grok and Premium offers. These filters and the Home timeline choices work automatically.
 
+On desktop Home, Following aligns to the start when it’s the only tab. Pin a list and X’s tab indicator returns. The empty composer takes one line. Focus it to show the posting tools. They stay visible while you have a draft or attachment.
+
 The toolbar popup has three appearance preferences. Select the info button to see what No Detours filters automatically.
 
-- **Timeline** defaults to **Wide**. The usual 600-pixel column can grow to 800 pixels where space allows. Search stays available and phone layouts keep their native width. Choose **Standard** for X’s usual width.
-- **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. Home, Explore, notifications, chat, bookmarks, lists, profiles and posting stay available. Choose **Standard** to bring back the extra shortcuts.
+- **Timeline (px)** sets the maximum desktop width. Choose **600** for X’s usual layout, **720** (default), **840** or **960**. The column shrinks to leave room for navigation and search. Wider presets add line spacing and limit single-photo previews to 38% of the window height. Open a photo to see it full size.
+- **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. On desktop it outlines Post, hides the duplicate Chat launcher when the sidebar includes Chat and moves legal links to the bottom of the search column. **Minimal** uses an icon-only sidebar and hides the legal footer and the timeline’s side borders. The timeline stays centered when there’s room for search. Choose **Standard** for X’s usual navigation.
 - **Counts** defaults to **Hide**. Reply, repost, like, bookmark and share controls retain their accessible names. Choose **Show** to see engagement numbers beside the actions.
 
 Changes apply to open X tabs. The site switch restores the original interface and stops automation without losing your preferences. X keeps any tab or sort choice already made.
