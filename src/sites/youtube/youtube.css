@@ -149,6 +149,43 @@
   display: none !important;
 }
 
+/* Keep shelf-only layouts intact until the regular uploads mount. */
+[data-nd-youtube]
+  ytd-browse[page-subtype="subscriptions"]
+  ytd-rich-grid-renderer
+  > #contents:has(> ytd-rich-item-renderer:not([hidden])) {
+  container: nd-subscriptions / inline-size;
+
+  /* "Most relevant" sits above the first upload. Preserve the header,
+     All subscriptions and any control that already has focus. */
+  &
+    > ytd-rich-section-renderer:not(ytd-rich-item-renderer ~ *, :focus-within):has(
+      :is(ytd-rich-shelf-renderer, grid-shelf-view-model) a[href^="/watch?"]
+    ):not(:has(a[href="/feed/channels"])) {
+    display: none !important;
+  }
+
+  /* Use the space left by the guide. Only change the native card count,
+     keeping YouTube's flex layout, spacing and narrow-window behavior. */
+  & > ytd-rich-item-renderer {
+    @container nd-subscriptions (min-width: 1120px) {
+      --ytd-rich-grid-items-per-row: 4;
+    }
+    @container nd-subscriptions (min-width: 1400px) {
+      --ytd-rich-grid-items-per-row: 5;
+    }
+    @container nd-subscriptions (min-width: 1640px) {
+      --ytd-rich-grid-items-per-row: 6;
+    }
+    @container nd-subscriptions (min-width: 2016px) {
+      --ytd-rich-grid-items-per-row: 7;
+    }
+    @container nd-subscriptions (min-width: 2520px) {
+      --ytd-rich-grid-items-per-row: 8;
+    }
+  }
+}
+
 /* The same secondary column can host a live chat, transcript or queue. */
 [data-nd-youtube="watch"]
   ytd-watch-flexy

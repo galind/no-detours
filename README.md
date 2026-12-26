@@ -13,9 +13,13 @@ The toolbar popup opens on YouTube when its content script is available in the a
 
 ## What changes on YouTube
 
-<img src="docs/youtube-home.png" width="720" alt="Signed-out YouTube Home with native search and four shortcuts">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/youtube-home-dark.png">
+  <img src="docs/youtube-home.png" width="720" alt="Signed-out YouTube Home with native search and four shortcuts">
+</picture>
 
 - **Home** keeps YouTube’s search box and adds shortcuts to Subscriptions, Watch later, Playlists and History. Home stays at the same address, so Back works and you can search even when signed out or following no channels. YouTube may ask you to sign in to use your library.
+- **Subscriptions** hides the “Most relevant” shelf once the regular uploads appear. Wider grids fit four to eight videos per row, depending on available space. The upload order, All subscriptions link and narrow layouts stay native.
 - **Search** keeps results, channels, playlists and filters in YouTube’s order. No Detours hides recognized sponsored results, related search shelves and Shorts promotions. You can still open individual Shorts and channel pages directly.
 - **Watching** hides the recommendation rail and suggested video tiles. The player can use the space when no playlist, chat or other panel needs it. Descriptions, chapters, transcripts and playback controls stay available.
 - **Comments** start **Folded**. Select the Comments button below a video to read or reply. Choose **Open** in the popup for the usual layout. Direct comment links open the thread.

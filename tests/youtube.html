@@ -31,6 +31,23 @@
     ytd-masthead {
       height: 56px;
     }
+    #contents {
+      display: flex;
+      flex-wrap: wrap;
+      --ytd-rich-grid-items-per-row: 3;
+    }
+    #contents > ytd-rich-item-renderer {
+      width: calc(100% / var(--ytd-rich-grid-items-per-row) - 16px);
+      margin-inline: 8px;
+    }
+    #contents > ytd-rich-section-renderer {
+      width: 100%;
+    }
+    @media (max-width: 800px) {
+      #contents {
+        --ytd-rich-grid-items-per-row: 2;
+      }
+    }
     #columns {
       display: flex;
     }
@@ -76,7 +93,13 @@
       </ytd-browse>
       <ytd-browse page-subtype="subscriptions" hidden>
         <div id="empty">Empty or signed out</div>
-        <ytd-rich-grid-renderer id="subscriptions">New uploads</ytd-rich-grid-renderer>
+        <ytd-rich-grid-renderer id="subscriptions">
+          <div id="contents">
+            <ytd-rich-section-renderer id="latest">
+              Últimos <a id="all" href="/feed/channels">Todas las suscripciones</a>
+            </ytd-rich-section-renderer>
+          </div>
+        </ytd-rich-grid-renderer>
         <ytd-rich-shelf-renderer is-shorts id="sub-shorts">Shorts</ytd-rich-shelf-renderer>
       </ytd-browse>
       <ytd-browse page-subtype="channel" hidden>
@@ -160,6 +183,17 @@
       </ytd-watch-flexy>
       <ytd-shorts hidden><a id="direct" href="/shorts/example">Watch Short</a></ytd-shorts>
     </ytd-page-manager>
+    <template id="ranked-shelf">
+      <ytd-rich-section-renderer id="ranked">
+        <div>
+          <ytd-rich-shelf-renderer has-expansion-button>
+            Más relevantes
+            <ytd-rich-item-renderer><a href="/watch?v=1">Duplicate</a></ytd-rich-item-renderer>
+            <button type="button" id="show-more-button">Mostrar más</button>
+          </ytd-rich-shelf-renderer>
+        </div>
+      </ytd-rich-section-renderer>
+    </template>
     <script>
     function render() {
       const path = location.pathname;

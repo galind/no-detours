@@ -12,7 +12,7 @@ Use headless Firefox for development. Each run starts a separate process with a 
 
 `npm run preview` builds the extension and saves both sites’ settings and info views in both themes as PNGs in `artifacts/`. For a layout check, `npm run preview -- --live` also installs the unchanged build in a fresh headless profile and visits [Firefox on X](https://x.com/Firefox) signed out. It measures the reading area and saves screenshots at five viewport widths from 390 to 1440 pixels. This check depends on public posts being available, so it stays out of CI.
 
-Use `npm run preview -- --youtube` for signed-out YouTube screenshots of Home, a public search and a public watch page at three widths. It checks layout and visible controls only. Combine both public layout checks with `npm run preview -- --live --youtube`.
+Use `npm run preview -- --youtube` for signed-out YouTube screenshots of Home in both themes, a public search and a public watch page at three widths. It checks layout and visible controls only. Combine both public layout checks with `npm run preview -- --live --youtube`.
 
 ### Optional public playback check
 
@@ -27,6 +27,7 @@ Report fixture, public and signed-in checks separately. Use a dedicated test pro
 ### YouTube
 
 - Compare Home, search, watch and Back with the YouTube switch on and off. Check a narrow window, both themes, the search shortcut and keyboard navigation. Visit Subscriptions, Watch later, History and a channel. Open a Short directly.
+- Switch YouTube’s theme independently of Firefox. Check the Home shortcut labels, icons, focus rings and Comments button. On Subscriptions, check that Latest and All subscriptions remain visible when “Most relevant” disappears. Resize the window and toggle the guide. Check the order of the uploads and load another batch.
 - Play a standalone video to the end. With autoplay already on, check that Cancel dismisses the countdown without changing the saved switch. Verify Next and Replay. Then check an explicit playlist, a queue and a live stream with chat.
 - Try captions, chapters, the transcript, theater mode, fullscreen and picture-in-picture. Open folded comments with Tab and Enter and check a direct comment link. Leave the comment editor focused during a layout update.
 - On an upgrade from 0.1.0, verify that X retains its settings. Check the YouTube access message with the host permission off and reload YouTube after granting access.

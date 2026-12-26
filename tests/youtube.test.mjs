@@ -201,6 +201,68 @@ test("Signed-out Home, search, watch and Back", { timeout: 30000 }, async (t) =>
   });
 });
 
+test("Subscriptions keeps the native uploads and filters only the leading video shelf", {
+  timeout: 30000,
+}, async (t) => {
+  const { yt, shown, panel, resize } = await youtube(t);
+  await yt(`go("/feed/subscriptions");
+    const list = document.querySelector("#contents");
+    list.append(document.querySelector("#ranked-shelf").content.cloneNode(true))`);
+  // Keep the only available videos until YouTube mounts the regular grid.
+  await shown(true, "latest", "all", "ranked", "show-more-button");
+  await yt(`document.querySelector("#empty").hidden = true;
+    document.querySelector("#show-more-button").focus();
+    for (let i=0; i<10; i++) {
+      const card = document.createElement("ytd-rich-item-renderer");
+      const link = document.createElement("a");
+      link.href="/watch?v="+i;
+      link.textContent="Most relevant "+i;
+      card.append(link);
+      list.append(card);
+    }
+    list.lastElementChild.firstChild.id="last"`);
+  await shown(true, "ranked");
+  await yt('document.querySelector("#last").focus()');
+  await shown(false, "ranked", "show-more-button");
+  await shown(true, "latest", "all", "last");
+  const columns = () =>
+    yt(`(() => {
+    const items = [...list.querySelectorAll(":scope > ytd-rich-item-renderer")];
+    return items.filter(n=>n.offsetTop===items[0].offsetTop).length;
+  })()`);
+  for (const [width, count] of [
+    [740, 2],
+    [1024, 3],
+    [1200, 4],
+    [1470, 5],
+    [1760, 6],
+    [2280, 7],
+    [2600, 8],
+  ]) {
+    await resize(width);
+    assert.equal(await columns(), count, `Grid at ${width}px`);
+    assert.equal(await yt("document.activeElement.id"), "last");
+    assert.ok(await yt("document.documentElement.scrollWidth <= innerWidth"));
+  }
+  await yt('list.style.marginInlineStart="320px"');
+  assert.equal(await columns(), 7);
+  await yt('list.append(document.querySelector("#ranked"))');
+  await shown(true, "ranked");
+  await yt(
+    'list.querySelector(":scope > ytd-rich-item-renderer").before(document.querySelector("#ranked"))',
+  );
+  await shown(false, "ranked");
+  await yt('list.closest("ytd-browse").setAttribute("page-subtype", "channel")');
+  await shown(true, "ranked", "last");
+  assert.equal(await columns(), 3);
+  await yt('list.closest("ytd-browse").setAttribute("page-subtype", "subscriptions")');
+  await shown(false, "ranked");
+  await panel('browser.storage.local.set({"youtube.enabled":false})');
+  await until(() => yt("!document.documentElement.dataset.ndYoutube"), "Disabled");
+  await shown(true, "ranked", "last", "all");
+  assert.equal(await columns(), 3);
+});
+
 test("Lazy mounts and recycled controls follow the current route", {
   timeout: 30000,
 }, async (t) => {
