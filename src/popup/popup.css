@@ -164,7 +164,7 @@ input:disabled {
 
 .row fieldset {
   display: flex;
-  width: 146px;
+  width: 182px;
   margin-left: auto;
   padding: 3px;
   background: var(--wash);

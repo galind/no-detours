@@ -10,6 +10,6 @@ The extension activates X’s own controls. X may make requests and remember sel
 
 ## Local preferences
 
-The storage permission saves only on/off preferences in Firefox’s local extension storage. No Detours does not sync them. The master switch preserves your individual preferences. Removing the extension normally clears its local storage.
+The storage permission saves only your site switch and appearance preferences, including timeline width, in Firefox’s local extension storage. No Detours does not sync them. The master switch preserves your individual preferences. Removing the extension normally clears its local storage.
 
 For questions, [open an issue](https://github.com/galind/no-detours/issues). Please leave out private account details.

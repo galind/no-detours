@@ -1,4 +1,4 @@
-import { defaults, type Preference, type Settings, save, watchSettings } from "../sites/x/settings";
+import { defaults, isWidth, type Settings, save, watchSettings } from "../sites/x/settings";
 
 function element<T extends HTMLElement = HTMLElement>(selector: string) {
   const match = document.querySelector<T>(selector);
@@ -37,8 +37,8 @@ let saved = defaults;
 function render(values: Settings) {
   saved = values;
   for (const input of controls) {
-    const value = values[input.name as Preference];
-    input.checked = input === master ? value : String(value) === input.value;
+    const value = values[input.name as keyof Settings];
+    input.checked = input === master ? values.enabled : String(value) === input.value;
   }
   master.disabled = false;
   features.disabled = !values.enabled;
@@ -54,10 +54,15 @@ for (const input of controls) {
   input.addEventListener("change", async () => {
     error.hidden = true;
     try {
-      await save(
-        input.name as Preference,
-        input === master ? input.checked : input.value === "true",
-      );
+      if (input === master) {
+        await save("enabled", input.checked);
+      } else if (input.name === "width") {
+        const width = Number(input.value);
+        if (!isWidth(width)) throw new Error("Invalid timeline width");
+        await save("width", width);
+      } else if (input.name === "navigation" || input.name === "counts") {
+        await save(input.name, input.value === "true");
+      }
     } catch {
       render(saved);
       showError("Couldn’t save that change. Please try again.");

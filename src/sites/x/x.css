@@ -191,9 +191,19 @@
     display: none !important;
   }
 
+  [data-nd~="width-720"] {
+    --nd-timeline-width: 720px;
+  }
+  [data-nd~="width-840"] {
+    --nd-timeline-width: 840px;
+  }
+  [data-nd~="width-960"] {
+    --nd-timeline-width: 960px;
+  }
+
   /* X shares these widths between the sticky header, loading state and posts. */
   [data-nd~="wide"]:not([data-has-theater-mode]) [data-app-frame]:has(main + aside) {
-    --x-main-column-width: 720px;
+    --x-main-column-width: var(--nd-timeline-width);
     --x-timeline-max-width: var(--x-main-column-width);
   }
 
@@ -290,7 +300,7 @@
 
 @media (min-width: 64rem) {
   [data-nd~="wide"]:not([data-has-theater-mode]) [data-app-frame]:has(main + aside) {
-    max-width: 1320px;
+    max-width: calc(var(--nd-timeline-width) + 600px);
   }
 
   /* Reserve space for search before giving extra room to posts. */
@@ -315,14 +325,15 @@
   }
 
   /* X's older flex layout has no width variable. */
-  [data-nd~="wide"]
+  [data-nd~="wide"]:not([data-has-theater-mode])
     main[role="main"]
     > div:has([data-testid="primaryColumn"] + [data-testid="sidebarColumn"]) {
-    width: min(100%, 1080px);
+    width: min(100%, var(--nd-timeline-width) + 360px);
   }
-  [data-nd~="wide"] [data-testid="primaryColumn"]:has(+ [data-testid="sidebarColumn"]) {
+  [data-nd~="wide"]:not([data-has-theater-mode])
+    [data-testid="primaryColumn"]:has(+ [data-testid="sidebarColumn"]) {
     flex: 1 1 600px;
     min-width: 0;
-    max-width: 720px;
+    max-width: var(--nd-timeline-width);
   }
 }

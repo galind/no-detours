@@ -115,9 +115,13 @@ watchSettings((settings) => {
     return;
   }
   const starting = !active;
-  active = Object.entries(settings)
-    .filter(([, on]) => on)
-    .map(([key]) => key)
+  active = [
+    "enabled",
+    settings.width > 600 && `wide width-${settings.width}`,
+    settings.navigation && "navigation",
+    settings.counts && "counts",
+  ]
+    .filter(Boolean)
     .join(" ");
   applyAppearance();
   if (starting) {

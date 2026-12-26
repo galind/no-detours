@@ -180,7 +180,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
   });
 
   await t.test(
-    "Wide sizes single photos with their links and leaves galleries and viewers alone",
+    "wider presets size single photos with their links and leave galleries and viewers alone",
     async () => {
       await x(
         'document.getElementById("ordinary").append(document.getElementById("post-media").content)',
@@ -199,10 +199,10 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
       await x('document.documentElement.setAttribute("data-has-theater-mode","")');
       assert.equal(await height(), 510);
       await x('document.documentElement.removeAttribute("data-has-theater-mode")');
-      await choose("wide", false);
-      await until(async () => (await height()) === 510, "Standard restores photo height");
-      await choose("wide", true);
-      await until(async () => (await height()) === 342, "Wide reapplies photo cap");
+      await choose("width", 600);
+      await until(async () => (await height()) === 510, "600 restores photo height");
+      await choose("width", 960);
+      await until(async () => (await height()) === 342, "960 reapplies photo cap");
     },
   );
 
