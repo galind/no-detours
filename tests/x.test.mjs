@@ -74,11 +74,11 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     );
     assert.equal(
       await panel(
-        'Array.from(document.querySelectorAll("input[type=radio]:checked"),el=>el.parentElement.textContent.trim()).join()',
+        'Array.from(document.querySelectorAll("#features input[type=radio]:checked"),el=>el.parentElement.textContent.trim()).join()',
       ),
       "Wide,Simple,Hide",
     );
-    assert.equal(await panel('document.querySelectorAll("input[type=radio]").length'), 6);
+    assert.equal(await panel('document.querySelectorAll("#features input[type=radio]").length'), 6);
     assert.equal(await panel('matchMedia("(prefers-color-scheme: light)").matches'), true);
   });
 
@@ -163,7 +163,10 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       await panel('document.querySelector("input[name=counts]:checked").value'),
       "false",
     );
-    assert.equal(await panel('document.querySelectorAll("input[type=radio]:disabled").length'), 6);
+    assert.equal(
+      await panel('document.querySelectorAll("#features input[type=radio]:disabled").length'),
+      6,
+    );
     for (const id of hidden) await expectVisible(id, true);
     assert.equal(await x('document.querySelector("#for").ariaSelected'), "true");
     await toggleSite();

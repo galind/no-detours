@@ -1,0 +1,311 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import manifest from "../dist/manifest.json" with { type: "json" };
+import { firefox, until } from "./firefox.mjs";
+
+const html = await readFile(new URL("youtube.html", import.meta.url), "utf8");
+
+async function youtube(t, dark = false) {
+  const {
+    evaluate,
+    page: first,
+    send,
+    press,
+    navigate,
+    origin,
+    popup,
+    openPopup,
+  } = await firefox(t, html, { site: "youtube", dark });
+  // The initial about:blank context can leave keyboard focus in Firefox's address bar.
+  const { context: page } = await send("browsingContext.create", { type: "tab" });
+  await navigate(page, `${origin}/`);
+  const firstTab = (expression) => evaluate(first, expression);
+  const yt = (expression) => evaluate(page, expression);
+  const panel = (expression) => evaluate(popup, expression);
+  const load = (path) => navigate(page, origin + path);
+  const resize = (width) =>
+    send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
+  const shown = async (expected, ...ids) => {
+    for (const id of ids) {
+      assert.equal(
+        await yt(`document.getElementById("${id}")?.checkVisibility({visibilityProperty:true})`),
+        expected,
+        id,
+      );
+    }
+  };
+  const key = (value) => press(page, value);
+  await until(() => yt('!!document.querySelector("#nd-shortcuts")'), "Home mounted");
+  return { yt, panel, load, resize, shown, key, openPopup, firstTab };
+}
+
+test("Only desktop YouTube joins X", () => {
+  assert.deepEqual(manifest.permissions, ["storage"]);
+  assert.deepEqual(
+    manifest.content_scripts.flatMap((s) => s.matches),
+    ["https://x.com/*", "https://www.youtube.com/*"],
+  );
+  assert.equal(
+    manifest.content_scripts.some((s) => s.all_frames),
+    false,
+  );
+  assert.equal(manifest.background, undefined);
+  assert.equal(manifest.browser_specific_settings.gecko.id, "no-detours@galind.github.io");
+});
+
+test("Signed-out Home, search, watch and Back", { timeout: 30000 }, async (t) => {
+  const { yt, load, resize, shown, key } = await youtube(t);
+  await t.test("native search, focus and shortcuts survive a resize", async () => {
+    assert.equal(await yt("location.pathname"), "/");
+    assert.equal(await yt("document.activeElement.tagName"), "BODY");
+    assert.equal(
+      await yt(
+        'Array.from(document.querySelectorAll("#nd-shortcuts a"),a=>a.getAttribute("href")).join()',
+      ),
+      "/feed/subscriptions,/playlist?list=WL,/feed/playlists,/feed/history",
+    );
+    await shown(false, "feed", "mini", "shortcuts");
+    for (const width of [1440, 1024, 840, 390]) {
+      await resize(width);
+      await shown(true, "search", "signin", "channel", "subs", "nd-shortcuts");
+      assert.ok(await yt("document.documentElement.scrollWidth <= innerWidth"));
+    }
+    await yt('document.querySelector("#search").focus()');
+    await key("\uE007");
+    assert.equal(await yt("document.activeElement.id"), "search");
+  });
+  await t.test("search keeps matches, filters and playlists through recycled results", async () => {
+    await shown(true, "filters", "creator", "collection", "hit");
+    await shown(false, "sponsor", "reel", "extra", "grid");
+    await yt(`document.querySelector("#grid a").href="/watch?v=three";
+      document.querySelector("ytd-search").insertAdjacentHTML("beforeend",'<ytd-ad-slot-renderer id="late">Late</ytd-ad-slot-renderer>')`);
+    await shown(true, "grid");
+    await shown(false, "late");
+    await yt('document.querySelector("#grid a").href="/shorts/another"');
+    await shown(false, "grid");
+    await yt('document.querySelector("#hit a").click()');
+  });
+  await t.test("watch leaves controls and focus alone, including late panels", async () => {
+    await resize(1440);
+    await shown(
+      true,
+      "video",
+      "title",
+      "description",
+      "chapters",
+      "captions",
+      "next",
+      "replay",
+      "pip",
+      "theater",
+      "fullscreen",
+      "nd-comments",
+    );
+    await shown(false, "comments", "related", "wall", "card");
+    assert.equal(await yt('document.querySelector("#primary").offsetWidth'), 1440);
+    await yt('document.querySelector("#chapters").focus()');
+    await key("\uE004");
+    assert.equal(await yt("document.activeElement.id"), "nd-comments");
+    await key("\uE007");
+    await shown(true, "comments");
+    await yt(`document.querySelector("#editor").focus();
+      document.querySelector("#secondary-inner").insertAdjacentHTML("beforeend",'<ytd-watch-next-secondary-results-renderer id="more">More</ytd-watch-next-secondary-results-renderer>');
+      document.querySelector("#transcript").setAttribute("visibility","ENGAGEMENT_PANEL_VISIBILITY_EXPANDED")`);
+    await shown(false, "more");
+    await shown(true, "transcript", "editor");
+    assert.equal(await yt('document.querySelector("#secondary").offsetWidth'), 360);
+    await yt(`document.querySelector("#transcript").remove();
+      document.querySelector("#chat-container").insertAdjacentHTML("beforeend",'<ytd-live-chat-frame id="chat">Live</ytd-live-chat-frame>')`);
+    await shown(true, "chat");
+    assert.equal(await yt('document.querySelector("#secondary").offsetWidth'), 360);
+    assert.equal(await yt("document.activeElement.id"), "editor");
+    await yt('document.querySelector("#chat").remove()');
+    for (const mode of ["theater", "fullscreen"]) {
+      await yt(`document.querySelector("ytd-watch-flexy").setAttribute("${mode}","")`);
+      assert.equal(await yt('document.querySelector("#secondary").offsetWidth'), 360);
+      await yt(`document.querySelector("ytd-watch-flexy").removeAttribute("${mode}")`);
+    }
+    await yt('document.querySelector("ytd-watch-flexy").removeAttribute("is-two-columns_")');
+    await resize(390);
+    await shown(true, "video", "comments", "next");
+    assert.ok(await yt("document.documentElement.scrollWidth <= innerWidth"));
+  });
+  await t.test("history restores search then Home exactly once", async () => {
+    await yt("history.back()");
+    await until(
+      () =>
+        yt('location.pathname==="/results" && document.querySelector("#hit").checkVisibility()'),
+      "Search",
+    );
+    await shown(false, "sponsor", "grid");
+    await yt("history.back()");
+    await until(
+      () => yt('location.pathname==="/" && document.querySelectorAll("#nd-shortcuts").length===1'),
+      "Home",
+    );
+    await shown(false, "feed");
+  });
+  await t.test("direct and empty destinations never redirect", async () => {
+    for (const [path, id] of [
+      ["/feed/subscriptions", "empty"],
+      ["/@example", "uploads"],
+      ["/shorts/example", "direct"],
+      ["/watch?v=one&lc=demo", "editor"],
+      ["/live/demo", "video"],
+    ]) {
+      await load(path);
+      assert.equal(await yt("location.pathname + location.search"), path);
+      await shown(true, id);
+      if (id === "empty") {
+        await shown(true, "subscriptions", "signin");
+        await shown(false, "sub-shorts");
+      }
+    }
+    await load("/embed/demo");
+    assert.equal(await yt("document.documentElement.dataset.ndYoutube"), undefined);
+    await shown(true, "mini");
+  });
+});
+
+test("Lazy mounts and recycled controls follow the current route", {
+  timeout: 30000,
+}, async (t) => {
+  const { yt, shown } = await youtube(t);
+  await yt(`const home=document.querySelector('[page-subtype="home"]');
+    home.replaceChildren(document.querySelector("#feed"))`);
+  await shown(true, "nd-shortcuts");
+  await shown(false, "feed");
+  await yt(`document.querySelector("#comments").remove(); go("/watch?v=first")`);
+  assert.equal(await yt('!!document.querySelector("#nd-comments")'), false);
+  await yt(
+    `document.querySelector("#below").insertAdjacentHTML("beforeend",'<ytd-comments id="comments">Thread</ytd-comments>')`,
+  );
+  await shown(false, "comments");
+  await yt('document.querySelector("#nd-comments").click();render()');
+  await shown(true, "comments");
+  await yt('go("/watch?v=second")');
+  await shown(false, "comments");
+  await yt('go("/watch?v=second&lc=example")');
+  await shown(true, "comments");
+  await yt(
+    'go("/"); document.querySelector("#feed").parentElement.setAttribute("page-subtype","channel")',
+  );
+  await shown(true, "feed");
+  assert.equal(await yt('!!document.querySelector("#nd-shortcuts")'), false);
+  await yt('document.querySelector("#feed").parentElement.setAttribute("page-subtype","home")');
+  await shown(false, "feed");
+});
+
+test("Autoplay cancels a visible suggestion only", { timeout: 30000 }, async (t) => {
+  const { yt, load, shown, panel, openPopup } = await youtube(t);
+  await load("/watch?v=one");
+  const end = 'document.querySelector("#video").dispatchEvent(new Event("ended"))';
+  const countdown = 'document.querySelector("#cancel").parentElement.hidden=false';
+  const count = () => yt('Number(document.querySelector("#cancel").dataset.clicks ?? 0)');
+  await yt(`document.querySelector("#next").focus(); ${end}`);
+  assert.equal(await count(), 0);
+  await yt(countdown);
+  await until(async () => (await count()) === 1, "Countdown cancelled once");
+  assert.equal(await yt("document.activeElement.id"), "next");
+  assert.equal(await yt('document.querySelector("#autoplay").dataset.clicks'), undefined);
+  await yt(`${countdown}; ${end}`);
+  assert.equal(await count(), 2);
+  await yt(`go("/watch?v=two&list=chosen"); ${countdown}; ${end}`);
+  await shown(true, "playlist", "play-now");
+  assert.equal(await count(), 2);
+  await yt(`go("/watch?v=three");document.querySelector("#playlist").hidden=false; ${end}`);
+  assert.equal(await count(), 2);
+  await yt(`document.querySelector("#playlist").hidden=true;
+    document.querySelector("#secondary-inner").insertAdjacentHTML("beforeend",'<ytd-queue-renderer id="queue">Queue</ytd-queue-renderer>'); ${end}`);
+  await shown(true, "queue", "play-now");
+  assert.equal(await count(), 2);
+  await yt(`document.querySelector("#queue").remove();
+    document.querySelector("#movie_player").classList.add("ad-showing"); ${end}`);
+  await shown(true, "wall", "card", "cancel");
+  assert.equal(await count(), 2);
+  await yt(`document.querySelector("#movie_player").classList.remove("ad-showing");
+    document.querySelector("#cancel").parentElement.hidden=true; ${end};
+    document.querySelector("#video").dispatchEvent(new Event("play")); ${countdown}`);
+  assert.equal(await count(), 2);
+  for (const id of ["next", "play-now", "replay"]) {
+    assert.equal(
+      await yt(
+        `document.getElementById("${id}").click();document.getElementById("${id}").dataset.clicks`,
+      ),
+      "1",
+    );
+  }
+  await yt(`document.querySelector("#cancel").parentElement.hidden=true; ${end}`);
+  await openPopup();
+  await until(
+    () => panel('document.querySelector("#youtube")?.ariaPressed==="true"'),
+    "YouTube detected",
+  );
+  await panel('document.querySelector("#enabled").click()');
+  await until(() => yt("!document.documentElement.dataset.ndYoutube"), "Disabled");
+  await yt(`${countdown}; ${end}`);
+  assert.equal(await count(), 2);
+});
+
+test("Independent popup switches, persistence and dark appearance", {
+  timeout: 30000,
+}, async (t) => {
+  const { yt, load, panel, shown, openPopup, firstTab } = await youtube(t, true);
+  const select = (id) => panel(`document.getElementById("${id}").click()`);
+  const active = () =>
+    until(
+      () => panel('document.querySelector("#youtube")?.ariaPressed==="true"'),
+      "Active YouTube tab",
+    );
+  assert.equal(await yt('matchMedia("(prefers-color-scheme: dark)").matches'), true);
+  await panel(
+    'browser.storage.local.set({"x.enabled":false,"x.wide":false,"x.counts":false,"x.navigation":true})',
+  );
+  await openPopup();
+  await active();
+  await select("info");
+  assert.equal(await panel('document.getElementById("youtube-info").checkVisibility()'), true);
+  await select("back");
+  assert.equal(await panel("document.activeElement.id"), "info");
+  await select("x");
+  assert.equal(await panel('document.querySelector("#enabled").checked'), false);
+  assert.equal(await panel('document.querySelector("#features").checkVisibility()'), true);
+  await select("youtube");
+  assert.equal(await panel('document.querySelector("#watch").checkVisibility()'), true);
+  await load("/watch?v=one");
+  await shown(false, "editor");
+  await panel('document.querySelector("input[name=foldComments][value=false]").click()');
+  await until(() => yt('document.querySelector("#editor").checkVisibility()'), "Comments open");
+  await shown(false, "related");
+  await select("enabled");
+  await until(() => yt("!document.documentElement.dataset.ndYoutube"), "Site disabled");
+  await shown(true, "related", "wall", "editor", "shortcuts");
+  await until(
+    () => firstTab('document.querySelector("#feed").checkVisibility()'),
+    "Other tab disabled",
+  );
+  await load("/");
+  await openPopup();
+  await active();
+  await shown(true, "feed");
+  assert.equal(await panel('document.querySelector("#enabled").checked'), false);
+  assert.equal(
+    await panel('document.querySelector("input[name=foldComments]:checked").value'),
+    "false",
+  );
+  await select("enabled");
+  await until(() => yt('!!document.querySelector("#nd-shortcuts")'), "Home restored");
+  await select("enabled");
+  await until(() => yt('!document.querySelector("#nd-shortcuts")'), "Shortcuts removed");
+  await shown(true, "feed");
+  const stored = JSON.parse(await panel("browser.storage.local.get().then(JSON.stringify)"));
+  assert.deepEqual(stored, {
+    "x.enabled": false,
+    "x.wide": false,
+    "x.counts": false,
+    "x.navigation": true,
+    "youtube.foldComments": false,
+    "youtube.enabled": false,
+  });
+});

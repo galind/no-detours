@@ -17,7 +17,7 @@ export async function until(check, description) {
   assert.fail(description);
 }
 
-async function fixture(t, temp, html, background) {
+async function fixture(t, temp, html, background, site) {
   const server = createServer((_req, res) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.end(html);
@@ -30,7 +30,15 @@ async function fixture(t, temp, html, background) {
   await cp("dist", extension, { recursive: true });
   // Only the test copy can run on loopback and open its popup in a separate tab.
   const testManifest = structuredClone(manifest);
-  testManifest.content_scripts[0].matches = ["http://127.0.0.1/*"];
+  const script = testManifest.content_scripts.find((entry) => entry.js.includes(`${site}.js`));
+  script.matches.push("http://127.0.0.1/*");
+  if (script.exclude_matches) {
+    script.exclude_matches.push(
+      ...script.exclude_matches.map((pattern) =>
+        pattern.replace("https://www.youtube.com", "http://127.0.0.1"),
+      ),
+    );
+  }
   testManifest.background = { scripts: ["test.js"] };
   await writeFile(
     join(extension, "test.js"),
@@ -41,7 +49,7 @@ async function fixture(t, temp, html, background) {
 }
 
 // Use Firefox's native WebDriver BiDi endpoint with a disposable profile.
-export async function firefox(t, html, { dark = false, background = false } = {}) {
+export async function firefox(t, html, { dark = false, background = false, site = "x" } = {}) {
   const temp = await mkdtemp(join(tmpdir(), "no-detours-"));
   let child;
   let socket;
@@ -56,7 +64,7 @@ export async function firefox(t, html, { dark = false, background = false } = {}
   });
   const local = html !== undefined;
   const { origin, extension } = local
-    ? await fixture(t, temp, html, background)
+    ? await fixture(t, temp, html, background, site)
     : { extension: join(process.cwd(), "dist") };
   await writeFile(
     join(temp, "user.js"),
@@ -139,7 +147,7 @@ export async function firefox(t, html, { dark = false, background = false } = {}
     await delay(50);
   }
   if (!popup) throw new Error("Firefox did not open popup");
-  const openPopup = () => evaluate(popup, "location.reload()");
-  await navigate(page, `${origin}/home`);
+  const openPopup = () => send("browsingContext.reload", { context: popup, wait: "complete" });
+  await navigate(page, site === "youtube" ? `${origin}/` : `${origin}/home`);
   return { ...session, popup, openPopup, origin };
 }
