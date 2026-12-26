@@ -45,7 +45,7 @@ npm run check
 | `npm run dev`                        | Unpacked build with source maps in `dist/`                                  |
 | `npm run watch`                      | Rebuild the development version on source changes                           |
 | `npm run preview`                    | Capture light and dark popup screenshots in `artifacts/`                    |
-| `npm run preview -- --live`           | Also check a public X profile at five widths and save screenshots          |
+| `npm run preview -- --live`          | Also check a public X profile at five widths and save screenshots           |
 | `npm run build`                      | Unpacked production build and reproducible `artifacts/no-detours-0.1.0.zip` |
 | `npm run format`                     | Format source and test files                                                |
 | `npm run lint` / `npm run typecheck` | Run Biome or TypeScript                                                     |
