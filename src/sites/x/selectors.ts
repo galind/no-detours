@@ -3,6 +3,7 @@ export const ui = {
   tabs: 'main header[data-page-header] [role="tablist"], :is([data-testid="primaryColumn"], [data-testid="TopNavBar"]) nav [role="tablist"]',
   tab: '[role="tab"]',
   selected: '[aria-selected="true"], [data-active]:not([data-active="false"])',
+  editor: 'input, textarea, [contenteditable="true"]',
   unavailable: ':disabled, [aria-disabled="true"]',
   sortTrigger: '[aria-haspopup="menu"], [data-slot="xds-menu-trigger"], [aria-expanded]',
   chevron: '[data-icon^="icon-chevron-down"], svg',

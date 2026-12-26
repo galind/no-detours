@@ -181,6 +181,18 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     await expectVisible("suggested", false);
   });
 
+  await t.test("a cold header ignores the first event and then accepts Recent", async () => {
+    await x(`document.documentElement.dataset.order="Popular";
+      document.documentElement.dataset.opens="0";
+      document.addEventListener("keydown",event=>{
+        if(event.key==="ArrowDown") event.stopImmediatePropagation();
+      },{capture:true,once:true});
+      const header=document.querySelector("header");
+      header.replaceWith(header.cloneNode(true));`);
+    await until(ordered, "Retried the unresponsive Following menu");
+    assert.equal(await x("document.documentElement.dataset.opens"), "1");
+  });
+
   await t.test("Following and Recent can be disabled independently", async () => {
     await toggle("following");
     await until(

@@ -13,6 +13,7 @@ export function timeline() {
   let hidden: HTMLElement | null = null;
   let requested: HTMLElement | undefined;
   let sorted: HTMLElement | undefined;
+  let retrySelection = 0;
   let waiting = 0;
   let opening = 0;
   let settings: Settings;
@@ -34,6 +35,7 @@ export function timeline() {
   }
 
   function reset() {
+    window.clearTimeout(retrySelection);
     clearMenu();
     markTab(null);
     list = requested = sorted = undefined;
@@ -43,7 +45,7 @@ export function timeline() {
     for (const menu of document.querySelectorAll<HTMLElement>(ui.menu)) {
       const owner = menu.getAttribute("aria-labelledby");
       if (owner && owner !== tab.id) continue;
-      if (tab.dataset.pinnedTimeline && (!owner || owner !== tab.id)) continue;
+      if (tab.dataset.pinnedTimeline && !owner) continue;
       if (owner) {
         ownedMenu = menu;
         menu.setAttribute("data-nd-sort-menu", "");
@@ -59,6 +61,31 @@ export function timeline() {
       else recent.click();
       return;
     }
+  }
+
+  function canAct(tab: HTMLElement) {
+    return (
+      tab.isConnected &&
+      !document.hidden &&
+      /^\/home\/?$/.test(location.pathname) &&
+      !tab.matches(ui.unavailable) &&
+      !document.querySelector(ui.menu) &&
+      !document.activeElement?.matches(ui.editor)
+    );
+  }
+
+  // X can paint an interactive-looking tab before attaching its event handlers.
+  // Allow one retry only when the first event produced no menu at all.
+  function openSort(tab: HTMLElement, retry: boolean) {
+    if (!canAct(tab) || !tab.matches(ui.selected)) return;
+    waiting = window.setTimeout(() => {
+      const missed = !ownedMenu && !document.querySelector(ui.menu);
+      if (ownedMenu?.isConnected) press(ownedMenu, "Escape");
+      clearMenu();
+      if (missed && retry) openSort(tab, false);
+    }, 1500);
+    if (tab.dataset.pinnedTimeline) press(tab, "ArrowDown");
+    else tab.click();
   }
 
   function update(records?: MutationRecord[]) {
@@ -97,13 +124,24 @@ export function timeline() {
         settings.following &&
         forYou.matches(ui.selected) &&
         requested !== following &&
-        !following.matches(ui.unavailable)
+        canAct(following)
       ) {
         requested = following;
         following.click();
+        window.clearTimeout(retrySelection);
+        retrySelection = window.setTimeout(() => {
+          if (
+            requested === following &&
+            canAct(following) &&
+            forYou.matches(ui.selected) &&
+            !following.matches(ui.selected)
+          )
+            following.click();
+        }, 1200);
       }
       return;
     }
+    window.clearTimeout(retrySelection);
     requested = undefined;
     if (!settings.recent || following.matches(ui.unavailable)) return;
     if (waiting) return chooseRecent(following);
@@ -112,22 +150,7 @@ export function timeline() {
     if (document.querySelector(ui.menu)) return;
 
     sorted = following;
-    // Give React one turn to attach the dropdown to the newly selected tab.
-    opening = window.setTimeout(() => {
-      if (
-        !following.isConnected ||
-        !following.matches(ui.selected) ||
-        !/^\/home\/?$/.test(location.pathname) ||
-        document.querySelector(ui.menu)
-      )
-        return;
-      waiting = window.setTimeout(() => {
-        if (ownedMenu?.isConnected) press(ownedMenu, "Escape");
-        clearMenu();
-      }, 1500);
-      if (following.dataset.pinnedTimeline) press(following, "ArrowDown");
-      else following.click();
-    }, 100);
+    opening = window.setTimeout(() => openSort(following, true), 120);
   }
 
   return {
