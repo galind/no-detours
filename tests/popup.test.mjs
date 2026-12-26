@@ -59,8 +59,20 @@ test("Reader popup in Firefox", { timeout: 30000 }, async (t) => {
   });
   await t.test("YouTube access can be missing on upgrade without affecting X", async () => {
     await panel('browser.permissions.remove({ origins:["https://www.youtube.com/*"] })');
+    await until(
+      () =>
+        panel(
+          'browser.permissions.contains({ origins:["https://www.youtube.com/*"] }).then(allowed => !allowed)',
+        ),
+      "YouTube host access removed",
+    );
     await openPopup();
-    await until(() => panel('document.querySelector("#enabled")?.checked'), "X still enabled");
+    // Firefox can restore a checked input on reload before the permission lookup finishes.
+    await until(
+      () => panel('document.querySelector("#state")?.textContent === "Enabled on X"'),
+      "Loaded the site settings and permissions",
+    );
+    assert.equal(await panel('document.querySelector("#enabled").checked'), true);
     await panel('document.querySelector("#youtube").click()');
     assert.equal(await panel('document.querySelector("#access").checkVisibility()'), true);
     assert.equal(await panel('document.querySelector("#enabled").disabled'), true);
