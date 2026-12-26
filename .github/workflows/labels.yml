@@ -19,12 +19,18 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - run: |
+      - name: Check the release decision
+        run: |
           node --input-type=module <<'JS'
           import { readFileSync } from "node:fs";
-          import { releaseLabel } from "./scripts/github.mjs";
+          import { releaseDecision } from "./scripts/github.mjs";
           const { pull_request } = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH));
-          console.log(releaseLabel(pull_request.labels.map(label => label.name)) ?? "No release");
+          try {
+            console.log(releaseDecision(pull_request));
+          } catch (error) {
+            console.error(`::error::${error.message}`);
+            process.exitCode = 1;
+          }
           JS
 
   create-labels:

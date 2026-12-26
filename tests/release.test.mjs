@@ -6,9 +6,33 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { unzipSync } from "fflate";
-import { assets, labelAtMerge, mergedPR, publish, releaseLabel } from "../scripts/github.mjs";
+import {
+  assets,
+  labelAtMerge,
+  mergedPR,
+  publish,
+  releaseDecision,
+  releaseLabel,
+} from "../scripts/github.mjs";
 import { bump, plan, record } from "../scripts/release.mjs";
 import { paths, setVersion, versionFiles } from "../scripts/version.mjs";
+
+test("PRs need one real release label or an explicit skip in the template", () => {
+  const template = readFileSync(".github/pull_request_template.md", "utf8");
+  const skip = template.replace("- [ ] No release", "- [x] No release");
+  const check = (body, ...names) =>
+    releaseDecision({ body, labels: names.map((name) => ({ name })) });
+  for (const body of [null, template, "Release: minor", "> - [x] No release"]) {
+    assert.throws(() => check(body, "enhancement"), /Apply one GitHub label/);
+  }
+  for (const label of ["patch", "minor", "major"]) {
+    assert.equal(check(template, "enhancement", label), label);
+    assert.throws(() => check(skip, label), /Uncheck/);
+  }
+  assert.equal(check(skip, "documentation"), "No release");
+  assert.equal(check("## Release\r\n\r\n- [X] No release\r\n"), "No release");
+  assert.throws(() => check(template, "patch", "minor"), /Conflicting/);
+});
 
 test("one release label at merge, independent of later edits", async () => {
   assert.equal(releaseLabel(["documentation"]), undefined);

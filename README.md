@@ -84,6 +84,8 @@ npm run check
 
 Tests and previews run in headless Firefox with temporary profiles. Only the optional `--live` and `--youtube` previews and `test:playback` visit public pages. All three run signed out. See [Contributing](CONTRIBUTING.md) for browser checks and signing.
 
+Before merging a PR into `main`, [choose a release](CONTRIBUTING.md#releasing-an-unsigned-preview). Apply one GitHub label (`patch`, `minor` or `major`) or check **No release** in the PR description and leave all three labels off. Adding a label after merge has no effect.
+
 ## Limits
 
 YouTube tests different layouts. Unrecognized shelves may remain. If the countdown lacks a recognizable Cancel button or the player advances immediately, the next video may still play. YouTube also controls what happens after the last item in a playlist or queue and may play a recommendation. The extension leaves YouTube’s ranking, player settings, network requests and video streams alone. The extra shortcut and comment labels support English, Spanish and Catalan, with English as the fallback.

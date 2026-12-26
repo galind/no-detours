@@ -44,6 +44,18 @@ export function releaseLabel(names) {
   return selected[0];
 }
 
+// Only the pre-merge check reads the PR body. Publication uses the label history.
+export function releaseDecision(pr) {
+  const label = releaseLabel(pr.labels.map(({ name }) => name));
+  const skip = /^- \[[xX]\] No release[ \t]*$/m.test(pr.body ?? "");
+  assert.ok(
+    label || skip,
+    'Apply one GitHub label (patch, minor or major) or add "- [x] No release" to the PR description.',
+  );
+  assert.ok(!label || !skip, 'Uncheck "No release" or remove the release label.');
+  return label ?? "No release";
+}
+
 // Replay up to the merge. Editing labels after the fact must not change a retry.
 export async function labelAtMerge(api, pr) {
   const names = new Set();
