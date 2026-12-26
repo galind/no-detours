@@ -4,6 +4,8 @@ Start with the [development setup](README.md#development). Keep changes small an
 
 ## Before opening a pull request
 
+Choose the [release decision](#releasing-an-unsigned-preview) for the full change. Give the PR a title that describes the result for a Firefox user. The title appears in release notes.
+
 Run `npm run check` and `npx --yes web-ext@10.10.0 lint --source-dir=dist --warnings-as-errors`.
 
 CI runs the local fixtures on the oldest supported desktop Firefox (140.0) and the current release. The current release job also validates the package and checks that rebuilding in another time zone produces the same ZIP.
@@ -42,29 +44,36 @@ Report fixture, public and signed-in checks separately. Use a dedicated test pro
 
 ## Releasing an unsigned preview
 
-Write a PR title that describes the change to a Firefox user. Before merging into `main`, choose at most one release label. Leave the version files alone.
+Every PR into `main` needs an explicit decision. For a release, apply **one GitHub label** in the PR sidebar and leave **No release** unchecked. If you cannot apply labels, name the intended bump in the description so a maintainer can apply it before merge. Leave version numbers to the workflow.
 
-| Label   | Use for                                                    | Next version from 0.2.0 |
-| ------- | ---------------------------------------------------------- | ----------------------- |
-| None    | Documentation, maintenance or any change to hold for later | No release              |
-| `patch` | Fix                                                        | `v0.2.1`                |
-| `minor` | New feature                                                | `v0.3.0`                |
-| `major` | Breaking change                                            | `v1.0.0`                |
+| Decision       | Example                                                      | From 0.2.0 |
+| -------------- | ------------------------------------------------------------ | ---------- |
+| `patch`        | Fix a broken filter or restore a control                     | `v0.2.1`   |
+| `minor`        | Add a feature, setting or layout option                      | `v0.3.0`   |
+| `major`        | Make an incompatible change to existing behavior             | `v1.0.0`   |
+| **No release** | Documentation, tests, maintenance or an intentional deferral | No bump    |
 
-Merge normally, including squash merge. The [Release workflow](https://github.com/galind/no-detours/actions/workflows/release.yml) checks the pushed SHA against GitHub's merged PRs and reads label events up to the merge. Closing without merging, pushing directly or changing labels later doesn't request a release. Avoid CI skip directives on release merges.
+Choose the highest applicable bump for mixed changes. To skip publication, remove all three release labels and check **No release** in the [PR template](.github/pull_request_template.md). For an existing PR, put `- [x] No release` on its own line in the description. Explain the reason.
+
+### Merge checklist
+
+- Confirm the actual labels and checkbox agree with the final diff. Wait for the latest `release-label` check and both Firefox jobs to pass. If you edit the description or labels, wait for the new check.
+- Merge normally, including squash merge. Avoid CI skip directives. The [Release workflow](https://github.com/galind/no-detours/actions/workflows/release.yml) uses the labels present **at merge time**. The checkbox records intent for review and cannot override a release label.
+- Open the Release run for the merge commit. For a release, verify the expected tag, release title, ZIP and checksum. For a deliberate skip, verify that `publish` was skipped. Either outcome can have a green status.
 
 Both Firefox jobs check the exact versioned source. After they pass, the workflow pushes the version commit and tag together. If another PR landed during testing, a merge commit carries only the version change onto the newer `main`. The tag still contains just the tested source. The draft includes PR titles since the previous release, the tested ZIP and its SHA-256 file. Both uploads must verify before publication.
 
 ### Setup and recovery
 
-- Merging the labels workflow creates missing labels with `issues: write`. The `release-label` check reports conflicts. Make it required to enforce this before merge. The release job also rejects conflicting labels.
+- Merging the labels workflow creates missing labels with `issues: write`. The `release-label` check fails for missing or conflicting decisions. GitHub only blocks a merge on this check if the repository requires it. Check the version commit permissions below before changing branch rules.
 - The built-in token needs permission to push the version commit to `main`, create tags and publish releases (`contents: write`). Rules that disallow those pushes stop publication. The workflow never force-pushes or bypasses protection.
 - For a transient failure, rerun **all jobs** for the original push. Finish earlier failed releases first. The workflow checks the existing tag and reuses matching draft assets. Investigate conflicting tags or digests before retrying. Never move a published tag.
+- **Missed a label?** Relabelling a merged PR or rerunning its workflow keeps the original decision. The next labelled merge includes intervening changes. Choose a bump that covers those changes too. Closing an unmerged PR or pushing directly never requests a release.
 - `npm test` exercises the release logic with temporary Git repositories and simulated GitHub responses. It publishes nothing.
 
 ### Initial releases
 
-After merging the automation without a release label, open **Actions → Release → Run workflow** on `main`. Select `0.1.0` (X only, [#1](https://github.com/galind/no-detours/commit/6fcc04a014f033c3698cc10a832ebaa7006f4273)) or `0.2.0` (adds YouTube, [#2](https://github.com/galind/no-detours/commit/66d98e815e89e4811657faa777ec865391c9dfd7)). Leave **Publish** off to inspect the proposed notes, run the full checks and download the ZIP.
+Open **Actions → Release → Run workflow** on `main`. Select `0.1.0` (X only, [#1](https://github.com/galind/no-detours/commit/6fcc04a014f033c3698cc10a832ebaa7006f4273)) or `0.2.0` (adds YouTube, [#2](https://github.com/galind/no-detours/commit/66d98e815e89e4811657faa777ec865391c9dfd7)). Leave **Publish** off to inspect the proposed notes, run the full checks and download the ZIP.
 
 To publish the originals, repeat with **Publish** on, oldest first. These runs only tag and release the pinned commits. They never bump the version or change `main`. If GitHub blocks the token from tagging an older workflow revision, a maintainer can push the corresponding missing tag over SSH and rerun that milestone.
 
