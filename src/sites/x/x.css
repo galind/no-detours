@@ -201,16 +201,28 @@
     line-height: 1.5;
   }
 
+  /* Firefox 140 stretches a flex item to its old width even when max-height
+     reduces its aspect-ratio box. Only switch the single-photo wrapper. */
+  [data-nd~="wide"]:not([data-has-theater-mode], [data-has-immersive-viewer])
+    main
+    article
+    div:has(> [style*="--single-media-max-width"]:only-child a[href$="/photo/1"]):not(
+      :has(video, a[href*="/photo/2"])
+    ) {
+    display: block;
+  }
+
   /* Let X's aspect ratio size the photo and its link together. Leave multi-photo
      grids, video players and the full-size viewer at their original dimensions. */
   [data-nd~="wide"]:not([data-has-theater-mode], [data-has-immersive-viewer])
     main
     article
     :is(
-      [style*="--single-media-max-width"],
+      div > [style*="--single-media-max-width"]:only-child,
       [data-slot="embedded-tweet-frame"] > article > [style*="aspect-ratio"]
     ):has(a[href$="/photo/1"]):not(:has(video, a[href*="/photo/2"])) {
     max-height: 38vh;
+    margin-inline: auto;
   }
 
   /* Keep the native Post shortcut and its keyboard behavior. */

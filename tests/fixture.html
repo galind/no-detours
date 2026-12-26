@@ -45,6 +45,10 @@
     #tools {
       padding-block: 4px 12px;
     }
+    .attachments {
+      display: flex;
+      flex-direction: column;
+    }
     .columns {
       display: grid;
       min-width: 0;
@@ -217,7 +221,7 @@
     </div>
     <template id="post-media">
       <div lang="en" dir="auto" style="font-size: 16px;" id="body-text">An ordinary post.</div>
-      <div style="display: flex; flex-direction: column;">
+      <div class="attachments">
         <div
           style="aspect-ratio:0.75;--single-media-max-width:382.5px;max-width:var(--single-media-max-width);position:relative;overflow:hidden"
         >

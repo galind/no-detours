@@ -130,6 +130,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
       assert.equal(await height(), 342);
       assert.equal(await x('document.getElementById("photo").offsetWidth'), 257);
       assert.equal(await x('document.getElementById("quoted").offsetHeight'), 342);
+      assert.equal(await x('document.getElementById("quoted").offsetWidth'), 257);
       assert.equal(await x('document.getElementById("gallery").offsetHeight'), 440);
       assert.equal(await x('document.getElementById("video").offsetHeight'), 510);
       assert.equal(
