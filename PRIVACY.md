@@ -2,6 +2,12 @@
 
 No Detours does not collect or transmit personal data. It has no analytics, telemetry, external services or remote code.
 
+## Access to YouTube
+
+On desktop HTTPS pages at www.youtube.com, No Detours uses the current route, video and playlist parameters, comment links and visible controls to adjust the layout. After a standalone video ends it can activate YouTube’s one-time Cancel button. It does not change the autoplay preference, inspect video streams or intercept requests. Embedded players, YouTube Music and Studio are outside its scope.
+
+YouTube handles searches, links, playback and sign-in as usual. No Detours does not record searches, videos, playlists, comments, viewing history or account information.
+
 ## Access to X
 
 On HTTPS pages at x.com, the extension uses the current page path and rendered interface to recognize controls and labels, hide distractions and select Following and Recent. It does this locally in the tab. It does not record page contents, browsing history, searches, messages or account details.
@@ -10,6 +16,6 @@ The extension activates X’s own controls. X may make requests and remember sel
 
 ## Local preferences
 
-The storage permission saves only on/off preferences in Firefox’s local extension storage. No Detours does not sync them. The master switch preserves your individual preferences. Removing the extension normally clears its local storage.
+The storage permission saves only on/off preferences in Firefox’s local extension storage. No Detours does not sync them. Each site switch preserves your individual preferences. The popup asks the active tab whether the YouTube script is present so it can select the right settings. It does not store the site or tab address. Removing the extension normally clears its local storage.
 
 For questions, [open an issue](https://github.com/galind/no-detours/issues). Please leave out private account details.

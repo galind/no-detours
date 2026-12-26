@@ -2,16 +2,28 @@
 
 **Browse what you came for.**
 
-No Detours is a Firefox extension that trims distractions from X. It opens Home on Following and asks X for Recent when that option is available. X still loads and orders every post.
+No Detours is a Firefox extension for YouTube and X. Search YouTube without a wall of recommendations, or open X on Following with Recent selected when available.
 
 <p>
-  <img src="docs/popup-light.png" width="300" alt="No Detours settings in light mode">
-  <img src="docs/popup-dark.png" width="300" alt="No Detours settings in dark mode">
+  <img src="docs/popup-light-youtube.png" width="300" alt="YouTube settings in light mode">
+  <img src="docs/popup-dark.png" width="300" alt="X settings in dark mode">
 </p>
+
+The toolbar popup opens on YouTube when its content script is available in the active tab. Otherwise it opens on X. Select either site to adjust it. Both switches start on. Switching one off restores that site’s interface in open tabs and keeps your saved preferences.
+
+## What changes on YouTube
+
+<img src="docs/youtube-home.png" width="720" alt="Signed-out YouTube Home with native search and four shortcuts">
+
+- **Home** keeps YouTube’s search box and adds shortcuts to Subscriptions, Watch later, Playlists and History. Home stays at the same address, so Back works and you can search even when signed out or following no channels. YouTube may ask you to sign in to use your library.
+- **Search** keeps results, channels, playlists and filters in YouTube’s order. No Detours hides recognized sponsored results, related search shelves and Shorts promotions. You can still open individual Shorts and channel pages directly.
+- **Watching** hides the recommendation rail and suggested video tiles. The player can use the space when no playlist, chat or other panel needs it. Descriptions, chapters, transcripts and playback controls stay available.
+- **Comments** start **Folded**. Select the Comments button below a video to read or reply. Choose **Open** in the popup for the usual layout. Direct comment links open the thread.
+- **Autoplay** stays under your control. After a standalone video ends, No Detours looks briefly for YouTube’s [one-time Cancel button](https://support.google.com/youtube/answer/6327615?hl=en) and presses it if available. It leaves the autoplay switch alone, skips playlists and queues, and never pauses, skips or blocks video ads.
 
 ## What changes on X
 
-While No Detours is on, it hides For You, recognizable ads and suggested posts, Who to Follow, trends, news, Grok and Premium offers. These filters and the Home timeline choices work automatically.
+X still loads and orders every post. No Detours hides For You, recognizable ads and suggested posts, Who to Follow, trends, news, Grok and Premium offers. These filters and the Home timeline choices work automatically.
 
 The toolbar popup has three appearance preferences. Select the info button to see what No Detours filters automatically.
 
@@ -21,13 +33,19 @@ The toolbar popup has three appearance preferences. Select the info button to se
 
 Changes apply to open X tabs. The site switch restores the original interface and stops automation without losing your preferences. X keeps any tab or sort choice already made.
 
-No Detours only runs on `https://x.com/*`. It stores preferences locally and sends no data anywhere. [Privacy policy](PRIVACY.md)
+## Site access and privacy
+
+No Detours runs on HTTPS pages at `x.com` and desktop `www.youtube.com`. It excludes embedded players and leaves YouTube Music, Studio and other domains alone. Only preferences are stored locally. [Privacy policy](PRIVACY.md)
+
+**Upgrading from 0.1.0?** Firefox shows requested site access on new installs. [Updates can leave new site access ungranted](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions#requested_permissions_and_user_prompts). If the YouTube panel shows **YouTube access needed**, open `about:addons`, select **No Detours → Permissions**, allow `www.youtube.com` and reload YouTube. X works independently with its existing settings.
 
 ## Try it in Firefox
 
+Use a separate test profile without other YouTube customization extensions to compare the preview with the native site.
+
 1. Download the extension ZIP from a successful [CI run](https://github.com/galind/no-detours/actions/workflows/ci.yml), or build it below. Extract the ZIP into a folder.
 2. In Firefox desktop 140 or newer, open `about:debugging#/runtime/this-firefox`. Choose **Load Temporary Add-on…** and select the extracted `manifest.json` or your local `dist/manifest.json`.
-3. Open or reload [X Home](https://x.com/home). Allow access to x.com if prompted. Find **No Detours** in the extensions menu and pin it if you like.
+3. Open or reload [YouTube](https://www.youtube.com/) or [X Home](https://x.com/home). Allow access to the site if prompted. Find **No Detours** in the extensions menu and pin it if you like.
 
 This preview is unsigned. [Temporary installs](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) last until Firefox restarts. A persistent install in release Firefox requires a Mozilla-signed XPI.
 
@@ -44,17 +62,20 @@ npm run check
 | ------------------------------------ | --------------------------------------------------------------------------- |
 | `npm run dev`                        | Unpacked build with source maps in `dist/`                                  |
 | `npm run watch`                      | Rebuild the development version on source changes                           |
-| `npm run preview`                    | Capture light and dark popup screenshots in `artifacts/`                    |
+| `npm run preview`                    | Capture both sites’ light and dark popups in `artifacts/`                   |
 | `npm run preview -- --live`          | Also check a public X profile at five widths and save screenshots           |
-| `npm run build`                      | Unpacked production build and reproducible `artifacts/no-detours-0.1.0.zip` |
+| `npm run preview -- --youtube`       | Also check public YouTube Home, search and watch layouts                    |
+| `npm run build`                      | Unpacked production build and reproducible `artifacts/no-detours-0.2.0.zip` |
 | `npm run format`                     | Format source and test files                                                |
 | `npm run lint` / `npm run typecheck` | Run Biome or TypeScript                                                     |
 | `npm test`                           | Build and test the extension in headless Firefox on local fixtures          |
 | `npm run check`                      | Check formatting, lint, imports, types, build and run the tests             |
 
-Tests and previews run in headless Firefox with temporary profiles. Only the optional `--live` preview visits X. It runs signed out. See [Contributing](CONTRIBUTING.md) for browser checks and signing.
+Tests and previews run in headless Firefox with temporary profiles. Only the optional `--live` and `--youtube` previews visit public pages. Both run signed out. See [Contributing](CONTRIBUTING.md) for browser checks and signing.
 
 ## Limits
+
+YouTube tests different layouts. Unrecognized shelves may remain. If the countdown lacks a recognizable Cancel button or the player advances immediately, the next video may still play. The extension leaves YouTube’s ranking, player settings, network requests and video streams alone. The extra shortcut and comment labels support English, Spanish and Catalan, with English as the fallback.
 
 X varies its UI by language, account and rollout. No Detours uses native controls and recognized labels in the current and older layouts. It leaves unfamiliar controls alone. It cannot identify every unlabelled ad or recommendation. Reposts and replies from followed accounts may still introduce other authors. Recent is X’s own sort, so pinned posts and conversations may appear out of sequence.
 
