@@ -201,7 +201,7 @@ test("Signed-out Home, search, watch and Back", { timeout: 30000 }, async (t) =>
   });
 });
 
-test("Subscriptions keeps the native uploads and filters only the leading video shelf", {
+test("Subscriptions keeps uploads in order without gaps from hidden shelves", {
   timeout: 30000,
 }, async (t) => {
   const { yt, shown, panel, resize } = await youtube(t);
@@ -212,7 +212,7 @@ test("Subscriptions keeps the native uploads and filters only the leading video 
   await shown(true, "latest", "all", "ranked", "show-more-button");
   await yt(`document.querySelector("#empty").hidden = true;
     document.querySelector("#show-more-button").focus();
-    for (let i=0; i<10; i++) {
+    for (let i=0; i<21; i++) {
       const card = document.createElement("ytd-rich-item-renderer");
       const link = document.createElement("a");
       link.href="/watch?v="+i;
@@ -225,11 +225,17 @@ test("Subscriptions keeps the native uploads and filters only the leading video 
   await yt('document.querySelector("#last").focus()');
   await shown(false, "ranked", "show-more-button");
   await shown(true, "latest", "all", "last");
-  const columns = () =>
-    yt(`(() => {
-    const items = [...list.querySelectorAll(":scope > ytd-rich-item-renderer")];
-    return items.filter(n=>n.offsetTop===items[0].offsetTop).length;
-  })()`);
+  // A full-width shelf after eight uploads used to split a seven-column
+  // layout into rows of 7, 1, 7 and 6 even though its contents were hidden.
+  await yt(`const uploads = [...list.querySelectorAll(":scope > ytd-rich-item-renderer")];
+    const section = document.createElement("ytd-rich-section-renderer");
+    section.id = "mid-feed";
+    uploads[7].after(section);
+    section.append(document.querySelector("#sub-shorts"))`);
+  const rows = () =>
+    yt(
+      `Object.values(Object.groupBy(uploads, card => card.offsetTop)).map(row => row.length).join()`,
+    );
   for (const [width, count] of [
     [740, 2],
     [1024, 3],
@@ -240,12 +246,26 @@ test("Subscriptions keeps the native uploads and filters only the leading video 
     [2600, 8],
   ]) {
     await resize(width);
-    assert.equal(await columns(), count, `Grid at ${width}px`);
+    const expected = Array(Math.floor(21 / count)).fill(count);
+    if (21 % count) expected.push(21 % count);
+    assert.equal(await rows(), expected.join(), `Grid at ${width}px`);
     assert.equal(await yt("document.activeElement.id"), "last");
     assert.ok(await yt("document.documentElement.scrollWidth <= innerWidth"));
   }
   await yt('list.style.marginInlineStart="320px"');
-  assert.equal(await columns(), 7);
+  await shown(false, "sub-shorts", "mid-feed");
+  assert.equal(await rows(), "7,7,7");
+  await yt(
+    `section.innerHTML = '<grid-shelf-view-model><a href="/shorts/example">Clip</a></grid-shelf-view-model>'`,
+  );
+  assert.equal(await rows(), "7,7,7");
+  await yt(
+    `section.insertAdjacentHTML("beforeend", '<a id="regular" href="/watch?v=regular">Upload</a>')`,
+  );
+  await shown(true, "mid-feed", "regular");
+  await yt('section.replaceChildren(document.createElement("ytd-reel-shelf-renderer"))');
+  assert.equal(await rows(), "7,7,7");
+  assert.equal(await yt("document.activeElement.id"), "last");
   await yt('list.append(document.querySelector("#ranked"))');
   await shown(true, "ranked");
   await yt(
@@ -253,14 +273,14 @@ test("Subscriptions keeps the native uploads and filters only the leading video 
   );
   await shown(false, "ranked");
   await yt('list.closest("ytd-browse").setAttribute("page-subtype", "channel")');
-  await shown(true, "ranked", "last");
-  assert.equal(await columns(), 3);
+  await shown(true, "ranked", "last", "mid-feed");
+  assert.equal(await rows(), "3,3,2,3,3,3,3,1");
   await yt('list.closest("ytd-browse").setAttribute("page-subtype", "subscriptions")');
   await shown(false, "ranked");
   await panel('browser.storage.local.set({"youtube.enabled":false})');
   await until(() => yt("!document.documentElement.dataset.ndYoutube"), "Disabled");
-  await shown(true, "ranked", "last", "all");
-  assert.equal(await columns(), 3);
+  await shown(true, "ranked", "last", "all", "mid-feed");
+  assert.equal(await rows(), "3,3,2,3,3,3,3,1");
 });
 
 test("Lazy mounts and recycled controls follow the current route", {

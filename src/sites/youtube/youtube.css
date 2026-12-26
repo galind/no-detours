@@ -156,13 +156,18 @@
   > #contents:has(> ytd-rich-item-renderer:not([hidden])) {
   container: nd-subscriptions / inline-size;
 
-  /* "Most relevant" sits above the first upload. Preserve the header,
-     All subscriptions and any control that already has focus. */
-  &
-    > ytd-rich-section-renderer:not(ytd-rich-item-renderer ~ *, :focus-within):has(
+  & > ytd-rich-section-renderer:not(:focus-within, :has(a[href="/feed/channels"])) {
+    /* A hidden Shorts shelf still breaks the row if its full-width
+       section remains in the flex layout. Keep mixed sections intact. */
+    &:has(ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts], a[href^="/shorts/"]):not(
+      :has(a[href^="/watch?"])
+    ),
+    /* "Most relevant" sits above the first regular upload. */
+    &:not(ytd-rich-item-renderer ~ *):has(
       :is(ytd-rich-shelf-renderer, grid-shelf-view-model) a[href^="/watch?"]
-    ):not(:has(a[href="/feed/channels"])) {
-    display: none !important;
+    ) {
+      display: none !important;
+    }
   }
 
   /* Use the space left by the guide. Only change the native card count,
