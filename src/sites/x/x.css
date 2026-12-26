@@ -243,8 +243,7 @@
     }
   }
 
-  /* X can keep a collapsed panel mounted. Check the dock's open state and
-     hide only the Chat trigger, including when it renders as an item button. */
+  /* Only hide duplicate Chat controls when the sidebar provides access. */
   [data-nd~="navigation"]:has(
       [data-app-frame-nav]
         a:is([href="/i/chat"], [href="/i/chat/"], [href="/messages"]):not(
@@ -255,23 +254,37 @@
         )
     )
     :is(
+      [data-slot="xds-dock-window"],
       [data-slot="xds-dock-launcher"],
       [data-slot="xds-dock-item"] > button,
       [data-slot="xds-dock-window"] > button
     ):not(
       [aria-expanded="true"],
+      [data-open]:not([data-open="false"]),
       [data-slot="xds-dock-window"][data-open]:not([data-open="false"]) *,
       [data-slot="xds-dock-panel"] *
     ):is(
       [aria-label="Chat" i],
       :has(
-        [data-icon="icon-chat"],
-        [data-icon="icon-chat-fill"],
-        use[href="#icon-chat"],
-        use[href="#icon-chat-fill"]
+        :is(
+          [data-slot="xds-dock-launcher"][aria-label="Chat" i],
+          [data-slot="xds-dock-window"] > button[aria-label="Chat" i],
+          [data-icon="icon-chat"],
+          [data-icon="icon-chat-fill"],
+          use[href="#icon-chat"],
+          use[href="#icon-chat-fill"]
+        ):not([data-slot="xds-dock-panel"] *)
       )
     ) {
-    display: none !important;
+    &:not([data-slot="xds-dock-window"]) {
+      display: none !important;
+    }
+
+    /* The window paints the circle and shadow. Remove its box while leaving
+       any mounted conversation accessible during open/close transitions. */
+    &[data-slot="xds-dock-window"]:not(:has([aria-expanded="true"])) {
+      display: contents !important;
+    }
   }
 }
 

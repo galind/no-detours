@@ -12,6 +12,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
   const visible = (id) =>
     x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
+  const dockWidth = () => x('document.getElementById("dock").offsetWidth');
   const choose = (key, value) =>
     evaluate(popup, `document.querySelector('input[name="${key}"][value="${value}"]').click()`);
   await resize(1440);
@@ -103,41 +104,65 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     await choose("navigation", false);
     await until(async () => (await post()) > 144, "Standard navigation");
     assert.equal(await visible("launcher"), true);
+    assert.equal(await dockWidth(), 52);
     assert.ok((await footer()) < 900);
     await choose("navigation", true);
     await until(async () => (await post()) <= 144, "Simple navigation");
   });
 
-  await t.test("a mounted Chat panel can close without bringing back the bubble", async () => {
+  await t.test("a mounted Chat panel can close without leaving a circle or hit area", async () => {
     assert.equal(await visible("chat"), true);
     assert.equal(await visible("broadcast"), true);
     assert.equal(await visible("launcher"), false);
+    assert.equal(await dockWidth(), 0);
+    assert.equal(
+      await x('!!document.elementFromPoint(innerWidth-46, innerHeight-46).closest("#dock")'),
+      false,
+    );
     await x('document.getElementById("dock").setAttribute("data-open","")');
     assert.equal(await visible("launcher"), true);
+    assert.equal(await visible("dock"), true);
     await x(`document.getElementById("launcher").ariaExpanded = "true";
       document.getElementById("chat-panel").hidden = false;
       document.getElementById("dock").removeAttribute("data-open")`);
     assert.equal(await visible("launcher"), true);
+    assert.equal(await visible("dock"), true);
     assert.equal(await visible("conversation"), true);
     await x('document.getElementById("launcher").ariaExpanded = "false"');
     assert.equal(await visible("conversation"), true);
     await x(`document.getElementById("chat-panel").hidden = true;
       document.getElementById("dock").setAttribute("data-open","false")`);
     assert.equal(await visible("launcher"), false);
+    assert.equal(await dockWidth(), 0);
     await x('document.getElementById("chat-panel").remove()');
     assert.equal(await visible("launcher"), false);
+    assert.equal(await dockWidth(), 0);
     for (const path of ["/messages", "/i/chat/"]) {
       await x(`document.getElementById("chat").href="${path}"`);
       assert.equal(await visible("launcher"), false);
     }
     await x('document.getElementById("chat").href="/other"');
     assert.equal(await visible("launcher"), true);
+    assert.equal(await dockWidth(), 52);
     await x(
       'document.getElementById("chat").href="/i/chat";document.getElementById("chat").hidden=true',
     );
     assert.equal(await visible("launcher"), true);
+    assert.equal(await dockWidth(), 52);
     await x('document.getElementById("chat").hidden=false');
     assert.equal(await visible("launcher"), false);
+  });
+
+  await t.test("a Chat icon inside another panel leaves its window intact", async () => {
+    await x(`document.getElementById("broadcast").insertAdjacentHTML("beforebegin",
+      '<div id="other" data-slot="xds-dock-window"><button id="trigger" aria-label="More"></button>'+
+      '<div data-slot="xds-dock-panel" hidden><svg data-icon="icon-chat"></svg></div></div>')`);
+    assert.equal(await visible("other"), true);
+    assert.equal(await visible("trigger"), true);
+    await x('document.getElementById("trigger").setAttribute("aria-label","Chat")');
+    assert.equal(await visible("other"), false);
+    assert.equal(await visible("trigger"), false);
+    await x('document.getElementById("other").remove()');
   });
 
   await t.test("a direct dock button matches only a Chat label or icon", async () => {
@@ -183,10 +208,12 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
 
   await t.test("phone layout and the site switch restore native controls", async () => {
     await resize(390);
+    assert.equal(await dockWidth(), 52);
     for (const id of ["underline", "tools", "launcher"]) assert.equal(await visible(id), true);
     await resize(1440);
     await evaluate(popup, 'document.querySelector("#enabled").click()');
     await until(() => visible("for"), "Disabled");
+    assert.equal(await dockWidth(), 52);
     for (const id of ["underline", "tools", "launcher"]) assert.equal(await visible(id), true);
     assert.equal(
       await x('document.querySelector("[data-nd-home],[data-nd-single-tab]")===null'),
