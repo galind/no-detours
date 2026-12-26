@@ -69,13 +69,14 @@ npm run check
 | `npm run format`                     | Format source and test files                                                |
 | `npm run lint` / `npm run typecheck` | Run Biome or TypeScript                                                     |
 | `npm test`                           | Build and test the extension in headless Firefox on local fixtures          |
+| `npm run test:playback`              | Compare signed-out YouTube playback with and without the extension          |
 | `npm run check`                      | Check formatting, lint, imports, types, build and run the tests             |
 
-Tests and previews run in headless Firefox with temporary profiles. Only the optional `--live` and `--youtube` previews visit public pages. Both run signed out. See [Contributing](CONTRIBUTING.md) for browser checks and signing.
+Tests and previews run in headless Firefox with temporary profiles. Only the optional `--live` and `--youtube` previews and `test:playback` visit public pages. All three run signed out. See [Contributing](CONTRIBUTING.md) for browser checks and signing.
 
 ## Limits
 
-YouTube tests different layouts. Unrecognized shelves may remain. If the countdown lacks a recognizable Cancel button or the player advances immediately, the next video may still play. The extension leaves YouTube’s ranking, player settings, network requests and video streams alone. The extra shortcut and comment labels support English, Spanish and Catalan, with English as the fallback.
+YouTube tests different layouts. Unrecognized shelves may remain. If the countdown lacks a recognizable Cancel button or the player advances immediately, the next video may still play. YouTube also controls what happens after the last item in a playlist or queue and may play a recommendation. The extension leaves YouTube’s ranking, player settings, network requests and video streams alone. The extra shortcut and comment labels support English, Spanish and Catalan, with English as the fallback.
 
 X varies its UI by language, account and rollout. No Detours uses native controls and recognized labels in the current and older layouts. It leaves unfamiliar controls alone. It cannot identify every unlabelled ad or recommendation. Reposts and replies from followed accounts may still introduce other authors. Recent is X’s own sort, so pinned posts and conversations may appear out of sequence.
 

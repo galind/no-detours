@@ -12,7 +12,13 @@ Use headless Firefox for development. Each run starts a separate process with a 
 
 `npm run preview` builds the extension and saves both sites’ settings and info views in both themes as PNGs in `artifacts/`. For a layout check, `npm run preview -- --live` also installs the unchanged build in a fresh headless profile and visits [Firefox on X](https://x.com/Firefox) signed out. It measures the reading area and saves screenshots at five viewport widths from 390 to 1440 pixels. This check depends on public posts being available, so it stays out of CI.
 
-Use `npm run preview -- --youtube` for signed-out YouTube screenshots of Home, a public search and a public watch page at three widths. This test declines optional cookies if the English consent dialog appears in the disposable profile. It checks layout and visible controls only. It cannot verify media playback. Combine both public checks with `npm run preview -- --live --youtube`.
+Use `npm run preview -- --youtube` for signed-out YouTube screenshots of Home, a public search and a public watch page at three widths. It checks layout and visible controls only. Combine both public layout checks with `npm run preview -- --live --youtube`.
+
+### Optional public playback check
+
+Run `npm run test:playback` to let a short public clip finish in four separate headless Firefox profiles. Stock YouTube should advance automatically. With No Detours, the standalone video should stay ended after one Cancel, the autoplay switch should stay on, and Replay and Next should still work. A public playlist and a queue built from search results should each play their expected second video with the panel visible.
+
+The public YouTube checks decline optional cookies when the English consent dialog appears. The playback check makes real requests and can play ads. It silences audio in the disposable profiles, leaves player settings alone and requires autoplay to be on by default. It stays out of CI because videos, sign-in requirements and menus can change.
 
 ## Optional signed-in checks
 

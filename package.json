@@ -15,6 +15,7 @@
     "format": "biome format --write .",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test tests/*.test.mjs",
+    "test:playback": "npm run build && node --test tests/playback.mjs",
     "check": "biome check . && npm run typecheck && npm test",
     "watch": "node --watch-path=src scripts/build.mjs --dev"
   },
