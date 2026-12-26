@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -49,7 +49,11 @@ async function fixture(t, temp, html, background, site) {
 }
 
 // Use Firefox's native WebDriver BiDi endpoint with a disposable profile.
-export async function firefox(t, html, { dark = false, background = false, site = "x" } = {}) {
+export async function firefox(
+  t,
+  html,
+  { dark = false, background = false, site = "x", stock = false } = {},
+) {
   const temp = await mkdtemp(join(tmpdir(), "no-detours-"));
   let child;
   let socket;
@@ -71,6 +75,7 @@ export async function firefox(t, html, { dark = false, background = false, site 
     `
     user_pref("layout.css.prefers-color-scheme.content-override", ${dark ? 0 : 1});
     user_pref("browser.shell.checkDefaultBrowser", false);
+    user_pref("media.volume_scale", "0.0");
   `,
   );
   const binary =
@@ -81,8 +86,10 @@ export async function firefox(t, html, { dark = false, background = false, site 
   const env = { ...process.env, MOZ_HEADLESS: "1" };
   // Only local fixtures need privileged access to the popup document.
   if (local) env.MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "1";
+  // On macOS, launching a temporary app through /var instead of /private/var
+  // can prevent Firefox's sandboxed media process from starting.
   child = spawn(
-    binary,
+    process.platform === "darwin" && binary.includes("/") ? await realpath(binary) : binary,
     ["-headless", "-no-remote", "-profile", temp, "--remote-debugging-port", "0", "about:blank"],
     { env },
   );
@@ -110,7 +117,8 @@ export async function firefox(t, html, { dark = false, background = false, site 
   const {
     contexts: [{ context: page }],
   } = await send("browsingContext.getTree");
-  await send("webExtension.install", { extensionData: { type: "path", path: extension } });
+  if (local || !stock)
+    await send("webExtension.install", { extensionData: { type: "path", path: extension } });
   function navigate(context, url) {
     return send("browsingContext.navigate", { context, url, wait: "complete" });
   }
