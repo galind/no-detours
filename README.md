@@ -11,12 +11,15 @@ No Detours is a Firefox extension that trims distractions from X. It opens Home 
 
 ## What changes on X
 
-- Hide For You, identifiable recommendations, promoted posts and Who to Follow.
-- Keep search in the sidebar while hiding news, trends, Grok and Premium offers.
-- Trim shortcuts such as History, Calls, Articles, Jobs and Creator Studio. Keep Home, Explore, notifications, chat, bookmarks, lists, profiles and posting.
-- Hide visible engagement counts. Reply, repost, like, bookmark and share controls retain their accessible names.
+While No Detours is on, it hides For You, recognizable ads and suggested posts, Who to Follow, trends, news, Grok and Premium offers. These filters and the Home timeline choices work automatically.
 
-All features start enabled. Use the toolbar popup to change them individually or turn No Detours off for X. Changes reach open X tabs automatically. Turning it off restores hidden UI and stops automation. X keeps any tab or sort choice already made.
+The popup has three appearance preferences. All start on.
+
+- **Wider reading area** lets the usual 600-pixel column grow to 800 pixels where space allows. Search stays available and phone layouts keep their native width.
+- **Simplify navigation** removes shortcuts such as History, Calls, Jobs and Creator Studio. Home, Explore, notifications, chat, bookmarks, lists, profiles and posting stay available.
+- **Hide engagement counts** removes the numbers beside actions. Reply, repost, like, bookmark and share controls retain their accessible names.
+
+Changes apply to open X tabs. The site switch restores the original interface and stops automation without losing your preferences. X keeps any tab or sort choice already made.
 
 No Detours only runs on `https://x.com/*`. It stores switches locally and sends no data anywhere. [Privacy policy](PRIVACY.md)
 
@@ -41,13 +44,15 @@ npm run check
 | ------------------------------------ | --------------------------------------------------------------------------- |
 | `npm run dev`                        | Unpacked build with source maps in `dist/`                                  |
 | `npm run watch`                      | Rebuild the development version on source changes                           |
+| `npm run preview`                    | Capture light and dark popup screenshots in `artifacts/`                    |
+| `npm run preview -- --live`           | Also check a public X profile at five widths and save screenshots          |
 | `npm run build`                      | Unpacked production build and reproducible `artifacts/no-detours-0.1.0.zip` |
 | `npm run format`                     | Format source and test files                                                |
 | `npm run lint` / `npm run typecheck` | Run Biome or TypeScript                                                     |
 | `npm test`                           | Build and test the extension in headless Firefox on local fixtures          |
 | `npm run check`                      | Check formatting, lint, imports, types, build and run the tests             |
 
-After rebuilding, click **Reload** in `about:debugging` and refresh X. See [Contributing](CONTRIBUTING.md) for browser checks and signing.
+Tests and previews run in headless Firefox with temporary profiles. Only the optional `--live` preview visits X. It runs signed out. See [Contributing](CONTRIBUTING.md) for browser checks and signing.
 
 ## Limits
 
