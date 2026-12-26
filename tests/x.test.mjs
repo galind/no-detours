@@ -1,0 +1,257 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
+import { firefox } from "./firefox.mjs";
+
+const html = await readFile(new URL("fixture.html", import.meta.url), "utf8");
+
+async function until(check, description) {
+  for (let i = 0; i < 80; i++) {
+    if (await check()) return;
+    await delay(50);
+  }
+  assert.fail(description);
+}
+
+test("A background Home tab selects Following and Recent on activation", {
+  timeout: 30000,
+}, async (t) => {
+  const { evaluate, page, popup, send } = await firefox(t, html, { background: true });
+  assert.equal(await evaluate(page, "document.hidden"), true);
+  await send("browsingContext.activate", { context: page });
+  await until(
+    () => evaluate(popup, 'document.querySelector("#enabled")?.checked'),
+    "Popup enabled",
+  );
+  await until(
+    () => evaluate(page, 'document.documentElement.dataset.order==="Recent"'),
+    "Selected Recent",
+  );
+  assert.equal(await evaluate(page, 'document.querySelector("#follow").ariaSelected'), "true");
+});
+
+test("Live settings, storage, navigation and virtualized rows", { timeout: 60000 }, async (t) => {
+  const { evaluate, page, popup, openPopup, navigate, origin, send } = await firefox(t, html);
+  const x = (expression) => evaluate(page, expression);
+  const panel = (expression) => evaluate(popup, expression);
+  const visible = (id) =>
+    x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
+  async function toggle(id) {
+    await panel(`document.getElementById("${id}").click()`);
+  }
+  async function expectVisible(id, expected) {
+    await until(
+      async () => (await visible(id)) === expected,
+      `Expected ${id} visible = ${expected}`,
+    );
+  }
+  const hidden = {
+    forYou: "for",
+    suggestions: "suggested",
+    promoted: "ad",
+    whoToFollow: "people",
+    trends: "news",
+    premium: "offer",
+    grok: "ai",
+    navigation: "history-link",
+    counts: "number",
+  };
+  const ordered = () => x('document.documentElement.dataset.order==="Recent"');
+
+  await t.test("preserve actions, search, pinned lists and ordinary posts", async () => {
+    await until(ordered, "Recent selected");
+    for (const id of [...Object.values(hidden), "likes", "discover"])
+      await expectVisible(id, false);
+    for (const id of [
+      "ordinary",
+      "ordinary-end",
+      "like",
+      "reply",
+      "search",
+      "filters",
+      "follow",
+      "list",
+    ])
+      await expectVisible(id, true);
+    assert.equal(
+      await x(
+        'Array.from(document.querySelectorAll("nav a")).filter(a=>a.checkVisibility()).map(a=>a.textContent).join()',
+      ),
+      "Home,Explore,Bookmarks,Lists,Notifications,Chat,Profile,Post",
+    );
+    assert.equal(
+      await x('document.querySelector("#reply").click();document.documentElement.dataset.reply'),
+      "opened",
+    );
+    assert.equal(await panel('document.querySelectorAll("input:checked").length'), 12);
+    assert.equal(await panel('matchMedia("(prefers-color-scheme: light)").matches'), true);
+  });
+
+  await t.test("ad disclosures, ordinary links, and recycled rows", async () => {
+    await x(`document.getElementById("feed").insertAdjacentHTML("beforeend",
+      '<li data-index="5" id="disclosed"><article><a href="/example">Ad</a><button><svg><use href="#icon-more-dots-hor"></use></svg></button></article></li>')`);
+    await expectVisible("disclosed", false);
+    await toggle("promoted");
+    await expectVisible("disclosed", true);
+    await toggle("promoted");
+    await expectVisible("disclosed", false);
+    await x('document.querySelector("#disclosed a").textContent="Alex"');
+    await expectVisible("disclosed", true);
+    await x('document.querySelector("#disclosed").remove()');
+  });
+
+  await t.test("each visual switch only reveals its own elements", async () => {
+    for (const [option, target] of Object.entries(hidden)) {
+      await toggle(option);
+      await expectVisible(target, true);
+      for (const other of Object.values(hidden))
+        if (other !== target)
+          assert.equal(await visible(other), false, `${option} leaked ${other}`);
+      await toggle(option);
+      await expectVisible(target, false);
+    }
+  });
+
+  await t.test("scrolling and recycled content keep order without reopening menus", async () => {
+    await x(`for(let i=5;i<75;i++){
+      const row=document.createElement("li"); row.dataset.index=i;
+      row.innerHTML='<article><span data-testid="socialContext">Alex reposted</span></article>';
+      document.getElementById("feed").append(row);
+    }
+    scrollTo(0,document.body.scrollHeight);
+    document.querySelector("li:last-child span").firstChild.data="Suggested for you";`);
+    await until(
+      () => x('getComputedStyle(document.querySelector("li:last-child")).visibility==="hidden"'),
+      "new suggestion hidden",
+    );
+    assert.equal(
+      await x(
+        'scrollY>0 && Array.from(document.querySelectorAll("li")).every((row,i)=>Number(row.dataset.index)===i)',
+      ),
+      true,
+    );
+    await x('document.querySelector("li:last-child span").textContent="Lee reposted"');
+    await until(
+      () => x('getComputedStyle(document.querySelector("li:last-child")).visibility==="visible"'),
+      "reused row visible",
+    );
+    assert.equal(await x("document.documentElement.dataset.opens"), "1");
+  });
+
+  await t.test("SPA routes, pinned tabs, and already checked Recent", async () => {
+    await x('document.querySelector("#list").click()');
+    assert.equal(await x('document.querySelector("#list").ariaSelected'), "true");
+    await x('history.pushState(null,"","/example"); document.querySelector("#for").click()');
+    await expectVisible("for", true);
+    assert.equal(await x('document.querySelector("#for").ariaSelected'), "true");
+    await x("history.back()");
+    await until(
+      () =>
+        x('document.documentElement.dataset.opens==="2" && !document.querySelector("[role=menu]")'),
+      "Recent menu dismissed",
+    );
+    await expectVisible("for", false);
+  });
+
+  await t.test("master switch restores X and remembers exceptions across reloads", async () => {
+    await toggle("counts");
+    await expectVisible("number", true);
+    await toggle("enabled");
+    await expectVisible("for", true);
+    await navigate(page, `${origin}/home`);
+    await openPopup();
+    await delay(200);
+    await until(
+      () => panel('document.querySelector("#enabled")?.disabled===false'),
+      "Popup reopened",
+    );
+    assert.equal(
+      await panel(
+        'document.querySelector("#enabled").checked || document.querySelector("#counts").checked',
+      ),
+      false,
+    );
+    assert.equal(await panel('document.querySelector("#counts").matches(":disabled")'), true);
+    for (const id of Object.values(hidden)) await expectVisible(id, true);
+    assert.equal(await x('document.querySelector("#for").ariaSelected'), "true");
+    await toggle("enabled");
+    await until(ordered, "Following and Recent re-enabled");
+    await expectVisible("number", true);
+    await expectVisible("suggested", false);
+  });
+
+  await t.test("Following and Recent can be disabled independently", async () => {
+    await toggle("following");
+    await until(
+      () => x('!document.documentElement.dataset.nd.split(" ").includes("following")'),
+      "Following off",
+    );
+    await navigate(page, `${origin}/home`);
+    await expectVisible("for", false);
+    assert.equal(await x('document.querySelector("#for").ariaSelected'), "true");
+    await x('document.querySelector("#follow").click()');
+    await until(ordered, "Recent on manual Following");
+    await toggle("recent");
+    await toggle("following");
+    await until(
+      () =>
+        x(
+          'document.documentElement.dataset.nd.includes("following") && !document.documentElement.dataset.nd.includes("recent")',
+        ),
+      "Recent off",
+    );
+    await navigate(page, `${origin}/home`);
+    await until(
+      () => x('document.querySelector("#follow").ariaSelected==="true"'),
+      "Following selected",
+    );
+    await delay(200);
+    assert.equal(await x("document.documentElement.dataset.opens"), "0");
+    await send("browsingContext.setViewport", {
+      context: page,
+      viewport: { width: 375, height: 720 },
+    });
+    await expectVisible("reply", true);
+    await expectVisible("search", false);
+    assert.equal(await x('document.querySelector("nav a:nth-child(2)").checkVisibility()'), true);
+  });
+});
+
+test("Dark theme, missing sort control, unrelated menu and legacy tabs", {
+  timeout: 30000,
+}, async (t) => {
+  const { page, popup, evaluate } = await firefox(t, html.replace('aria-haspopup="menu"', ""), {
+    dark: true,
+  });
+  const x = (expression) => evaluate(page, expression);
+  await until(() => x('document.querySelector("#follow").ariaSelected==="true"'), "Following tab");
+  assert.equal(await evaluate(popup, 'matchMedia("(prefers-color-scheme: dark)").matches'), true);
+  assert.equal(await x('matchMedia("(prefers-color-scheme: dark)").matches'), true);
+  await delay(200);
+  assert.equal(await x("document.documentElement.dataset.opens"), "0");
+  await x(`const unrelated = document.createElement('div');
+    unrelated.innerHTML='<div role="menu" aria-labelledby="reply"><button role="menuitemradio">Recent</button><button role="menuitemradio">Popular</button></div>';
+    unrelated.onclick=()=>document.documentElement.dataset.wrong="clicked";
+    document.body.append(unrelated);
+    document.querySelector("#follow").setAttribute("aria-haspopup","menu");`);
+  await delay(250);
+  assert.equal(await x("document.documentElement.dataset.wrong"), undefined);
+  await x(`document.querySelector('[role=menu]').remove();
+    const header = document.querySelector('header');
+    header.innerHTML='<div data-testid="primaryColumn"><nav><div role="tablist"><div><button role="tab" aria-selected="true">Para ti</button></div><div><button role="tab" id="legacy" aria-selected="false">Siguiendo<svg></svg></button></div></div></nav></div>';
+    const legacy = header.querySelector('#legacy');
+    let clicks=0;
+    legacy.onclick=()=>{
+      if(++clicks!==2) return;
+      const sheet=document.createElement("div");
+      sheet.dataset.testid="sheetDialog";
+      sheet.innerHTML='<div role="menuitem">Recientes</div><div role="menuitem">Popular</div>';
+      sheet.onclick=e=>{document.documentElement.dataset.legacy=e.target.textContent;sheet.remove()};
+      document.body.append(sheet);
+    };`);
+  await until(
+    () => x('document.documentElement.dataset.legacy==="Recientes"'),
+    "Legacy Recent selected by label",
+  );
+});
