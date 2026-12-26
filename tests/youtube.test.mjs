@@ -103,7 +103,12 @@ test("Signed-out Home, search, watch and Back", { timeout: 30000 }, async (t) =>
       "nd-comments",
     );
     await shown(false, "comments", "related", "wall", "card");
-    assert.equal(await yt('document.querySelector("#primary").offsetWidth'), 1440);
+    // Linux may reserve a scrollbar gutter inside the requested viewport.
+    assert.equal(
+      await yt('document.querySelector("#primary").offsetWidth'),
+      await yt('document.querySelector("#columns").clientWidth'),
+    );
+    assert.equal(await yt('document.querySelector("#secondary").offsetWidth'), 0);
     await yt('document.querySelector("#chapters").focus()');
     await key("\uE004");
     assert.equal(await yt("document.activeElement.id"), "nd-comments");
