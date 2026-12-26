@@ -1,4 +1,5 @@
-import { defaults, type Preference, type Settings, save, watchSettings } from "../sites/x/settings";
+import * as x from "../sites/x/settings";
+import * as youtube from "../sites/youtube/settings";
 
 function element<T extends HTMLElement = HTMLElement>(selector: string) {
   const match = document.querySelector<T>(selector);
@@ -27,22 +28,46 @@ document.addEventListener("keydown", (event) => {
 });
 
 const features = element<HTMLFieldSetElement>("#features");
+const watch = element<HTMLFieldSetElement>("#watch");
 const state = element("#state");
 const error = element('[role="alert"]');
 const master = element<HTMLInputElement>("#enabled");
 master.role = "switch";
-const controls = settings.querySelectorAll("input");
-let saved = defaults;
+const saved = { x: x.defaults, youtube: youtube.defaults };
+type Site = keyof typeof saved;
+let site: Site = "x";
+let ready = false;
+let access = true;
 
-function render(values: Settings) {
-  saved = values;
-  for (const input of controls) {
-    const value = values[input.name as Preference];
-    input.checked = input === master ? value : String(value) === input.value;
+function render() {
+  const onYouTube = site === "youtube";
+  const name = onYouTube ? "YouTube" : "X";
+  for (const id of ["x", "youtube"]) {
+    element(`#${id}`).ariaPressed = String(site === id);
+    element(`#${id}-info`).hidden = site !== id;
   }
-  master.disabled = false;
-  features.disabled = !values.enabled;
-  state.textContent = values.enabled ? "Enabled on X" : "Disabled on X";
+  element("#heading").textContent = info.ariaLabel = `What changes on ${name}`;
+  features.hidden = onYouTube;
+  element("#youtube-settings").hidden = !onYouTube;
+  element("#summary").hidden = !access;
+  element("#access").hidden = access;
+  const enabled = saved[site].enabled;
+  master.disabled = !ready || (onYouTube && !access);
+  master.checked = enabled && !master.disabled;
+  master.ariaLabel = `Enable No Detours on ${name}`;
+  state.textContent =
+    onYouTube && !access
+      ? "YouTube access needed"
+      : `${enabled ? "Enabled" : "Disabled"} on ${name}`;
+  features.disabled = !ready || !saved.x.enabled;
+  watch.disabled = !ready || !access || !saved.youtube.enabled;
+  for (const input of settings.querySelectorAll<HTMLInputElement>("input[type=radio]")) {
+    const value =
+      input.name === "foldComments"
+        ? saved.youtube.foldComments
+        : saved.x[input.name as keyof typeof saved.x];
+    input.checked = String(value) === input.value;
+  }
 }
 
 function showError(message: string) {
@@ -50,21 +75,52 @@ function showError(message: string) {
   error.hidden = false;
 }
 
-for (const input of controls) {
-  input.addEventListener("change", async () => {
-    error.hidden = true;
-    try {
-      await save(
-        input.name as Preference,
-        input === master ? input.checked : input.value === "true",
-      );
-    } catch {
-      render(saved);
-      showError("Couldn’t save that change. Please try again.");
-    }
+for (const id of ["x", "youtube"] as const) {
+  element(`#${id}`).addEventListener("click", () => {
+    site = id;
+    render();
   });
 }
 
-watchSettings(render).catch(() =>
-  showError("Couldn’t load your settings. Reopen No Detours to retry."),
-);
+settings.addEventListener("change", async (event) => {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement)) return;
+  error.hidden = true;
+  try {
+    if (input === master) await (site === "x" ? x : youtube).save("enabled", input.checked);
+    else if (input.name === "foldComments")
+      await youtube.save("foldComments", input.value === "true");
+    else await x.save(input.name as keyof typeof saved.x, input.value === "true");
+  } catch {
+    render();
+    showError("Couldn’t save that change. Please try again.");
+  }
+});
+
+// Asking the active tab for its site needs neither the tabs permission nor its URL.
+async function activeSite(): Promise<Site> {
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id && (await browser.tabs.sendMessage(tab.id, "active-site")) === "youtube")
+    return "youtube";
+  return "x";
+}
+
+Promise.all([
+  activeSite().catch(() => "x" as const),
+  browser.permissions.contains({ origins: ["https://www.youtube.com/*"] }),
+  x.watchSettings((values) => {
+    saved.x = values;
+    if (ready) render();
+  }),
+  youtube.watchSettings((values) => {
+    saved.youtube = values;
+    if (ready) render();
+  }),
+])
+  .then(([active, allowed]) => {
+    site = active;
+    access = allowed;
+    ready = true;
+    render();
+  })
+  .catch(() => showError("Couldn’t load your settings. Reopen No Detours to retry."));

@@ -15,11 +15,16 @@ for (const file of [
   "popup/popup.css",
   "popup/popup.html",
   "sites/x/x.css",
+  "sites/youtube/youtube.css",
 ]) {
   await copyFile(`src/${file}`, `dist/${file.split("/").at(-1)}`);
 }
 await build({
-  entryPoints: { popup: "src/popup/popup.ts", x: "src/sites/x/content.ts" },
+  entryPoints: {
+    popup: "src/popup/popup.ts",
+    x: "src/sites/x/content.ts",
+    youtube: "src/sites/youtube/content.ts",
+  },
   outdir: "dist",
   bundle: true,
   target: "firefox140",

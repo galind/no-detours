@@ -3,12 +3,14 @@ import test from "node:test";
 import { firefox, until } from "./firefox.mjs";
 
 test("Reader popup in Firefox", { timeout: 30000 }, async (t) => {
-  const { evaluate, popup, press } = await firefox(t, "<!doctype html>", { background: true });
+  const { evaluate, popup, press, openPopup } = await firefox(t, "<!doctype html>", {
+    background: true,
+  });
   const panel = (expr) => evaluate(popup, expr);
   const focus = () => panel("document.activeElement.id || document.activeElement.name");
   const selected = () =>
     panel(
-      'Array.from(document.querySelectorAll("input[type=radio]:checked"),el=>el.labels[0].textContent.trim()).join()',
+      'Array.from(document.querySelectorAll("#features input[type=radio]:checked"),el=>el.labels[0].textContent.trim()).join()',
     );
   await until(() => panel('document.querySelector("#enabled")?.checked'), "Ready");
   await t.test("info and Back preserve the user's place and settings", async () => {
@@ -53,6 +55,28 @@ test("Reader popup in Firefox", { timeout: 30000 }, async (t) => {
     assert.equal(await selected(), "Wide,Standard,Show");
     await panel('document.querySelector("#enabled").click()');
     await until(() => panel('!document.querySelector("#features").disabled'), "Enabled");
+    assert.equal(await selected(), "Wide,Standard,Show");
+  });
+  await t.test("YouTube access can be missing on upgrade without affecting X", async () => {
+    await panel('browser.permissions.remove({ origins:["https://www.youtube.com/*"] })');
+    await until(
+      () =>
+        panel(
+          'browser.permissions.contains({ origins:["https://www.youtube.com/*"] }).then(allowed => !allowed)',
+        ),
+      "YouTube host access removed",
+    );
+    await openPopup();
+    // Firefox can restore a checked input on reload before the permission lookup finishes.
+    await until(
+      () => panel('document.querySelector("#state")?.textContent === "Enabled on X"'),
+      "Loaded the site settings and permissions",
+    );
+    assert.equal(await panel('document.querySelector("#enabled").checked'), true);
+    await panel('document.querySelector("#youtube").click()');
+    assert.equal(await panel('document.querySelector("#access").checkVisibility()'), true);
+    assert.equal(await panel('document.querySelector("#enabled").disabled'), true);
+    await panel('document.querySelector("#x").click()');
     assert.equal(await selected(), "Wide,Standard,Show");
   });
 });
