@@ -40,8 +40,41 @@ Report fixture, public and signed-in checks separately. Use a dedicated test pro
 - Navigate to a profile and back without reloading. Check search, bookmarks, lists, notifications, chat and the composer. Opening a composer is enough. No need to send anything.
 - Toggle each appearance preference and verify ads, trends and recommendations stay hidden. Check that the wider column leaves room for search. Reopen the popup, then disable and re-enable X. Check a narrow window and both color schemes.
 
-## Preparing a Firefox release
+## Releasing an unsigned preview
 
-Keep the versions in `package.json`, `package-lock.json` and `src/manifest.json` aligned. Build from a clean checkout with the Node version in `.nvmrc`, `npm ci` and `npm run build`. The output contains only the nine files in `dist/`. The extension ID must remain stable across releases.
+Write a PR title that describes the change to a Firefox user. Before merging into `main`, choose at most one release label. Leave the version files alone.
+
+| Label   | Use for                                                    | Next version from 0.2.0 |
+| ------- | ---------------------------------------------------------- | ----------------------- |
+| None    | Documentation, maintenance or any change to hold for later | No release              |
+| `patch` | Fix                                                        | `v0.2.1`                |
+| `minor` | New feature                                                | `v0.3.0`                |
+| `major` | Breaking change                                            | `v1.0.0`                |
+
+Merge normally, including squash merge. The [Release workflow](https://github.com/galind/no-detours/actions/workflows/release.yml) checks the pushed SHA against GitHub's merged PRs and reads label events up to the merge. Closing without merging, pushing directly or changing labels later doesn't request a release. Avoid CI skip directives on release merges.
+
+Both Firefox jobs check the exact versioned source. After they pass, the workflow pushes the version commit and tag together. If another PR landed during testing, a merge commit carries only the version change onto the newer `main`. The tag still contains just the tested source. The draft includes PR titles since the previous release, the tested ZIP and its SHA-256 file. Both uploads must verify before publication.
+
+### Setup and recovery
+
+- Merging the labels workflow creates missing labels with `issues: write`. The `release-label` check reports conflicts. Make it required to enforce this before merge. The release job also rejects conflicting labels.
+- The built-in token needs permission to push the version commit to `main`, create tags and publish releases (`contents: write`). Rules that disallow those pushes stop publication. The workflow never force-pushes or bypasses protection.
+- For a transient failure, rerun **all jobs** for the original push. Finish earlier failed releases first. The workflow checks the existing tag and reuses matching draft assets. Investigate conflicting tags or digests before retrying. Never move a published tag.
+- `npm test` exercises the release logic with temporary Git repositories and simulated GitHub responses. It publishes nothing.
+
+### Initial releases
+
+After merging the automation without a release label, open **Actions → Release → Run workflow** on `main`. Select `0.1.0` (X only, [#1](https://github.com/galind/no-detours/commit/6fcc04a014f033c3698cc10a832ebaa7006f4273)) or `0.2.0` (adds YouTube, [#2](https://github.com/galind/no-detours/commit/66d98e815e89e4811657faa777ec865391c9dfd7)). Leave **Publish** off to inspect the proposed notes, run the full checks and download the ZIP.
+
+To publish the originals, repeat with **Publish** on, oldest first. These runs only tag and release the pinned commits. They never bump the version or change `main`. If GitHub blocks the token from tagging an older workflow revision, a maintainer can push the corresponding missing tag over SSH and rerun that milestone.
+
+```sh
+git push origin 6fcc04a014f033c3698cc10a832ebaa7006f4273:refs/tags/v0.1.0
+git push origin 66d98e815e89e4811657faa777ec865391c9dfd7:refs/tags/v0.2.0
+```
+
+## Manual Mozilla signing
+
+Build from a clean checkout of the release tag with the Node version in `.nvmrc`, `npm ci` and `npm run build`. The build checks the Firefox ID and versions in `package.json`, `package-lock.json` and `src/manifest.json`. Compare the ZIP with the release checksum.
 
 A maintainer can submit the ZIP to the [Mozilla developer hub](https://addons.mozilla.org/developers/) for listing or [unlisted signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/). Provide the matching source archive, for example `git archive --format=zip -o artifacts/source.zip HEAD`, and the build steps above for review. Keep credentials outside the repository. Distribute the signed XPI returned by Mozilla. CI builds unsigned previews only.
