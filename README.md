@@ -58,4 +58,6 @@ Tests and previews run in headless Firefox with temporary profiles. Only the opt
 
 X varies its UI by language, account and rollout. No Detours uses native controls and recognized labels in the current and older layouts. It leaves unfamiliar controls alone. It cannot identify every unlabelled ad or recommendation. Reposts and replies from followed accounts may still introduce other authors. Recent is X’s own sort, so pinned posts and conversations may appear out of sequence.
 
+If you're already using a control or a dialog is open, No Detours may skip switching feeds or sorting to preserve your focus. If X cannot switch from For You, the active tab stays visible so you can tell which feed you're reading.
+
 Licensed under the [MIT License](LICENSE).
