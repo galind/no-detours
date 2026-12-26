@@ -54,6 +54,46 @@ test("Only desktop YouTube joins X", () => {
   assert.equal(manifest.browser_specific_settings.gecko.id, "no-detours@galind.github.io");
 });
 
+test("Home stays quiet through loading and delayed page swaps", { timeout: 30000 }, async (t) => {
+  const { yt, shown, resize, panel } = await youtube(t);
+  await resize(1440);
+  const searchTop = () => yt('document.querySelector("#search").getBoundingClientRect().top');
+  const settled = await searchTop();
+
+  // Before the Home page mounts, YouTube shows a placeholder grid.
+  await yt(`const home = document.querySelector('ytd-browse[page-subtype="home"]');
+    home.hidden = true;
+    document.body.insertAdjacentHTML("beforeend", '<div id="home-page-skeleton"><div id="guide-skeleton">Guide</div><div id="home-container-skeleton">Loading</div></div>')`);
+  await shown(false, "home-container-skeleton");
+  await shown(true, "guide-skeleton", "search");
+  assert.equal(await searchTop(), settled);
+  await yt('document.querySelector("#home-page-skeleton").remove(); home.hidden = false');
+  await shown(true, "nd-shortcuts");
+
+  // The URL can change several frames before YouTube replaces Home.
+  await yt(`document.querySelector("#search").focus();
+    document.dispatchEvent(new Event("yt-navigate-start"));
+    history.pushState(null, "", "/results?search_query=demo");
+    document.dispatchEvent(new Event("yt-page-data-updated"))`);
+  assert.equal(await yt('!!document.querySelector("#nd-shortcuts")'), false);
+  await shown(false, "feed");
+  assert.equal(await yt("document.activeElement.id"), "search");
+  assert.ok((await searchTop()) < settled);
+  await yt("render()");
+  await shown(true, "hit");
+
+  // On return the Home DOM can become visible before the route event.
+  await yt('document.querySelector("ytd-search").hidden = true; home.hidden = false');
+  await shown(false, "feed");
+  await yt('go("/")');
+  await shown(true, "nd-shortcuts", "search");
+  await panel('browser.storage.local.set({"youtube.enabled":false})');
+  await until(
+    () => yt('document.querySelector("#feed").checkVisibility()'),
+    "Native Home restored",
+  );
+});
+
 test("Signed-out Home, search, watch and Back", { timeout: 30000 }, async (t) => {
   const { yt, load, resize, shown, key } = await youtube(t);
   await t.test(

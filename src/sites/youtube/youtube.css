@@ -15,9 +15,11 @@
   );
 }
 
-/* Replace only Home's discovery grid, once the shortcut links are in place. */
-[data-nd-youtube="home"]
-  ytd-browse[page-subtype="home"]:has(> #nd-shortcuts)
+/* YouTube can keep Home on screen after the URL changes and the shortcuts
+   unmount. Follow the actual Home elements through both sides of navigation. */
+[data-nd-youtube] #home-page-skeleton > #home-container-skeleton,
+[data-nd-youtube]
+  ytd-browse[page-subtype="home"]
   :is(ytd-rich-grid-renderer, ytd-feed-filter-chip-bar-renderer, #masthead-ad) {
   display: none !important;
 }
@@ -81,14 +83,16 @@
   [data-nd-youtube="home"] {
     --nd-search-top: clamp(72px, 100vh - 680px, 26vh);
   }
-  [data-nd-youtube="home"]:has(#nd-shortcuts) ytd-masthead #center:has(yt-searchbox) {
+  [data-nd-youtube="home"]:has(#nd-shortcuts, #home-container-skeleton)
+    ytd-masthead
+    #center:has(yt-searchbox) {
     position: absolute;
     top: var(--nd-search-top);
     inset-inline: 0;
     margin-inline: auto;
     max-width: min(720px, 85vw);
   }
-  [data-nd-youtube="home"]:has(#nd-shortcuts)
+  [data-nd-youtube="home"]:has(#nd-shortcuts, #home-container-skeleton)
     ytd-masthead[guide-persistent-and-visible]
     #center:has(yt-searchbox) {
     /* Search already reserves space for the mini guide. */
