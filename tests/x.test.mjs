@@ -133,7 +133,8 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     await x('history.pushState(null,"","/example"); document.querySelector("#for").click()');
     await expectVisible("for", true);
     assert.equal(await x('document.querySelector("#for").ariaSelected'), "true");
-    await x("history.back()");
+    // A real navigation unmounts the focused list tab. This fixture reuses the header.
+    await x("document.activeElement.blur(); history.back()");
     await until(
       () =>
         x('document.documentElement.dataset.opens==="2" && !document.querySelector("[role=menu]")'),

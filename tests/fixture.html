@@ -171,20 +171,35 @@
     </div>
     <script>
     const root = document.documentElement;
+    // X returns focus to the trigger after the menu's exit animation.
+    function dismiss(menu) {
+      if (!menu || menu.dataset.closing) return;
+      menu.dataset.closing = "true";
+      const owner = document.getElementById(menu.getAttribute("aria-labelledby"));
+      setTimeout(() => {
+        menu.remove();
+        if (owner?.isConnected && document.activeElement === document.body) owner.focus();
+        root.dataset.closed = "true";
+      }, 120);
+    }
     const select = (tab) => {
       for (const item of document.querySelectorAll('[role="tab"]'))
         item.ariaSelected = String(tab === item);
     };
     document.addEventListener("click", (event) => {
-      if (event.target.role === "tab") select(event.target);
+      if (event.target.role === "tab") {
+        select(event.target);
+        event.target.focus();
+      }
       if (event.target.id === "reply") root.dataset.reply = "opened";
     });
     root.dataset.opens = "0";
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") document.querySelector('[role="menu"]')?.remove();
+      if (event.key === "Escape") dismiss(event.target.closest('[role="menu"]'));
       if (event.key !== "ArrowDown" || event.target.id !== "follow") return;
       root.dataset.opens = String(Number(root.dataset.opens) + 1);
       const menu = document.createElement("div");
+      delete root.dataset.closed;
       menu.role = "menu";
       menu.dataset.slot = "xds-menu-content";
       menu.setAttribute("aria-labelledby", "follow");
@@ -197,10 +212,15 @@
           item.ariaChecked = String(name === (root.dataset.order || "Popular"));
           item.onclick = () => {
             root.dataset.order = name;
-            menu.remove();
+            dismiss(menu);
           };
           menu.append(item);
         }
+        if (
+          !menu.dataset.closing &&
+          (document.activeElement === document.body || document.activeElement === event.target)
+        )
+          menu.firstElementChild.focus();
       }, 30);
     });
     </script>
