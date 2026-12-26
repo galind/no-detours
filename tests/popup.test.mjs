@@ -1,23 +1,47 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import manifest from "../dist/manifest.json" with { type: "json" };
 import { firefox, until } from "./firefox.mjs";
 
-test("Reader popup in Firefox", { timeout: 30000 }, async (t) => {
+test("Toolbar popup in Firefox", { timeout: 30000 }, async (t) => {
   const { evaluate, popup, press, openPopup } = await firefox(t, "<!doctype html>", {
     background: true,
   });
   const panel = (expr) => evaluate(popup, expr);
+  const text = (id) => panel(`document.getElementById("${id}").textContent`);
   const focus = () => panel("document.activeElement.id || document.activeElement.name");
   const selected = () =>
     panel(
       'Array.from(document.querySelectorAll("#features input[type=radio]:checked"),el=>el.labels[0].textContent.trim()).join()',
     );
   await until(() => panel('document.querySelector("#enabled")?.checked'), "Ready");
+  await t.test(
+    "the installed version and maker accompany links to releases and source",
+    async () => {
+      assert.equal(await text("version"), `v${manifest.version}`);
+      assert.equal(await text("maker"), manifest.author);
+      for (const [id, url] of [
+        ["releases", `${manifest.homepage_url}/releases`],
+        ["project", manifest.homepage_url],
+      ]) {
+        const link = `document.getElementById("${id}")`;
+        assert.equal(await panel(`${link}.href`), url);
+        assert.equal(await panel(`${link}.target`), "_blank");
+        assert.equal(await panel(`${link}.relList.contains("noreferrer")`), true);
+      }
+    },
+  );
   await t.test("info and Back preserve the user's place and settings", async () => {
+    assert.equal(await panel('document.querySelector("#info").ariaLabel'), "What changes on X");
     await panel('document.querySelector("#info").click()');
     assert.equal(await focus(), "back");
+    assert.equal(await panel('document.querySelector("#info").checkVisibility()'), false);
     assert.equal(await panel('document.querySelector("#settings").hidden'), true);
     assert.equal(await panel('document.querySelector("#details").checkVisibility()'), true);
+    assert.equal(await text("heading"), "What changes on X");
+    assert.match(await text("x-info"), /Following/);
+    assert.equal(await panel('document.querySelector("#version").checkVisibility()'), true);
+    assert.equal(await panel('document.querySelector("#maker").checkVisibility()'), true);
     await panel('document.querySelector("#back").click()');
     assert.equal(await focus(), "info");
     await press(popup, "\uE007"); // Enter
@@ -26,6 +50,71 @@ test("Reader popup in Firefox", { timeout: 30000 }, async (t) => {
     assert.equal(await focus(), "info");
     assert.equal(await selected(), "720,Simple,Hide");
     assert.equal(await panel("browser.storage.local.get().then(v=>Object.keys(v).length)"), 0);
+  });
+  await t.test("site controls fit narrow popup windows", async (t) => {
+    // Firefox cannot resize a privileged extension tab through WebDriver.
+    await panel(`document.body.append(Object.assign(document.createElement("iframe"), {
+      src: location.href, width: 280, height: 600
+    }))`);
+    t.after(() => panel('document.querySelector("iframe").remove()'));
+    await until(
+      () => panel('frames[0].document.querySelector("#enabled")?.checked'),
+      "Narrow popup ready",
+    );
+    for (const width of [280, 306, 320, 344]) {
+      for (const site of ["x", "youtube"]) {
+        assert.ok(
+          await panel(`(() => {
+            document.querySelector("iframe").width = ${width};
+            const doc = frames[0].document;
+            doc.getElementById("${site}").click();
+            return doc.documentElement.scrollWidth <= ${width} &&
+              [...doc.querySelectorAll("button, label, .row > span, #state, a")].every(el =>
+                !el.checkVisibility() || el.getBoundingClientRect().right <= ${width});
+          })()`),
+          `${site} settings fit at ${width}px`,
+        );
+      }
+    }
+  });
+  await t.test("the menu fits its rows and keeps the site switch in place", async () => {
+    const height = () => panel("document.body.offsetHeight");
+    const switchTop = () => panel('document.querySelector("#enabled").getBoundingClientRect().top');
+    const xHeight = await height();
+    const top = await switchTop();
+    await panel('document.querySelector("#youtube").click()');
+    assert.ok((await height()) < xHeight, "YouTube uses only the space needed for Comments");
+    assert.equal(await switchTop(), top);
+    assert.equal(await text("state"), "On for YouTube");
+    assert.equal(
+      await panel('document.querySelector("#info").ariaLabel'),
+      "What changes on YouTube",
+    );
+    assert.equal(
+      await panel('document.querySelector("#enabled").ariaLabel'),
+      "Enable No Detours on YouTube",
+    );
+    await panel('document.querySelector("#info").click()');
+    assert.match(await text("youtube-info"), /Comments button/);
+    await panel('document.querySelector("#back").click()');
+    const youtubeHeight = await height();
+    await panel('document.querySelector("input[name=foldComments][value=false]").click()');
+    await until(
+      () =>
+        panel(
+          'browser.storage.local.get("youtube.foldComments").then(v=>v["youtube.foldComments"]===false)',
+        ),
+      "Open comments saved",
+    );
+    assert.equal(await height(), youtubeHeight);
+    await panel('document.querySelector("#enabled").click()');
+    await until(() => panel('document.querySelector("#watch").disabled'), "Disabled");
+    assert.equal(await text("state"), "Off for YouTube");
+    assert.equal(await height(), youtubeHeight);
+    await panel('document.querySelector("#x").click()');
+    assert.equal(await text("state"), "On for X");
+    assert.equal(await panel('document.querySelector("#enabled").checked'), true);
+    await panel("browser.storage.local.clear()");
   });
   await t.test("old Standard and Wide choices work until a valid width is saved", async () => {
     await panel('browser.storage.local.set({"x.wide":false})');
@@ -74,7 +163,7 @@ test("Reader popup in Firefox", { timeout: 30000 }, async (t) => {
     );
     await openPopup();
     await until(
-      () => panel('document.querySelector("#state")?.textContent === "Enabled on X"'),
+      () => panel('document.querySelector("#state")?.textContent === "On for X"'),
       "Reopened",
     );
     await panel('document.querySelector("#youtube").click(); document.querySelector("#x").click()');
@@ -90,6 +179,7 @@ test("Reader popup in Firefox", { timeout: 30000 }, async (t) => {
       'browser.storage.local.set({"x.enabled":false,"x.width":960,"x.navigation":false,"x.counts":false})',
     );
     await until(() => panel('document.querySelector("#features").disabled'), "Disabled");
+    assert.equal(await text("state"), "Off for X");
     assert.equal(await selected(), "960,Standard,Show");
     await panel('document.querySelector("input[name=width]:not(:checked)").click()');
     assert.equal(await selected(), "960,Standard,Show");
@@ -109,14 +199,17 @@ test("Reader popup in Firefox", { timeout: 30000 }, async (t) => {
     await openPopup();
     // Firefox can restore a checked input on reload before the permission lookup finishes.
     await until(
-      () => panel('document.querySelector("#state")?.textContent === "Enabled on X"'),
+      () => panel('document.querySelector("#state")?.textContent === "On for X"'),
       "Loaded the site settings and permissions",
     );
     assert.equal(await panel('document.querySelector("#enabled").checked'), true);
     await panel('document.querySelector("#youtube").click()');
     assert.equal(await panel('document.querySelector("#access").checkVisibility()'), true);
+    assert.equal(await text("state"), "Access needed");
+    assert.match(await text("access"), /www\.youtube\.com/);
     assert.equal(await panel('document.querySelector("#enabled").disabled'), true);
     await panel('document.querySelector("#x").click()');
+    assert.equal(await panel('document.querySelector("#access").checkVisibility()'), false);
     assert.equal(await selected(), "960,Standard,Show");
   });
 });

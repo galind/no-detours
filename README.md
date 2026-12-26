@@ -5,11 +5,31 @@
 No Detours is a Firefox extension for YouTube and X. Search YouTube without a wall of recommendations, or open X on Following with Recent selected when available.
 
 <p>
-  <img src="docs/popup-light-youtube.png" width="300" alt="YouTube settings in light mode">
-  <img src="docs/popup-dark.png" width="300" alt="X settings in dark mode">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark-youtube.png">
+    <img
+      src="docs/popup-light-youtube.png"
+      width="344"
+      align="top"
+      alt="YouTube settings with comments folded"
+    >
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark.png">
+    <img
+      src="docs/popup-light.png"
+      width="344"
+      align="top"
+      alt="X settings with a 720 px timeline, simple navigation and hidden engagement counts"
+    >
+  </picture>
 </p>
 
-The toolbar popup opens on YouTube when its content script is available in the active tab. Otherwise it opens on X. Select either site to adjust it. Both switches start on. Switching one off restores that site’s interface in open tabs and keeps your saved preferences.
+## Toolbar popup
+
+Select the **YouTube** or **X** icon to see that site’s settings. The popup opens on YouTube when No Detours can run in the active YouTube tab. Otherwise it opens on X. Both sites start enabled. The switch affects only the selected site and keeps your preferences when you turn it off.
+
+The popup follows Firefox’s light or dark theme. Select **ⓘ** to see what changes automatically, then press **Escape** to return. In the footer, select the maker’s name to view the source on GitHub or the installed version to see the release history.
 
 ## What changes on YouTube
 
@@ -35,11 +55,11 @@ X still loads and orders every post. No Detours hides For You, recognizable ads 
 
 On desktop Home, Following aligns to the start when it’s the only tab. Pin a list and X’s tab indicator returns. The empty composer takes one line. Focus it to show the posting tools. They stay visible while you have a draft or attachment.
 
-The toolbar popup has three appearance preferences. Select the info button to see what No Detours filters automatically.
+The toolbar popup has three appearance preferences.
 
 - **Timeline (px)** sets the maximum desktop width. Choose **600** for X’s usual layout, **720** (default), **840** or **960**. The column shrinks to leave room for navigation and search. Wider presets add line spacing and limit single-photo previews to 38% of the window height. Open a photo to see it full size.
 - **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. On desktop it outlines Post, hides the duplicate Chat launcher when the sidebar includes Chat and moves legal links to the bottom of the search column. **Minimal** uses an icon-only sidebar and hides the legal footer and the timeline’s side borders. The timeline stays centered when there’s room for search. Choose **Standard** for X’s usual navigation.
-- **Counts** defaults to **Hide**. Reply, repost, like, bookmark and share controls retain their accessible names. Choose **Show** to see engagement numbers beside the actions.
+- **Engagement counts** are hidden by default. Reply, repost, like, bookmark and share controls retain their accessible names. Choose **Show** to see engagement numbers beside the actions.
 
 Changes apply to open X tabs. The site switch restores the original interface and stops automation without losing your preferences. X keeps any tab or sort choice already made.
 
@@ -47,7 +67,7 @@ Changes apply to open X tabs. The site switch restores the original interface an
 
 No Detours runs on HTTPS pages at `x.com` and desktop `www.youtube.com`. It excludes embedded players and leaves YouTube Music, Studio and other domains alone. Only preferences are stored locally. [Privacy policy](PRIVACY.md)
 
-**Upgrading from 0.1.0?** Firefox shows requested site access on new installs. [Updates can leave new site access ungranted](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions#requested_permissions_and_user_prompts). If the YouTube panel shows **YouTube access needed**, open `about:addons`, select **No Detours → Permissions**, allow `www.youtube.com` and reload YouTube. X works independently with its existing settings.
+**Upgrading from 0.1.0?** Firefox shows requested site access on new installs. [Updates can leave new site access ungranted](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions#requested_permissions_and_user_prompts). If the YouTube panel shows **Access needed**, open `about:addons`, select **No Detours → Permissions**, allow `www.youtube.com` and reload YouTube. X works independently with its existing settings.
 
 ## Try it in Firefox
 

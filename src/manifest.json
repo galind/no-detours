@@ -2,6 +2,8 @@
   "manifest_version": 3,
   "name": "No Detours",
   "version": "0.3.0",
+  "author": "Guillem Galindo",
+  "homepage_url": "https://github.com/galind/no-detours",
   "description": "Browse what you came for. Open X on Following and use YouTube without the Home feed, recommended videos or Shorts promotions.",
   "browser_specific_settings": {
     "gecko": {
