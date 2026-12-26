@@ -333,9 +333,15 @@
     }
   }
 
+  [data-nd~="minimal"]
+    :is(main + aside, [data-testid="sidebarColumn"])
+    nav:last-child:has(a[href$="/tos"]) {
+    display: none !important;
+  }
+
   /* Use the free space in X's sticky search column. Extra panels still fit
      above the footer and short windows can scroll to it normally. */
-  [data-nd~="navigation"]
+  [data-nd~="navigation"]:not([data-nd~="minimal"])
     main
     + aside:has([role="search"], input[type="search"], input[role="combobox"])
     div:has(> nav:last-child a[href$="/tos"]) {

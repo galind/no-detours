@@ -94,7 +94,9 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     await x(`const sidebar = document.querySelector("aside");
       const sticky = document.createElement("div");
       sticky.append(...sidebar.children);
-      sticky.insertAdjacentHTML("beforeend",'<nav id="legal"><a href="https://x.com/tos">Terms</a></nav>');
+      sticky.insertAdjacentHTML("beforeend",
+        '<nav id="other-links"><a href="/settings">Settings</a></nav>'+
+        '<nav id="legal"><a href="https://x.com/tos">Terms</a><a href="https://x.com/privacy">Privacy</a> © X</nav>');
       sidebar.append(sticky)`);
     const footer = () => x('document.getElementById("legal").getBoundingClientRect().bottom');
     const post = () => x('document.getElementById("post").offsetWidth');
@@ -107,6 +109,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     assert.equal(await visible("launcher"), true);
     assert.equal(await dockWidth(), 52);
     assert.equal(await frameWidth(), 50);
+    assert.equal(await visible("legal"), true);
     assert.ok((await footer()) < 900);
     await choose("navigation", "simple");
     await until(async () => (await post()) <= 144, "Simple navigation");
@@ -127,7 +130,8 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
       assert.equal(await labelWidth(), 0);
       assert.equal(await borders(), "0px 0px 1px");
       assert.equal(await frameWidth(), 0);
-      for (const id of ["chat", "chat-icon", "search", "post", "legal", "reply"])
+      assert.equal(await visible("legal"), false);
+      for (const id of ["chat", "chat-icon", "search", "post", "other-links", "reply"])
         assert.equal(await visible(id), true);
       assert.equal(await visible("history-link"), false);
       await x('document.getElementById("chat").focus()');
@@ -154,6 +158,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
       await choose("width", 720);
       await choose("navigation", "simple");
       await until(async () => (await rail()) === 256, "Simple restores label space");
+      assert.equal(await visible("legal"), true);
       assert.ok((await labelWidth()) > 0);
       assert.equal(await borders(), "0px 1px 1px");
     },
