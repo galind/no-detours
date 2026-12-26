@@ -7,6 +7,12 @@ function element<T extends HTMLElement = HTMLElement>(selector: string) {
   return match;
 }
 
+const { author = "No Detours contributors", version } = browser.runtime.getManifest();
+element("#maker").textContent = author;
+element("#project").ariaLabel = `Made by ${author}, view No Detours on GitHub (opens in a new tab)`;
+element("#version").textContent = `v${version}`;
+element("#releases").ariaLabel = `Version ${version}, view releases on GitHub (opens in a new tab)`;
+
 const settings = element("#settings");
 const details = element("#details");
 const info = element("#info");
@@ -14,7 +20,9 @@ const back = element("#back");
 
 function showDetails(open: boolean) {
   settings.hidden = open;
+  info.hidden = open;
   details.hidden = !open;
+  back.hidden = !open;
   (open ? back : info).focus();
 }
 
@@ -41,24 +49,23 @@ let access = true;
 
 function render() {
   const onYouTube = site === "youtube";
+  const needsAccess = onYouTube && !access;
   const name = onYouTube ? "YouTube" : "X";
   for (const id of ["x", "youtube"]) {
     element(`#${id}`).ariaPressed = String(site === id);
     element(`#${id}-info`).hidden = site !== id;
   }
-  element("#heading").textContent = info.ariaLabel = `What changes on ${name}`;
+  const topic = `What changes on ${name}`;
+  element("#heading").textContent = topic;
+  info.ariaLabel = info.title = topic;
   features.hidden = onYouTube;
-  element("#youtube-settings").hidden = !onYouTube;
-  element("#summary").hidden = !access;
-  element("#access").hidden = access;
+  watch.hidden = !onYouTube;
+  element("#access").hidden = !needsAccess;
   const enabled = saved[site].enabled;
-  master.disabled = !ready || (onYouTube && !access);
+  master.disabled = !ready || needsAccess;
   master.checked = enabled && !master.disabled;
   master.ariaLabel = `Enable No Detours on ${name}`;
-  state.textContent =
-    onYouTube && !access
-      ? "YouTube access needed"
-      : `${enabled ? "Enabled" : "Disabled"} on ${name}`;
+  state.textContent = needsAccess ? "Access needed" : `${enabled ? "On" : "Off"} for ${name}`;
   features.disabled = !ready || !saved.x.enabled;
   watch.disabled = !ready || !access || !saved.youtube.enabled;
   for (const input of settings.querySelectorAll<HTMLInputElement>("input[type=radio]")) {
@@ -135,4 +142,7 @@ Promise.all([
     ready = true;
     render();
   })
-  .catch(() => showError("Couldn’t load your settings. Reopen No Detours to retry."));
+  .catch(() => {
+    state.textContent = "Unavailable";
+    showError("Couldn’t load your settings. Reopen No Detours to retry.");
+  });

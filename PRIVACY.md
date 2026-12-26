@@ -18,4 +18,8 @@ The extension activates X’s own controls. X may make requests and remember sel
 
 The storage permission saves only site switches and appearance preferences, including X’s timeline width, in Firefox’s local extension storage. No Detours does not sync them. Each site switch preserves your individual preferences. The popup asks the active tab whether the YouTube script is present so it can select the right settings. It does not store the site or tab address. Removing the extension normally clears its local storage.
 
+## Popup links
+
+The popup reads the maker and version from the installed extension. Selecting either footer link opens the project or its release history on GitHub in a new tab. Neither link shares your settings, browsing history or current page address.
+
 For questions, [open an issue](https://github.com/galind/no-detours/issues). Please leave out private account details.

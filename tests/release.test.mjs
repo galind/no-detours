@@ -74,6 +74,7 @@ test("production ZIP matches the manifest, Firefox ID, files and checksum", () =
     "popup.css",
     "popup.html",
     "popup.js",
+    "road.svg",
     "x.css",
     "x.js",
     "youtube.css",

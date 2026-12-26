@@ -12,7 +12,9 @@ CI runs the local fixtures on the oldest supported desktop Firefox (140.0) and t
 
 Use headless Firefox for development. Each run starts a separate process with a disposable profile. Local tests add a loopback host match in a copy of the build and open the popup document in its own tab. Firefox needs WebDriver access to that extension page, so the runner sets `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS` only for those processes. Keep test permissions and fixture code out of the shipping package.
 
-`npm run preview` builds the extension and saves both sites’ settings and info views in both themes as PNGs in `artifacts/`. For a layout check, `npm run preview -- --live` also installs the unchanged build in a fresh headless profile and visits [Firefox on X](https://x.com/Firefox) signed out. It measures the reading area and saves screenshots at five viewport widths from 390 to 1440 pixels. This check depends on public posts being available, so it stays out of CI.
+`npm run preview` builds the extension and saves both sites’ settings and info views in both themes as PNGs in `artifacts/`. For popup changes, review all eight views. Check that the site switch stays in place and the footer follows the last setting. Refresh the four settings screenshots used by the README with `cp artifacts/popup-{light,dark}{,-youtube}.png docs/` in Bash or Zsh.
+
+For a layout check, `npm run preview -- --live` also installs the unchanged build in a fresh headless profile and visits [Firefox on X](https://x.com/Firefox) signed out. It measures the reading area and saves screenshots at five viewport widths from 390 to 1440 pixels. This check depends on public posts being available, so it stays out of CI.
 
 Use `npm run preview -- --youtube` for signed-out YouTube screenshots of Home in both themes, a public search and a public watch page at three widths. It checks layout and visible controls only. Combine both public layout checks with `npm run preview -- --live --youtube`.
 
