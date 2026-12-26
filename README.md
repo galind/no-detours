@@ -13,10 +13,12 @@ No Detours is a Firefox extension that trims distractions from X. It opens Home 
 
 While No Detours is on, it hides For You, recognizable ads and suggested posts, Who to Follow, trends, news, Grok and Premium offers. These filters and the Home timeline choices work automatically.
 
+On desktop Home, Following aligns to the start when it’s the only tab. Pin a list and X’s tab indicator returns. The empty composer takes one line. Focus it to show the posting tools. They stay visible while you have a draft or attachment.
+
 The toolbar popup has three appearance preferences. Select the info button to see what No Detours filters automatically.
 
-- **Timeline** defaults to **Wide**. The usual 600-pixel column can grow to 800 pixels where space allows. Search stays available and phone layouts keep their native width. Choose **Standard** for X’s usual width.
-- **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. Home, Explore, notifications, chat, bookmarks, lists, profiles and posting stay available. Choose **Standard** to bring back the extra shortcuts.
+- **Timeline** defaults to **Wide**. On desktop the column grows from 600 to 720 pixels where space allows. Post text gets more line spacing and single-photo previews use at most 38% of the window height. Open a photo to see it full size. Choose **Standard** for X’s usual width, spacing and photos.
+- **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. On desktop it outlines the Post button, hides the duplicate Chat launcher when Chat is in the sidebar and moves legal links to the bottom of the search column. Search, bookmarks, lists and posting stay available. Choose **Standard** for X’s usual navigation.
 - **Counts** defaults to **Hide**. Reply, repost, like, bookmark and share controls retain their accessible names. Choose **Show** to see engagement numbers beside the actions.
 
 Changes apply to open X tabs. The site switch restores the original interface and stops automation without losing your preferences. X keeps any tab or sort choice already made.

@@ -76,6 +76,7 @@ export function timeline() {
     stopGuard?.();
     finishSort();
     markTab(null);
+    list?.removeAttribute("data-nd-single-tab");
     list = requested = sortTrigger = undefined;
   }
 
@@ -167,6 +168,10 @@ export function timeline() {
     const target =
       wrapper?.parentElement === list && wrapper.childElementCount === 1 ? wrapper : forYou;
     markTab(forYou.matches(ui.selected) ? null : target);
+    list.toggleAttribute(
+      "data-nd-single-tab",
+      !!hidden && !tabs.hasLists && following.matches(ui.selected),
+    );
 
     if (!following.matches(ui.selected)) {
       finishSort();

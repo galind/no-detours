@@ -1,0 +1,161 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { firefox, until } from "./firefox.mjs";
+
+const html = await readFile(new URL("fixture.html", import.meta.url), "utf8");
+
+test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
+  const { page, popup, send, evaluate, press } = await firefox(t, html, { dark: true });
+  const x = (expression) => evaluate(page, expression);
+  const resize = (width) =>
+    send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
+  const visible = (id) =>
+    x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
+  const choose = (key, value) =>
+    evaluate(popup, `document.querySelector('input[name="${key}"][value="${value}"]').click()`);
+  await resize(1440);
+  await until(() => x('document.documentElement.dataset.closed==="true"'), "Following ready");
+
+  await t.test(
+    "only a lone Following tab drops the underline and aligns to the start",
+    async () => {
+      const alignment = () =>
+        x('getComputedStyle(document.getElementById("follow")).justifyContent');
+      assert.equal(await visible("underline"), true);
+      assert.equal(await alignment(), "center");
+      await x('window.pinned=document.getElementById("list"); pinned.remove()');
+      await until(async () => !(await visible("underline")), "Single tab");
+      assert.equal(await alignment(), "flex-start");
+      assert.equal(await visible("follow"), true);
+      await x('document.querySelector("[role=tablist]").append(pinned)');
+      await until(() => visible("underline"), "Pinned tab restores indicator");
+      assert.equal(await alignment(), "center");
+      assert.equal(await x("document.documentElement.dataset.opens"), "1");
+      await x("pinned.remove()");
+    },
+  );
+
+  await t.test("legacy composer only folds an empty, disabled inline toolbar", async () => {
+    await x(`document.querySelector("main").insertAdjacentHTML("beforeend",
+      '<div data-testid="primaryColumn"><div><div data-testid="tweetTextarea_0" contenteditable></div>'+
+      '<div data-testid="toolBar" id="legacy-tools"><button data-testid="tweetButtonInline" disabled>Post</button></div></div></div>')`);
+    assert.equal(await visible("legacy-tools"), false);
+    await x('document.querySelector("#legacy-tools button").disabled=false');
+    assert.equal(await visible("legacy-tools"), true);
+    await x(`document.querySelector("#legacy-tools button").disabled=true;
+      document.querySelector("[contenteditable]").innerHTML='<span data-text="true">Draft</span>'`);
+    assert.equal(await visible("legacy-tools"), true);
+    await x('document.querySelector("[data-testid=primaryColumn]").remove()');
+  });
+
+  await t.test(
+    "the empty Home composer expands for editing and keeps drafts accessible",
+    async () => {
+      assert.equal(await visible("draft"), true);
+      assert.equal(await visible("tools"), false);
+      assert.equal(await x('document.getElementById("tools").offsetHeight'), 0);
+      await x('document.getElementById("draft").focus()');
+      // macOS headless Firefox can have an active element in an unfocused window.
+      if (await x("document.hasFocus()")) assert.equal(await visible("gif"), true);
+      await press(page, "a");
+      await press(page, "\uE004");
+      assert.equal(await x("document.activeElement.id"), "gif");
+      await x("document.activeElement.blur()");
+      assert.equal(await visible("tools"), true);
+      await x('document.getElementById("draft").value=""');
+      assert.equal(await visible("tools"), false);
+      await x(
+        'document.getElementById("inline").insertAdjacentHTML("beforeend","<div data-tile-slot></div>")',
+      );
+      assert.equal(await visible("gif"), true);
+      await x('document.querySelector("[data-tile-slot]").remove()');
+      await x(`const dialog = document.createElement('div');
+      dialog.role="dialog"; dialog.innerHTML=document.getElementById("inline").outerHTML;
+      document.querySelector("main").append(dialog)`);
+      assert.equal(
+        await x(
+          'document.querySelector("[role=dialog] #gif").checkVisibility({visibilityProperty:true})',
+        ),
+        true,
+      );
+      await x('document.querySelector("[role=dialog]").remove()');
+      await x('history.pushState(null,"","/example");document.querySelector("main").append(" ")');
+      await until(() => visible("tools"), "Leaving Home restores the form");
+      assert.equal(await visible("underline"), true);
+      await x("history.back()");
+      await until(async () => !(await visible("tools")), "Home restores compact form");
+    },
+  );
+
+  await t.test("Simple keeps search, legal links, Post and a single Chat entry", async () => {
+    await x(`const sidebar = document.querySelector("aside");
+      const sticky = document.createElement("div");
+      sticky.append(...sidebar.children);
+      sticky.insertAdjacentHTML("beforeend",'<nav id="legal"><a href="https://x.com/tos">Terms</a></nav>');
+      sidebar.append(sticky)`);
+    const footer = () => x('document.getElementById("legal").getBoundingClientRect().bottom');
+    const post = () => x('document.getElementById("post").offsetWidth');
+    assert.equal(Math.round(await footer()), 900);
+    assert.equal(await visible("search"), true);
+    assert.ok((await post()) <= 144 && (await post()) > 0);
+    assert.equal(await x('getComputedStyle(document.getElementById("post")).borderStyle'), "solid");
+    assert.equal(await visible("chat"), true);
+    assert.equal(await visible("launcher"), false);
+    await x('document.getElementById("dock").setAttribute("data-open","")');
+    assert.equal(await visible("launcher"), true);
+    await x(
+      'document.getElementById("dock").removeAttribute("data-open");document.getElementById("chat").href="/other"',
+    );
+    assert.equal(await visible("launcher"), true);
+    await x('document.getElementById("chat").href="/i/chat"');
+    await x('document.getElementById("chat").hidden=true');
+    assert.equal(await visible("launcher"), true);
+    await x('document.getElementById("chat").hidden=false');
+    await choose("navigation", false);
+    await until(() => visible("launcher"), "Standard navigation");
+    assert.ok((await post()) > 144);
+    assert.ok((await footer()) < 900);
+    await choose("navigation", true);
+    await until(async () => !(await visible("launcher")), "Simple navigation");
+  });
+
+  await t.test(
+    "Wide sizes single photos with their links and leaves galleries and viewers alone",
+    async () => {
+      await x(
+        'document.getElementById("ordinary").append(document.getElementById("post-media").content)',
+      );
+      const height = () => x('document.getElementById("photo").offsetHeight');
+      assert.equal(await height(), 342);
+      assert.equal(await x('document.getElementById("photo").offsetWidth'), 257);
+      assert.equal(await x('document.getElementById("quoted").offsetHeight'), 342);
+      assert.equal(await x('document.getElementById("gallery").offsetHeight'), 440);
+      assert.equal(await x('document.getElementById("video").offsetHeight'), 510);
+      assert.equal(
+        await x('getComputedStyle(document.getElementById("body-text")).lineHeight'),
+        "24px",
+      );
+      await x('document.documentElement.setAttribute("data-has-theater-mode","")');
+      assert.equal(await height(), 510);
+      await x('document.documentElement.removeAttribute("data-has-theater-mode")');
+      await choose("wide", false);
+      await until(async () => (await height()) === 510, "Standard restores photo height");
+      await choose("wide", true);
+      await until(async () => (await height()) === 342, "Wide reapplies photo cap");
+    },
+  );
+
+  await t.test("phone layout and the site switch restore native controls", async () => {
+    await resize(390);
+    for (const id of ["underline", "tools", "launcher"]) assert.equal(await visible(id), true);
+    await resize(1440);
+    await evaluate(popup, 'document.querySelector("#enabled").click()');
+    await until(() => visible("for"), "Disabled");
+    for (const id of ["underline", "tools", "launcher"]) assert.equal(await visible(id), true);
+    assert.equal(
+      await x('document.querySelector("[data-nd-home],[data-nd-single-tab]")===null'),
+      true,
+    );
+  });
+});

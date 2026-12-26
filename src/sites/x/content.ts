@@ -82,6 +82,7 @@ let active = "";
 function applyAppearance() {
   const root = document.documentElement;
   if (root.getAttribute("data-nd") !== active) root.setAttribute("data-nd", active);
+  root.toggleAttribute("data-nd-home", /^\/home\/?$/.test(location.pathname));
   root.toggleAttribute("data-nd-thread", /\/status\/\d+/.test(location.pathname));
 }
 const appearance = new MutationObserver(applyAppearance);
@@ -107,6 +108,7 @@ watchSettings((settings) => {
     window.removeEventListener("pageshow", navigate);
     active = "";
     path = "";
+    root.removeAttribute("data-nd-home");
     root.removeAttribute("data-nd-thread");
     root.removeAttribute("data-nd");
     home.stop();
@@ -119,7 +121,7 @@ watchSettings((settings) => {
     .join(" ");
   applyAppearance();
   if (starting) {
-    appearance.observe(root, { attributeFilter: ["data-nd", "data-nd-thread"] });
+    appearance.observe(root, { attributeFilter: ["data-nd", "data-nd-home", "data-nd-thread"] });
     document.addEventListener("visibilitychange", navigate);
     window.addEventListener("popstate", navigate);
     window.addEventListener("pageshow", navigate);
@@ -136,6 +138,7 @@ watchSettings((settings) => {
         "aria-labelledby",
         "aria-controls",
         "data-nd-for-you",
+        "data-nd-single-tab",
         "data-active",
         "data-pinned-timeline",
       ],

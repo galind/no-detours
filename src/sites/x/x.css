@@ -135,18 +135,119 @@
   pointer-events: none !important;
 }
 
-/* X uses the same width for its sticky header, loading state and timeline.
-   Keep the native single-column layout below tablet size. */
+/* Keep the native single-column layout below tablet size. */
 @media (min-width: 45rem) {
+  /* The native sort trigger keeps its full hit area and focus ring. */
+  [data-nd] [data-nd-single-tab] [role="tab"] {
+    justify-content: flex-start;
+    padding-inline-start: 1rem;
+    text-align: start;
+  }
+
+  [data-nd] [data-nd-single-tab] [data-tab-underline] {
+    display: none;
+  }
+
+  /* Collapse only the tools of an empty inline Home composer. A draft,
+     attachment or focus anywhere in the form keeps all controls available. */
+  [data-nd][data-nd-home]
+    main
+    :is([data-composer="v2"], form):has(textarea:placeholder-shown):not(
+      :focus-within,
+      article *,
+      :is(dialog, [role="dialog"]) *,
+      :has(
+        [data-media-tile],
+        [data-tile-slot],
+        [aria-expanded="true"],
+        [data-popup-open],
+        input[type="text"],
+        textarea:not(:placeholder-shown)
+      )
+    )
+    :is(div, [role="toolbar"]):has(input[type="file"]):has(
+      [data-icon="icon-gif"],
+      use[href="#icon-gif"]
+    ):not(:has(textarea)) {
+    /* Leave the native flex gap below the editor. */
+    height: 0;
+    min-height: 0;
+    padding-block: 0 !important;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  [data-nd][data-nd-home]
+    [data-testid="primaryColumn"]
+    div:has(> [data-testid="toolBar"]):has([data-testid="tweetTextarea_0"]):not(
+      :focus-within,
+      article *,
+      :is(dialog, [role="dialog"]) *,
+      :has([data-text="true"], [data-testid="attachments"])
+    )
+    > [data-testid="toolBar"]:has(
+      [data-testid="tweetButtonInline"]:is(:disabled, [aria-disabled="true"])
+    ) {
+    display: none !important;
+  }
+
+  /* X shares these widths between the sticky header, loading state and posts. */
   [data-nd~="wide"]:not([data-has-theater-mode]) [data-app-frame]:has(main + aside) {
-    --x-main-column-width: 800px;
+    --x-main-column-width: 720px;
     --x-timeline-max-width: var(--x-main-column-width);
+  }
+
+  [data-nd~="wide"] main article :is([data-testid="tweetText"], div[lang][dir="auto"]) {
+    line-height: 1.5;
+  }
+
+  /* Let X's aspect ratio size the photo and its link together. Leave multi-photo
+     grids, video players and the full-size viewer at their original dimensions. */
+  [data-nd~="wide"]:not([data-has-theater-mode], [data-has-immersive-viewer])
+    main
+    article
+    :is(
+      [style*="--single-media-max-width"],
+      [data-slot="embedded-tweet-frame"] > article > [style*="aspect-ratio"]
+    ):has(a[href$="/photo/1"]):not(:has(video, a[href*="/photo/2"])) {
+    max-height: 38vh;
+  }
+
+  /* Keep the native Post shortcut and its keyboard behavior. */
+  [data-nd~="navigation"]
+    :is([data-app-frame-nav], header[role="banner"])
+    a:is([href="/compose/post"], [href="/compose/tweet"], [data-testid="SideNav_NewTweet_Button"]) {
+    box-sizing: border-box;
+    max-width: 9rem;
+    min-height: 2.75rem;
+    height: auto;
+    border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+    border-radius: 999px;
+    background-color: transparent !important;
+    color: var(--x-fg-primary, inherit) !important;
+
+    &:is(:hover, :focus-visible) {
+      background-color: color-mix(in srgb, currentColor 8%, transparent) !important;
+    }
+  }
+
+  /* Suppress only the duplicate launcher, never an open conversation. */
+  [data-nd~="navigation"]:has(
+      [data-app-frame-nav]
+        a[href="/i/chat"]:not([hidden], [aria-hidden="true"], [hidden] *, [aria-hidden="true"] *)
+    )
+    [data-slot="xds-dock-window"]:not([data-open], :has([data-slot="xds-dock-panel"]))
+    [data-slot="xds-dock-launcher"]:not([aria-expanded="true"]):has(
+      [data-icon="icon-chat"],
+      use[href="#icon-chat"]
+    ) {
+    display: none !important;
   }
 }
 
 @media (min-width: 64rem) {
   [data-nd~="wide"]:not([data-has-theater-mode]) [data-app-frame]:has(main + aside) {
-    max-width: 1400px;
+    max-width: 1320px;
   }
 
   /* Reserve space for search before giving extra room to posts. */
@@ -154,15 +255,31 @@
     grid-template-columns: minmax(0, var(--x-main-column-width)) minmax(288px, 1fr);
   }
 
+  /* Use the free space in X's sticky search column. Extra panels still fit
+     above the footer and short windows can scroll to it normally. */
+  [data-nd~="navigation"]
+    main
+    + aside:has([role="search"], input[type="search"], input[role="combobox"])
+    div:has(> nav:last-child a[href$="/tos"]) {
+    box-sizing: border-box;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+
+    > nav:last-child {
+      margin-block-start: auto;
+    }
+  }
+
   /* X's older flex layout has no width variable. */
   [data-nd~="wide"]
     main[role="main"]
     > div:has([data-testid="primaryColumn"] + [data-testid="sidebarColumn"]) {
-    width: min(100%, 1160px);
+    width: min(100%, 1080px);
   }
   [data-nd~="wide"] [data-testid="primaryColumn"]:has(+ [data-testid="sidebarColumn"]) {
     flex: 1 1 600px;
     min-width: 0;
-    max-width: 800px;
+    max-width: 720px;
   }
 }

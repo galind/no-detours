@@ -170,7 +170,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     await until(ordered, "Following and Recent re-enabled");
     await expectVisible("number", true);
     await expectVisible("suggested", false);
-    assert.equal(await column(), 800);
+    assert.equal(await column(), 720);
   });
 
   await t.test("a cold header ignores the first event and then accepts Recent", async () => {
@@ -208,7 +208,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
   await t.test("X hydration cannot remove filters or restart the sort menu", async () => {
     await x('document.documentElement.removeAttribute("data-nd")');
     await expectVisible("ad", false);
-    assert.equal(await column(), 800);
+    assert.equal(await column(), 720);
     assert.equal(await x("document.documentElement.dataset.opens"), "1");
     await x(`history.pushState(null,"","/example/status/1");
       document.querySelector("main").insertAdjacentHTML("beforeend",
@@ -228,16 +228,16 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       await until(async () => (await column()) === 600, "Native width");
       for (const id of fixed) await expectVisible(id, false);
       await choose("wide", true);
-      await until(async () => (await column()) === 800, "Wider reading area");
+      await until(async () => (await column()) === 720, "Wider reading area");
       await x('document.documentElement.setAttribute("data-has-theater-mode","")');
       assert.equal(await column(), 600);
       await x('document.documentElement.removeAttribute("data-has-theater-mode")');
       for (const [width, expected] of [
-        [1920, 800],
-        [1440, 800],
-        [1280, 736],
+        [1920, 720],
+        [1440, 720],
+        [1280, 720],
         [1024, 664],
-        [960, 800],
+        [960, 720],
         [780, 708],
         [390, 390],
       ]) {
@@ -260,7 +260,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
         `document.body.innerHTML = '<main role="main"><div style="display:flex"><div data-testid="primaryColumn" style="width:600px"></div><div data-testid="sidebarColumn" style="flex:none;width:350px"></div></div></main>'`,
       );
       const primary = () => x('document.querySelector("[data-testid=primaryColumn]").offsetWidth');
-      assert.equal(await primary(), 800);
+      assert.equal(await primary(), 720);
       assert.equal(
         await x('document.querySelector("[data-testid=sidebarColumn]").offsetWidth'),
         350,

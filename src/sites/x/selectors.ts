@@ -89,5 +89,5 @@ export function homeTabs(list: Element) {
       (tab) => !tab.hasAttribute("data-pinned-timeline") && forYouLabels.includes(label(tab)),
     );
   if (!following || !forYou) return;
-  return { following, forYou };
+  return { following, forYou, hasLists: tabs.length > 2 };
 }
