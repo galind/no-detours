@@ -1,0 +1,272 @@
+/* YouTube can use a different theme from Firefox. The page itself may
+   inherit black even when the native controls are in dark mode. */
+[data-nd-youtube][dark] {
+  --nd-youtube-fallback: #f1f1f1;
+}
+
+[data-nd-youtube] :is(#nd-shortcuts a, #nd-comments) {
+  color: var(
+    --yt-sys-color-baseline--text-primary,
+    var(--yt-spec-text-primary, var(--nd-youtube-fallback, #0f0f0f))
+  );
+  --nd-chip: var(
+    --yt-sys-color-baseline--tonal-background,
+    var(--yt-spec-badge-chip-background, #8882)
+  );
+}
+
+/* YouTube can keep Home on screen after the URL changes and the shortcuts
+   unmount. Follow the actual Home elements through both sides of navigation. */
+[data-nd-youtube] #home-page-skeleton > #home-container-skeleton,
+[data-nd-youtube]
+  ytd-browse[page-subtype="home"]
+  :is(ytd-rich-grid-renderer, ytd-feed-filter-chip-bar-renderer, #masthead-ad) {
+  display: none !important;
+}
+
+[data-nd-youtube="home"] #nd-shortcuts {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 32px auto;
+  gap: 8px;
+  max-width: 100%;
+}
+
+[data-nd-youtube] #nd-shortcuts a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 100px;
+  padding: 14px 6px;
+  border-radius: 12px;
+  font:
+    500 14px / 20px Roboto,
+    sans-serif;
+  text-decoration: none;
+}
+
+[data-nd-youtube] #nd-shortcuts svg {
+  background: var(--nd-chip);
+  width: 23px;
+  height: 23px;
+  padding: 14px;
+  border-radius: 50%;
+  box-sizing: content-box;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+[data-nd-youtube] #nd-shortcuts a:hover,
+[data-nd-youtube] #nd-comments:hover {
+  background: var(--nd-chip);
+}
+
+[data-nd-youtube] :is(#nd-shortcuts a, #nd-comments):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (max-width: 500px) {
+  [data-nd-youtube="home"] #nd-shortcuts {
+    max-width: min(100%, 280px);
+  }
+}
+
+/* Keep the actual search box, suggestions and keyboard shortcut. Leave narrow
+   layouts to YouTube, which switches to a search button. */
+@media (min-width: 840px) and (min-height: 720px) {
+  [data-nd-youtube="home"] {
+    --nd-search-top: clamp(72px, 100vh - 680px, 26vh);
+  }
+  [data-nd-youtube="home"]:has(#nd-shortcuts, #home-container-skeleton)
+    ytd-masthead
+    #center:has(yt-searchbox) {
+    position: absolute;
+    top: var(--nd-search-top);
+    inset-inline: 0;
+    margin-inline: auto;
+    max-width: min(720px, 85vw);
+  }
+  [data-nd-youtube="home"]:has(#nd-shortcuts, #home-container-skeleton)
+    ytd-masthead[guide-persistent-and-visible]
+    #center:has(yt-searchbox) {
+    /* Search already reserves space for the mini guide. */
+    inset-inline-start: calc(var(--ytd-guide-width, 240px) - 72px);
+  }
+  [data-nd-youtube="home"] #nd-shortcuts {
+    margin-top: var(--nd-search-top);
+  }
+}
+
+/* Leave direct Shorts, channel tabs, library entries and ordinary search
+   results intact. Match recommendation groups, never words in a title. */
+[data-nd-youtube]
+  :is(ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer):has(
+    a:is([href="/shorts"], [href^="/shorts/"], [title="Shorts"], [href="/playables"])
+  ),
+[data-nd-youtube]
+  ytd-search
+  :is(
+    ytd-ad-slot-renderer,
+    ytd-promoted-video-renderer,
+    ytd-promoted-sparkles-web-renderer,
+    ytd-search-pyv-renderer,
+    ytd-display-ad-renderer,
+    ytd-reel-shelf-renderer,
+    ytd-horizontal-card-list-renderer:has(ytd-search-refinement-card-renderer),
+    ytd-search-refinement-card-renderer,
+    ytd-exploratory-results-renderer,
+    ytd-reel-item-renderer,
+    ytm-shorts-lockup-view-model,
+    yt-shorts-lockup-view-model
+  ),
+[data-nd-youtube]
+  ytd-search
+  :is(ytd-shelf-renderer, grid-shelf-view-model):not(
+    :has(ytd-channel-renderer, ytd-playlist-renderer)
+  ):has(
+    ytd-vertical-list-renderer,
+    ytd-reel-shelf-renderer,
+    a[href^="/shorts/"],
+    ytm-shorts-lockup-view-model
+  ),
+[data-nd-youtube]
+  ytd-search
+  :is(ytd-video-renderer, yt-lockup-view-model):has(
+    > a[href^="/shorts/"],
+    :is(ytd-thumbnail, yt-thumbnail-view-model) a[href^="/shorts/"],
+    a#video-title[href^="/shorts/"],
+    ytd-ad-slot-renderer,
+    ytd-promoted-sparkles-web-renderer
+  ),
+[data-nd-youtube]
+  ytd-browse:is([page-subtype="subscriptions"], [page-subtype="history"])
+  :is(ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts]),
+[data-nd-youtube]
+  ytd-browse:is([page-subtype="subscriptions"], [page-subtype="history"])
+  :is(ytd-rich-item-renderer, grid-shelf-view-model, ytd-video-renderer):has(a[href^="/shorts/"]) {
+  display: none !important;
+}
+
+/* Keep shelf-only layouts intact until the regular uploads mount. */
+[data-nd-youtube]
+  ytd-browse[page-subtype="subscriptions"]
+  ytd-rich-grid-renderer
+  > #contents:has(> ytd-rich-item-renderer:not([hidden])) {
+  container: nd-subscriptions / inline-size;
+
+  & > ytd-rich-section-renderer:not(:focus-within, :has(a[href="/feed/channels"])) {
+    /* A hidden Shorts shelf still breaks the row if its full-width
+       section remains in the flex layout. Keep mixed sections intact. */
+    &:has(ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts], a[href^="/shorts/"]):not(
+      :has(a[href^="/watch?"])
+    ),
+    /* "Most relevant" sits above the first regular upload. */
+    &:not(ytd-rich-item-renderer ~ *):has(
+      :is(ytd-rich-shelf-renderer, grid-shelf-view-model) a[href^="/watch?"]
+    ) {
+      display: none !important;
+    }
+  }
+
+  /* Use the space left by the guide. Only change the native card count,
+     keeping YouTube's flex layout, spacing and narrow-window behavior. */
+  & > ytd-rich-item-renderer {
+    @container nd-subscriptions (min-width: 1120px) {
+      --ytd-rich-grid-items-per-row: 4;
+    }
+    @container nd-subscriptions (min-width: 1400px) {
+      --ytd-rich-grid-items-per-row: 5;
+    }
+    @container nd-subscriptions (min-width: 1640px) {
+      --ytd-rich-grid-items-per-row: 6;
+    }
+    @container nd-subscriptions (min-width: 2016px) {
+      --ytd-rich-grid-items-per-row: 7;
+    }
+    @container nd-subscriptions (min-width: 2520px) {
+      --ytd-rich-grid-items-per-row: 8;
+    }
+  }
+}
+
+/* The watch page can appear before its route event and outlive its URL.
+   Keep the rail, player width and end screens stable for that whole interval. */
+[data-nd-youtube]
+  ytd-watch-flexy
+  :is(#related, ytd-watch-next-secondary-results-renderer, ytd-merch-shelf-renderer),
+[data-nd-youtube]
+  ytd-watch-flexy
+  #movie_player:not(.ad-showing, .ad-interrupting)
+  :is(
+    .ytp-videowall-still,
+    .ytp-modern-videowall-still,
+    .ytp-endscreen-previous,
+    .ytp-endscreen-next,
+    .ytp-ce-video,
+    .ytp-ce-playlist
+  ) {
+  display: none !important;
+}
+
+/* Only collapse a known recommendations column when no panel needs it.
+   Keep the player's native height cap and let YouTube resize the video. */
+[data-nd-youtube]
+  ytd-watch-flexy[is-two-columns_]:not([theater], [fullscreen])
+  > #columns:has(> #secondary #related):not(
+    :has(
+      :is(ytd-playlist-panel-renderer, #playlist):not([hidden]),
+      ytd-queue-renderer:not([hidden]),
+      ytd-live-chat-frame,
+      #chat,
+      #chat-container > :not(dom-if, template, [hidden]),
+      ytd-engagement-panel-section-list-renderer:not(
+        [visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"],
+        [hidden]
+      )
+    )
+  ) {
+  justify-content: center;
+  & > #secondary {
+    width: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+[data-nd-youtube="watch"] #nd-comments {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 20px;
+  padding: 10px 14px;
+  font:
+    500 15px / 20px Roboto,
+    sans-serif;
+  background: transparent;
+  border: 1px solid var(--yt-sys-color-baseline--outline, var(--yt-spec-10-percent-layer, #8885));
+  border-radius: 20px;
+  cursor: pointer;
+}
+[data-nd-youtube="watch"] #nd-comments::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+[data-nd-youtube="watch"] #nd-comments[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(225deg);
+}
+[data-nd-youtube="watch"]
+  #nd-comments[aria-expanded="false"]
+  + ytd-comments#comments:not(:focus-within),
+[data-nd-youtube="watch"] #nd-comments:not(:has(+ ytd-comments#comments:not([hidden]))) {
+  display: none !important;
+}

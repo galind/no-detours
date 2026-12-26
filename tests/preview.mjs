@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import test from "node:test";
 import { firefox, until } from "./firefox.mjs";
+import { openYouTube } from "./youtube-live.mjs";
 
 async function capture(send, context, name, clip) {
   const { data } = await send("browsingContext.captureScreenshot", { context, clip });
@@ -22,16 +23,21 @@ for (const dark of [false, true]) {
     );
     await panel('document.fonts.ready.then(()=>document.querySelector("img").decode())');
     const width = await panel("document.body.offsetWidth");
-    const height = await panel("document.body.offsetHeight");
-    await capture(send, popup, name, { type: "box", x: 0, y: 0, width, height });
-    await panel('document.querySelector("#info").click()');
-    await capture(send, popup, `${name}-info`, {
-      type: "box",
-      x: 0,
-      y: 0,
-      width,
-      height: await panel("document.body.offsetHeight"),
-    });
+    for (const site of ["x", "youtube"]) {
+      const prefix = site === "x" ? name : `${name}-youtube`;
+      await panel(`document.activeElement.blur(); document.getElementById("${site}").click()`);
+      for (const info of [false, true]) {
+        if (info) await panel('document.querySelector("#info").click()');
+        await capture(send, popup, info ? `${prefix}-info` : prefix, {
+          type: "box",
+          x: 0,
+          y: 0,
+          width,
+          height: await panel("document.body.offsetHeight"),
+        });
+      }
+      await panel('document.querySelector("#back").click()');
+    }
   });
 }
 
@@ -63,6 +69,71 @@ if (process.argv.includes("--live")) {
         `Overflow at ${width}px`,
       );
       assert.ok(width < 720 ? reading <= width : reading > 600, `Unexpected width at ${width}px`);
+    }
+  });
+}
+
+if (process.argv.includes("--youtube")) {
+  async function home(t, dark) {
+    const browser = await openYouTube(t, { dark });
+    const { send, page, yt } = browser;
+    const visible = (selector) => yt(`document.querySelector('${selector}')?.checkVisibility()`);
+    await until(() => visible("#nd-shortcuts"), "YouTube shortcuts");
+    assert.ok(await visible("input[name=search_query]"));
+    assert.equal(await yt('document.documentElement.hasAttribute("dark")'), dark);
+    await yt(
+      "document.fonts.ready.then(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())))",
+    );
+    await capture(send, page, dark ? "youtube-home-dark" : "youtube-home");
+    return { ...browser, visible };
+  }
+
+  test("Public YouTube Home in dark mode", { timeout: 30000 }, async (t) => {
+    const { yt } = await home(t, true);
+    assert.ok(
+      await yt(`Array.from(document.querySelectorAll("#nd-shortcuts a")).every(link => {
+        const color = getComputedStyle(link).color;
+        return color === getComputedStyle(link.querySelector("path")).stroke &&
+          color.match(/\\d+/g).every(value => Number(value) > 180);
+      })`),
+      "Light shortcut labels and icons on dark Home",
+    );
+  });
+
+  test("Public YouTube layout", { timeout: 60000 }, async (t) => {
+    const { send, navigate, page, yt, visible } = await home(t, false);
+    await navigate(page, "https://www.youtube.com/results?search_query=origami+paper+crane");
+    await until(
+      () =>
+        yt(
+          'Array.from(document.querySelectorAll("ytd-search ytd-video-renderer img")).some(img => img.naturalWidth && img.checkVisibility())',
+        ),
+      "Public search results",
+    );
+    assert.equal(
+      await yt(
+        `Array.from(document.querySelectorAll('ytd-search :is(ytd-ad-slot-renderer, grid-shelf-view-model:has(a[href^="/shorts/"]))')).some(n=>n.checkVisibility())`,
+      ),
+      false,
+    );
+    await capture(send, page, "youtube-search");
+
+    await navigate(page, "https://www.youtube.com/watch?v=aqz-KE-bpKQ");
+    await until(() => visible("ytd-watch-flexy #movie_player"), "Watch player");
+    await until(() => visible("ytd-watch-metadata h1"), "Watch title");
+    for (const width of [1440, 1024, 740]) {
+      await send("browsingContext.setViewport", {
+        context: page,
+        viewport: { width, height: 900 },
+      });
+      await yt(
+        "new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))",
+      );
+      const player = await yt('document.querySelector("#movie_player").offsetWidth');
+      t.diagnostic(`YouTube at ${width}px — ${player}px player`);
+      assert.ok(player > 0 && player <= width);
+      assert.ok(!(await visible("ytd-watch-flexy #related")));
+      await capture(send, page, `youtube-watch-${width}`);
     }
   });
 }

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <title>YouTube fixture</title>
+    <style>
+    :root {
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0;
+    }
+    ytd-masthead,
+    ytd-browse,
+    ytd-page-manager,
+    ytd-search,
+    ytd-comments,
+    ytd-watch-flexy,
+    ytd-video-renderer,
+    ytd-shelf-renderer,
+    grid-shelf-view-model,
+    ytd-playlist-panel-renderer {
+      display: block;
+    }
+    [hidden] {
+      display: none;
+    }
+    #center {
+      text-align: center;
+    }
+    ytd-masthead {
+      height: 56px;
+    }
+    #contents {
+      display: flex;
+      flex-wrap: wrap;
+      --ytd-rich-grid-items-per-row: 3;
+    }
+    #contents > ytd-rich-item-renderer {
+      width: calc(100% / var(--ytd-rich-grid-items-per-row) - 16px);
+      margin-inline: 8px;
+    }
+    #contents > ytd-rich-section-renderer {
+      width: 100%;
+    }
+    @media (max-width: 800px) {
+      #contents {
+        --ytd-rich-grid-items-per-row: 2;
+      }
+    }
+    #columns {
+      display: flex;
+    }
+    #primary {
+      flex: 1;
+      min-width: 0;
+    }
+    #secondary {
+      width: 360px;
+      min-width: 300px;
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+    }
+    @media (max-width: 900px) {
+      #columns {
+        display: block;
+      }
+    }
+    </style>
+  </head>
+  <body>
+    <ytd-masthead>
+      <div id="center">
+        <yt-searchbox><input name="search_query" aria-label="Buscar" id="search"></yt-searchbox>
+      </div>
+      <button type="button" id="signin">Iniciar sesión</button>
+    </ytd-masthead>
+    <ytd-guide-entry-renderer
+      ><a href="/feed/subscriptions" id="subs">Suscripciones</a></ytd-guide-entry-renderer
+    >
+    <ytd-guide-entry-renderer
+      ><a href="/shorts/" id="shortcuts">Shorts</a></ytd-guide-entry-renderer
+    >
+    <ytd-mini-guide-entry-renderer
+      ><a title="Shorts" id="mini" href="/shorts">Shorts</a></ytd-mini-guide-entry-renderer
+    >
+    <a href="/@example" id="channel">Canal</a>
+    <ytd-page-manager>
+      <ytd-browse page-subtype="home" hidden>
+        <ytd-rich-grid-renderer id="feed">Home feed</ytd-rich-grid-renderer>
+      </ytd-browse>
+      <ytd-browse page-subtype="subscriptions" hidden>
+        <div id="empty">Empty or signed out</div>
+        <ytd-rich-grid-renderer id="subscriptions">
+          <div id="contents">
+            <ytd-rich-section-renderer id="latest">
+              Últimos <a id="all" href="/feed/channels">Todas las suscripciones</a>
+            </ytd-rich-section-renderer>
+          </div>
+        </ytd-rich-grid-renderer>
+        <ytd-rich-shelf-renderer is-shorts id="sub-shorts">Shorts</ytd-rich-shelf-renderer>
+      </ytd-browse>
+      <ytd-browse page-subtype="channel" hidden>
+        <ytd-rich-grid-renderer id="uploads">Videos</ytd-rich-grid-renderer>
+      </ytd-browse>
+      <ytd-search hidden>
+        <button type="button" id="filters">Filtros</button>
+        <ytd-channel-renderer id="creator">Creator</ytd-channel-renderer>
+        <yt-lockup-view-model id="collection"
+          ><a href="/playlist?list=demo">Playlist</a></yt-lockup-view-model
+        >
+        <ytd-ad-slot-renderer id="sponsor">Sponsored</ytd-ad-slot-renderer>
+        <ytd-video-renderer id="hit"
+          ><a href="/watch?v=one">Shorts and sponsored video ideas</a></ytd-video-renderer
+        >
+        <ytd-reel-shelf-renderer id="reel">Shorts</ytd-reel-shelf-renderer>
+        <ytd-shelf-renderer id="extra"
+          ><ytd-vertical-list-renderer>Related</ytd-vertical-list-renderer></ytd-shelf-renderer
+        >
+        <grid-shelf-view-model id="grid"><a href="/shorts/two">Preview</a></grid-shelf-view-model>
+      </ytd-search>
+      <ytd-watch-flexy is-two-columns_ hidden>
+        <div id="columns">
+          <div id="primary">
+            <div id="movie_player">
+              <video id="video" muted controls></video>
+              <button type="button" id="next">Next</button>
+              <button type="button" id="replay">Replay</button>
+              <button type="button" id="autoplay" class="ytp-autonav-toggle">Autoplay</button>
+              <button type="button" id="captions">Captions</button>
+              <button type="button" id="pip">PiP</button>
+              <button type="button" id="theater">Theater</button>
+              <button type="button" id="fullscreen">Fullscreen</button>
+              <div class="ytp-autonav-endscreen-countdown-overlay" hidden>
+                <button
+                  type="button"
+                  id="cancel"
+                  class="ytp-autonav-endscreen-upnext-cancel-button"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  id="play-now"
+                  class="ytp-autonav-endscreen-upnext-play-button"
+                >
+                  Play now
+                </button>
+              </div>
+              <a href="/watch?v=two" class="ytp-modern-videowall-still" id="wall">Suggested</a>
+              <a href="/watch?v=two" class="ytp-ce-video" id="card">Another video</a>
+            </div>
+            <div id="below">
+              <h1 id="title">Title</h1>
+              <div id="description">Description</div>
+              <button type="button" id="chapters">Chapters</button>
+              <ytd-comments id="comments"><input aria-label="Comment" id="editor"></ytd-comments>
+            </div>
+          </div>
+          <div id="secondary">
+            <div id="secondary-inner">
+              <div id="panels">
+                <ytd-engagement-panel-section-list-renderer
+                  id="transcript"
+                  visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"
+                  >Transcript</ytd-engagement-panel-section-list-renderer
+                >
+              </div>
+              <div id="chat-container"></div>
+              <ytd-playlist-panel-renderer id="playlist" hidden
+                >Playlist</ytd-playlist-panel-renderer
+              >
+              <div id="related">
+                <ytd-watch-next-secondary-results-renderer
+                  >Recommendations</ytd-watch-next-secondary-results-renderer
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </ytd-watch-flexy>
+      <ytd-shorts hidden><a id="direct" href="/shorts/example">Watch Short</a></ytd-shorts>
+    </ytd-page-manager>
+    <template id="ranked-shelf">
+      <ytd-rich-section-renderer id="ranked">
+        <div>
+          <ytd-rich-shelf-renderer has-expansion-button>
+            Más relevantes
+            <ytd-rich-item-renderer><a href="/watch?v=1">Duplicate</a></ytd-rich-item-renderer>
+            <button type="button" id="show-more-button">Mostrar más</button>
+          </ytd-rich-shelf-renderer>
+        </div>
+      </ytd-rich-section-renderer>
+    </template>
+    <script>
+    function render() {
+      const path = location.pathname;
+      const current =
+        {
+          "/": '[page-subtype="home"]',
+          "/results": "ytd-search",
+          "/watch": "ytd-watch-flexy",
+          "/live/demo": "ytd-watch-flexy",
+          "/feed/subscriptions": '[page-subtype="subscriptions"]',
+          "/shorts/example": "ytd-shorts",
+        }[path] ?? '[page-subtype="channel"]';
+      for (const node of document.querySelector("ytd-page-manager").children)
+        node.hidden = !node.matches(current);
+      document.getElementById("playlist").hidden = !new URLSearchParams(location.search).has(
+        "list",
+      );
+      document.dispatchEvent(new Event("yt-navigate-finish"));
+    }
+    function go(url) {
+      document.dispatchEvent(new Event("yt-navigate-start"));
+      history.pushState(null, "", url);
+      render();
+    }
+    window.addEventListener("popstate", render);
+    document.addEventListener("click", (event) => {
+      if (event.target.id === "cancel") event.target.parentElement.hidden = true;
+      if (event.target.matches("#movie_player button")) {
+        event.target.dataset.clicks = Number(event.target.dataset.clicks ?? 0) + 1;
+      }
+      if (event.target.matches("#hit a")) {
+        event.preventDefault();
+        go(event.target.href);
+      }
+    });
+    document.getElementById("search").onkeydown = (event) => {
+      if (event.key === "Enter") go("/results?search_query=demo");
+    };
+    render();
+    </script>
+  </body>
+</html>

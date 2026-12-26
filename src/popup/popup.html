@@ -20,10 +20,21 @@
             </svg>
           </button>
         </header>
+        <div id="sites">
+          <button type="button" id="x" aria-label="X" aria-pressed="true">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M2.4 2.4h4.8l10.4 15.2h-4.8zM2.5 17.6 8.8 10.3M11.2 9.7l6.3-7.3" />
+            </svg>
+          </button>
+          <button type="button" id="youtube" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <rect x="1" y="4" width="18" height="12" rx="3.5" />
+              <path d="M8 7.5v5l4.5-2.5z" fill="currentColor" stroke="none" />
+            </svg>
+            YouTube
+          </button>
+        </div>
         <label id="site">
-          <svg aria-hidden="true" viewBox="0 0 20 20">
-            <path d="M2.4 2.4h4.8l10.4 15.2h-4.8zM2.5 17.6 8.8 10.3M11.2 9.7l6.3-7.3" />
-          </svg>
           <span id="state">Enable on X</span>
           <input
             type="checkbox"
@@ -60,6 +71,28 @@
             </fieldset>
           </div>
         </fieldset>
+        <div id="youtube-settings" hidden>
+          <fieldset id="watch" aria-label="Watching" disabled>
+            <div class="row">
+              <span id="comments">Comments</span>
+              <fieldset aria-labelledby="comments">
+                <label
+                  ><input type="radio" name="foldComments" value="false"><span>Open</span></label
+                >
+                <label
+                  ><input type="radio" name="foldComments" value="true"><span>Folded</span></label
+                >
+              </fieldset>
+            </div>
+          </fieldset>
+          <p id="summary">
+            When enabled, No Detours hides the Home feed, suggested videos and Shorts promotions.
+          </p>
+          <p id="access" hidden>
+            Allow www.youtube.com in Firefox’s Add-ons Manager under No Detours → Permissions, then
+            reload YouTube.
+          </p>
+        </div>
       </section>
       <section id="details" aria-labelledby="heading" hidden>
         <header>
@@ -70,13 +103,29 @@
           </button>
           <h2 id="heading">What changes on X</h2>
         </header>
-        <h3>Timeline</h3>
-        <p>
-          Home opens on Following, with Recent selected when available. Choose 600 px for X’s usual
-          layout. Wider columns shrink to fit.
-        </p>
-        <h3>Hidden automatically</h3>
-        <p>For You, ads, suggested posts, Who to Follow, trends, news, Grok and Premium offers.</p>
+        <div id="x-info">
+          <h3>Timeline</h3>
+          <p>
+            Home opens on Following, with Recent selected when available. Choose 600 px for X’s
+            usual layout. Wider columns shrink to fit.
+          </p>
+          <h3>Hidden automatically</h3>
+          <p>
+            For You, ads, suggested posts, Who to Follow, trends, news, Grok and Premium offers.
+          </p>
+        </div>
+        <div id="youtube-info" hidden>
+          <h3>Home and search</h3>
+          <p>
+            Search and library shortcuts replace the Home feed. Shorts shelves, sponsored results
+            and related searches are hidden.
+          </p>
+          <h3>Watching</h3>
+          <p>
+            Suggested videos stay out of the way. No Detours cancels the next suggestion when
+            possible. Playlists, queues and video ads keep playing normally.
+          </p>
+        </div>
       </section>
     </main>
     <p role="alert" hidden></p>
