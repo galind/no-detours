@@ -243,15 +243,33 @@
     }
   }
 
-  /* Suppress only the duplicate launcher, never an open conversation. */
+  /* X can keep a collapsed panel mounted. Check the dock's open state and
+     hide only the Chat trigger, including when it renders as an item button. */
   [data-nd~="navigation"]:has(
       [data-app-frame-nav]
-        a[href="/i/chat"]:not([hidden], [aria-hidden="true"], [hidden] *, [aria-hidden="true"] *)
+        a:is([href="/i/chat"], [href="/i/chat/"], [href="/messages"]):not(
+          [hidden],
+          [aria-hidden="true"],
+          [hidden] *,
+          [aria-hidden="true"] *
+        )
     )
-    [data-slot="xds-dock-window"]:not([data-open], :has([data-slot="xds-dock-panel"]))
-    [data-slot="xds-dock-launcher"]:not([aria-expanded="true"]):has(
-      [data-icon="icon-chat"],
-      use[href="#icon-chat"]
+    :is(
+      [data-slot="xds-dock-launcher"],
+      [data-slot="xds-dock-item"] > button,
+      [data-slot="xds-dock-window"] > button
+    ):not(
+      [aria-expanded="true"],
+      [data-slot="xds-dock-window"][data-open]:not([data-open="false"]) *,
+      [data-slot="xds-dock-panel"] *
+    ):is(
+      [aria-label="Chat" i],
+      :has(
+        [data-icon="icon-chat"],
+        [data-icon="icon-chat-fill"],
+        use[href="#icon-chat"],
+        use[href="#icon-chat-fill"]
+      )
     ) {
     display: none !important;
   }

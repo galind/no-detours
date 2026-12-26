@@ -88,7 +88,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     },
   );
 
-  await t.test("Simple keeps search, legal links, Post and a single Chat entry", async () => {
+  await t.test("Simple keeps search, legal links and Post", async () => {
     await x(`const sidebar = document.querySelector("aside");
       const sticky = document.createElement("div");
       sticky.append(...sidebar.children);
@@ -100,24 +100,58 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     assert.equal(await visible("search"), true);
     assert.ok((await post()) <= 144 && (await post()) > 0);
     assert.equal(await x('getComputedStyle(document.getElementById("post")).borderStyle'), "solid");
+    await choose("navigation", false);
+    await until(async () => (await post()) > 144, "Standard navigation");
+    assert.equal(await visible("launcher"), true);
+    assert.ok((await footer()) < 900);
+    await choose("navigation", true);
+    await until(async () => (await post()) <= 144, "Simple navigation");
+  });
+
+  await t.test("a mounted Chat panel can close without bringing back the bubble", async () => {
     assert.equal(await visible("chat"), true);
+    assert.equal(await visible("broadcast"), true);
     assert.equal(await visible("launcher"), false);
     await x('document.getElementById("dock").setAttribute("data-open","")');
     assert.equal(await visible("launcher"), true);
+    await x(`document.getElementById("launcher").ariaExpanded = "true";
+      document.getElementById("chat-panel").hidden = false;
+      document.getElementById("dock").removeAttribute("data-open")`);
+    assert.equal(await visible("launcher"), true);
+    assert.equal(await visible("conversation"), true);
+    await x('document.getElementById("launcher").ariaExpanded = "false"');
+    assert.equal(await visible("conversation"), true);
+    await x(`document.getElementById("chat-panel").hidden = true;
+      document.getElementById("dock").setAttribute("data-open","false")`);
+    assert.equal(await visible("launcher"), false);
+    await x('document.getElementById("chat-panel").remove()');
+    assert.equal(await visible("launcher"), false);
+    for (const path of ["/messages", "/i/chat/"]) {
+      await x(`document.getElementById("chat").href="${path}"`);
+      assert.equal(await visible("launcher"), false);
+    }
+    await x('document.getElementById("chat").href="/other"');
+    assert.equal(await visible("launcher"), true);
     await x(
-      'document.getElementById("dock").removeAttribute("data-open");document.getElementById("chat").href="/other"',
+      'document.getElementById("chat").href="/i/chat";document.getElementById("chat").hidden=true',
     );
     assert.equal(await visible("launcher"), true);
-    await x('document.getElementById("chat").href="/i/chat"');
-    await x('document.getElementById("chat").hidden=true');
-    assert.equal(await visible("launcher"), true);
     await x('document.getElementById("chat").hidden=false');
-    await choose("navigation", false);
-    await until(() => visible("launcher"), "Standard navigation");
-    assert.ok((await post()) > 144);
-    assert.ok((await footer()) < 900);
-    await choose("navigation", true);
-    await until(async () => !(await visible("launcher")), "Simple navigation");
+    assert.equal(await visible("launcher"), false);
+  });
+
+  await t.test("a direct dock button matches only a Chat label or icon", async () => {
+    await x(`document.getElementById("broadcast").insertAdjacentHTML("beforebegin",
+      '<button id="bubble" aria-label="Chat"></button>')`);
+    assert.equal(await visible("bubble"), false);
+    await x('document.getElementById("bubble").setAttribute("aria-label","More")');
+    assert.equal(await visible("bubble"), true);
+    await x(
+      `document.getElementById("bubble").innerHTML='<svg><use href="#icon-chat-fill"></use></svg>'`,
+    );
+    assert.equal(await visible("bubble"), false);
+    assert.equal(await visible("broadcast"), true);
+    await x('document.getElementById("bubble").remove()');
   });
 
   await t.test(

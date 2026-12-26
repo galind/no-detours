@@ -214,10 +214,22 @@
         </div>
       </div>
     </div>
-    <div data-slot="xds-dock-window" id="dock">
-      <button type="button" data-slot="xds-dock-launcher" id="launcher">
-        <svg data-icon="icon-chat" aria-hidden="true" width="16" height="16"></svg>Chat
-      </button>
+    <div data-slot="xds-dock">
+      <div data-slot="xds-dock-item">
+        <div data-slot="xds-dock-window" id="dock">
+          <button type="button" data-slot="xds-dock-launcher" id="launcher" aria-expanded="false">
+            <svg data-icon="icon-chat" aria-hidden="true" width="16" height="16"></svg>Chat
+          </button>
+          <div data-slot="xds-dock-panel" id="chat-panel" hidden>
+            <button type="button" id="conversation" aria-label="Chat">Conversation</button>
+          </div>
+        </div>
+      </div>
+      <div data-slot="xds-dock-item">
+        <button type="button" data-slot="xds-dock-launcher" id="broadcast">
+          <svg data-icon="icon-chat-live" aria-hidden="true" width="16" height="16"></svg>Broadcast
+        </button>
+      </div>
     </div>
     <template id="post-media">
       <div lang="en" dir="auto" style="font-size: 16px;" id="body-text">An ordinary post.</div>
