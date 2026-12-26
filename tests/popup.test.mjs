@@ -129,26 +129,28 @@ test("Toolbar popup in Firefox", { timeout: 30000 }, async (t) => {
   await t.test(
     "each group occupies one Tab stop and arrow keys update only its preference",
     async () => {
+      // Storage writes and the popup's onChanged render can finish on separate turns.
+      const expectSelection = (key, value, selection) =>
+        until(
+          async () =>
+            (await panel(
+              `browser.storage.local.get("x.${key}").then(v=>v["x.${key}"]===${JSON.stringify(value)})`,
+            )) && (await selected()) === selection,
+          `${key} saved and ${selection} selected`,
+        );
       await panel('document.querySelector("#enabled").focus()');
-      for (const [key, value] of Object.entries({
-        width: 600,
-        navigation: "standard",
-        counts: false,
-      })) {
+      for (const [key, value, selection] of [
+        ["width", 600, "600,Simple,Hide"],
+        ["navigation", "standard", "600,Standard,Hide"],
+        ["counts", false, "600,Standard,Show"],
+      ]) {
         await press(popup, "\uE004"); // Tab
         assert.equal(await focus(), key);
         await press(popup, "\uE012"); // Left
-        await until(
-          () =>
-            panel(
-              `browser.storage.local.get("x.${key}").then(v=>v["x.${key}"]===${JSON.stringify(value)})`,
-            ),
-          key,
-        );
+        await expectSelection(key, value, selection);
       }
-      assert.equal(await selected(), "600,Standard,Show");
       await press(popup, "\uE014"); // Right
-      assert.equal(await selected(), "600,Standard,Hide");
+      await expectSelection("counts", true, "600,Standard,Hide");
     },
   );
   await t.test("Minimal persists across site switches and respects legacy settings", async () => {
