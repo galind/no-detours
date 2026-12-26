@@ -235,6 +235,17 @@
     margin-inline: auto;
   }
 
+  /* Use X's compact sidebar so the original links and their names survive. */
+  [data-nd~="minimal"]:not([data-has-theater-mode]) [data-app-frame-nav] {
+    --x-sidebar-wide: 0;
+    justify-self: end;
+  }
+
+  [data-nd~="minimal"]:not([data-has-theater-mode])
+    :is([data-app-frame] main:has(+ aside), [data-testid="primaryColumn"]) {
+    border-inline-width: 0;
+  }
+
   /* Keep the native Post shortcut and its keyboard behavior. */
   [data-nd~="navigation"]
     :is([data-app-frame-nav], header[role="banner"])
@@ -253,7 +264,8 @@
     }
   }
 
-  /* Only hide duplicate Chat controls when the sidebar provides access. */
+  /* Hide the whole closed Chat window only with a sidebar shortcut. Flattening
+     the window lets its absolute border stretch across the fixed dock. */
   [data-nd~="navigation"]:has(
       [data-app-frame-nav]
         a:is([href="/i/chat"], [href="/i/chat/"], [href="/messages"]):not(
@@ -264,7 +276,14 @@
         )
     )
     :is(
-      [data-slot="xds-dock-window"],
+      [data-slot="xds-dock-window"]:not(:has([aria-expanded="true"])):is(
+        [data-open="false"],
+        :not(
+          :has(
+            [data-slot="xds-dock-panel"]:not([hidden], [inert], [aria-hidden="true"], [data-closed])
+          )
+        )
+      ),
       [data-slot="xds-dock-launcher"],
       [data-slot="xds-dock-item"] > button,
       [data-slot="xds-dock-window"] > button
@@ -286,15 +305,7 @@
         ):not([data-slot="xds-dock-panel"] *)
       )
     ) {
-    &:not([data-slot="xds-dock-window"]) {
-      display: none !important;
-    }
-
-    /* The window paints the circle and shadow. Remove its box while leaving
-       any mounted conversation accessible during open/close transitions. */
-    &[data-slot="xds-dock-window"]:not(:has([aria-expanded="true"])) {
-      display: contents !important;
-    }
+    display: none !important;
   }
 }
 
@@ -306,6 +317,20 @@
   /* Reserve space for search before giving extra room to posts. */
   [data-nd~="wide"]:not([data-has-theater-mode]) [data-app-frame] div:has(> main + aside) {
     grid-template-columns: minmax(0, var(--x-main-column-width)) minmax(288px, 1fr);
+  }
+
+  /* Balance the icon rail against Search on wide screens. Let the empty
+     space beside the icons shrink first when the window narrows. */
+  [data-nd~="minimal"]:not([data-has-theater-mode]) [data-app-frame]:has(main + aside) {
+    --nd-search-width: 344px;
+    max-width: calc(var(--x-main-column-width) + 2 * var(--nd-search-width));
+
+    & div:has(> [data-app-frame-nav] + div > main + aside) {
+      grid-template-columns: minmax(72px, 1fr) minmax(
+          0,
+          calc(var(--x-main-column-width) + var(--nd-search-width))
+        );
+    }
   }
 
   /* Use the free space in X's sticky search column. Extra panels still fit

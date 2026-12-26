@@ -41,12 +41,19 @@ test("Reader popup in Firefox", { timeout: 30000 }, async (t) => {
     "each group occupies one Tab stop and arrow keys update only its preference",
     async () => {
       await panel('document.querySelector("#enabled").focus()');
-      for (const [key, value] of Object.entries({ width: 600, navigation: false, counts: false })) {
+      for (const [key, value] of Object.entries({
+        width: 600,
+        navigation: "standard",
+        counts: false,
+      })) {
         await press(popup, "\uE004"); // Tab
         assert.equal(await focus(), key);
         await press(popup, "\uE012"); // Left
         await until(
-          () => panel(`browser.storage.local.get("x.${key}").then(v=>v["x.${key}"]===${value})`),
+          () =>
+            panel(
+              `browser.storage.local.get("x.${key}").then(v=>v["x.${key}"]===${JSON.stringify(value)})`,
+            ),
           key,
         );
       }
@@ -55,6 +62,29 @@ test("Reader popup in Firefox", { timeout: 30000 }, async (t) => {
       assert.equal(await selected(), "600,Standard,Hide");
     },
   );
+  await t.test("Minimal persists across site switches and respects legacy settings", async () => {
+    await panel('browser.storage.local.set({"x.navigation":true})');
+    await until(async () => (await selected()) === "600,Simple,Hide", "Legacy Simple");
+    await panel('document.querySelector("input[name=navigation]:checked").focus()');
+    await press(popup, "\uE014"); // Right
+    await until(
+      () =>
+        panel('browser.storage.local.get("x.navigation").then(v=>v["x.navigation"]==="minimal")'),
+      "Saved Minimal",
+    );
+    await openPopup();
+    await until(
+      () => panel('document.querySelector("#state")?.textContent === "Enabled on X"'),
+      "Reopened",
+    );
+    await panel('document.querySelector("#youtube").click(); document.querySelector("#x").click()');
+    assert.equal(await selected(), "600,Minimal,Hide");
+    await panel('browser.storage.local.set({"x.navigation":"invalid"})');
+    await until(
+      async () => (await selected()) === "600,Simple,Hide",
+      "Invalid mode falls back to Simple",
+    );
+  });
   await t.test("saved values update the open popup and remain intact while disabled", async () => {
     await panel(
       'browser.storage.local.set({"x.enabled":false,"x.width":960,"x.navigation":false,"x.counts":false})',

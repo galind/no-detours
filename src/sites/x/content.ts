@@ -118,7 +118,8 @@ watchSettings((settings) => {
   active = [
     "enabled",
     settings.width > 600 && `wide width-${settings.width}`,
-    settings.navigation && "navigation",
+    settings.navigation !== "standard" && "navigation",
+    settings.navigation === "minimal" && "minimal",
     settings.counts && "counts",
   ]
     .filter(Boolean)

@@ -38,7 +38,7 @@ On desktop Home, Following aligns to the start when it’s the only tab. Pin a l
 The toolbar popup has three appearance preferences. Select the info button to see what No Detours filters automatically.
 
 - **Timeline (px)** sets the maximum desktop width. Choose **600** for X’s usual layout, **720** (default), **840** or **960**. The column shrinks to leave room for navigation and search. Wider presets add line spacing and limit single-photo previews to 38% of the window height. Open a photo to see it full size.
-- **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. On desktop it outlines the Post button, hides the duplicate Chat launcher when Chat is in the sidebar and moves legal links to the bottom of the search column. Search, bookmarks, lists and posting stay available. Choose **Standard** for X’s usual navigation.
+- **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. On desktop it outlines Post, hides the duplicate Chat launcher when the sidebar includes Chat and moves legal links to the bottom of the search column. **Minimal** adds an icon-only sidebar and removes the timeline’s side borders. The timeline stays centered when there’s room for search. Choose **Standard** for X’s usual navigation.
 - **Counts** defaults to **Hide**. Reply, repost, like, bookmark and share controls retain their accessible names. Choose **Show** to see engagement numbers beside the actions.
 
 Changes apply to open X tabs. The site switch restores the original interface and stops automation without losing your preferences. X keeps any tab or sort choice already made.

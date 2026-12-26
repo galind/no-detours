@@ -12,6 +12,7 @@
     }
     [data-app-frame] {
       --x-main-column-width: 600px;
+      --x-sidebar-wide: 0;
       max-width: 1024px;
       margin-inline: auto;
     }
@@ -49,11 +50,33 @@
       display: flex;
       flex-direction: column;
     }
-    /* The dock window paints a circle even when the launcher has no box. */
-    [data-slot="xds-dock-window"]:is(:not([data-open]), [data-open="false"]) {
+    /* A positioned decoration must stay inside its window, never fill the dock. */
+    [data-slot="xds-dock"] {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      inset: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: end;
+      justify-content: end;
+      pointer-events: none;
+    }
+    [data-slot="xds-dock-item"] {
+      display: contents;
+    }
+    [data-slot="xds-dock-item"] > * {
+      pointer-events: auto;
+    }
+    [data-slot="xds-dock-window"] {
+      position: relative;
+    }
+    #dock-frame {
+      position: absolute;
+      inset: 0;
+      border: 1px solid #383838;
+      border-radius: 26px;
+      pointer-events: none;
+    }
+    [data-slot="xds-dock-window"]:is(:not([data-open]), [data-open="false"]) {
       width: 50px;
       height: 50px;
       border: 1px solid #383838;
@@ -67,6 +90,9 @@
       grid-template-columns: minmax(0, 1fr);
     }
     main {
+      box-sizing: border-box;
+      border-inline: 1px solid;
+      border-bottom: 1px solid;
       max-width: var(--x-main-column-width);
       width: 100%;
       min-width: 0;
@@ -87,6 +113,16 @@
         flex-wrap: wrap;
       }
     }
+    @media (min-width: 40rem) {
+      [data-app-frame-nav] {
+        width: calc(72px + 184px * var(--x-sidebar-wide));
+      }
+      #chat-label {
+        display: inline-block;
+        overflow: hidden;
+        max-width: calc(100% * var(--x-sidebar-wide));
+      }
+    }
     @media (min-width: 64rem) {
       .shell {
         grid-template-columns: 72px minmax(0, 1fr);
@@ -100,6 +136,7 @@
     }
     @media (min-width: 80rem) {
       [data-app-frame] {
+        --x-sidebar-wide: 1;
         max-width: 1280px;
       }
       .shell {
@@ -114,7 +151,11 @@
         <nav data-app-frame-nav aria-label="Primary">
           <a href="/home">Home</a><a href="/explore">Explore</a>
           <a href="/i/bookmarks">Bookmarks</a><a href="/i/lists">Lists</a>
-          <a href="/notifications">Notifications</a><a href="/i/chat" id="chat">Chat</a>
+          <a href="/notifications">Notifications</a>
+          <a href="/i/chat" id="chat" aria-label="Chat"
+            ><svg aria-hidden="true" id="chat-icon" width="24" height="24"></svg
+            ><span id="chat-label">Chat</span></a
+          >
           <a href="/example">Profile</a><a href="/compose/post" id="post">Post</a>
           <a href="/i/grok" id="ai">Grok</a><a href="/i/history" id="history-link">History</a>
         </nav>
@@ -229,6 +270,7 @@
     <div data-slot="xds-dock">
       <div data-slot="xds-dock-item">
         <div data-slot="xds-dock-window" id="dock">
+          <div id="dock-frame" aria-hidden="true"></div>
           <button type="button" data-slot="xds-dock-launcher" id="launcher" aria-expanded="false">
             <svg data-icon="icon-chat" aria-hidden="true" width="16" height="16"></svg>Chat
           </button>

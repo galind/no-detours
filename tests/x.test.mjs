@@ -78,7 +78,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       ),
       "720,Simple,Hide",
     );
-    assert.equal(await panel('document.querySelectorAll("#features input[type=radio]").length'), 8);
+    assert.equal(await panel('document.querySelectorAll("#features input[type=radio]").length'), 9);
     assert.equal(await panel('matchMedia("(prefers-color-scheme: light)").matches'), true);
   });
 
@@ -93,12 +93,12 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
 
   await t.test("each appearance preference only reveals its own elements", async () => {
     for (const [option, target] of Object.entries(optional)) {
-      await choose(option, false);
+      await choose(option, option === "navigation" ? "standard" : false);
       await expectVisible(target, true);
       for (const other of hidden)
         if (other !== target)
           assert.equal(await visible(other), false, `${option} leaked ${other}`);
-      await choose(option, true);
+      await choose(option, option === "navigation" ? "simple" : true);
       await expectVisible(target, false);
     }
   });
@@ -168,7 +168,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     assert.equal(await panel('document.querySelector("input[name=width]:checked").value'), "840");
     assert.equal(
       await panel('document.querySelectorAll("#features input[type=radio]:disabled").length'),
-      8,
+      9,
     );
     for (const id of hidden) await expectVisible(id, true);
     assert.equal(await x('document.querySelector("#for").ariaSelected'), "true");

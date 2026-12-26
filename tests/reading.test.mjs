@@ -13,6 +13,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
   const visible = (id) =>
     x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
   const dockWidth = () => x('document.getElementById("dock").offsetWidth');
+  const frameWidth = () => x('document.getElementById("dock-frame").offsetWidth');
   const choose = (key, value) =>
     evaluate(popup, `document.querySelector('input[name="${key}"][value="${value}"]').click()`);
   await resize(1440);
@@ -101,20 +102,69 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     assert.equal(await visible("search"), true);
     assert.ok((await post()) <= 144 && (await post()) > 0);
     assert.equal(await x('getComputedStyle(document.getElementById("post")).borderStyle'), "solid");
-    await choose("navigation", false);
+    await choose("navigation", "standard");
     await until(async () => (await post()) > 144, "Standard navigation");
     assert.equal(await visible("launcher"), true);
     assert.equal(await dockWidth(), 52);
+    assert.equal(await frameWidth(), 50);
     assert.ok((await footer()) < 900);
-    await choose("navigation", true);
+    await choose("navigation", "simple");
     await until(async () => (await post()) <= 144, "Simple navigation");
   });
+
+  await t.test(
+    "Minimal centers the timeline and keeps keyboard access to the icon sidebar",
+    async () => {
+      const rail = () => x('document.querySelector("[data-app-frame-nav]").offsetWidth');
+      const labelWidth = () => x('document.getElementById("chat-label").offsetWidth');
+      const borders = () => x('getComputedStyle(document.querySelector("main")).borderWidth');
+      await resize(1920);
+      assert.equal(await rail(), 256);
+      assert.ok((await labelWidth()) > 0);
+      assert.equal(await borders(), "0px 1px 1px");
+      await choose("navigation", "minimal");
+      await until(async () => (await rail()) === 72, "Compact sidebar");
+      assert.equal(await labelWidth(), 0);
+      assert.equal(await borders(), "0px 0px 1px");
+      assert.equal(await frameWidth(), 0);
+      for (const id of ["chat", "chat-icon", "search", "post", "legal", "reply"])
+        assert.equal(await visible(id), true);
+      assert.equal(await visible("history-link"), false);
+      await x('document.getElementById("chat").focus()');
+      assert.equal(await x("document.activeElement.ariaLabel"), "Chat");
+      await press(page, "\uE004");
+      assert.equal(await x('document.activeElement.getAttribute("href")'), "/example");
+      for (const width of [600, 720, 840, 960]) {
+        await choose("width", width);
+        await until(
+          () => x(`document.querySelector("main").offsetWidth===${width}`),
+          "Width applied",
+        );
+        const left = await x('document.querySelector("main").getBoundingClientRect().left');
+        assert.equal(left, ((await x("document.documentElement.clientWidth")) - width) / 2);
+      }
+      for (const width of [1440, 1280, 1024, 840, 390]) {
+        await resize(width);
+        assert.equal(await x("document.documentElement.scrollWidth <= innerWidth"), true);
+        if (width >= 1024) assert.ok(await x('document.querySelector("aside").offsetWidth>=288'));
+      }
+      assert.equal(await borders(), "0px 1px 1px");
+      assert.equal(await visible("launcher"), true);
+      await resize(1440);
+      await choose("width", 720);
+      await choose("navigation", "simple");
+      await until(async () => (await rail()) === 256, "Simple restores label space");
+      assert.ok((await labelWidth()) > 0);
+      assert.equal(await borders(), "0px 1px 1px");
+    },
+  );
 
   await t.test("a mounted Chat panel can close without leaving a circle or hit area", async () => {
     assert.equal(await visible("chat"), true);
     assert.equal(await visible("broadcast"), true);
     assert.equal(await visible("launcher"), false);
     assert.equal(await dockWidth(), 0);
+    assert.equal(await frameWidth(), 0, "Closed Chat must not outline the viewport");
     assert.equal(
       await x('!!document.elementFromPoint(innerWidth-46, innerHeight-46).closest("#dock")'),
       false,
@@ -122,6 +172,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     await x('document.getElementById("dock").setAttribute("data-open","")');
     assert.equal(await visible("launcher"), true);
     assert.equal(await visible("dock"), true);
+    assert.equal(await frameWidth(), await dockWidth());
     await x(`document.getElementById("launcher").ariaExpanded = "true";
       document.getElementById("chat-panel").hidden = false;
       document.getElementById("dock").removeAttribute("data-open")`);
@@ -130,13 +181,15 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     assert.equal(await visible("conversation"), true);
     await x('document.getElementById("launcher").ariaExpanded = "false"');
     assert.equal(await visible("conversation"), true);
-    await x(`document.getElementById("chat-panel").hidden = true;
-      document.getElementById("dock").setAttribute("data-open","false")`);
+    // The closed window can keep a panel mounted with no hidden attribute.
+    await x('document.getElementById("dock").setAttribute("data-open","false")');
     assert.equal(await visible("launcher"), false);
     assert.equal(await dockWidth(), 0);
+    assert.equal(await frameWidth(), 0);
     await x('document.getElementById("chat-panel").remove()');
     assert.equal(await visible("launcher"), false);
     assert.equal(await dockWidth(), 0);
+    assert.equal(await frameWidth(), 0);
     for (const path of ["/messages", "/i/chat/"]) {
       await x(`document.getElementById("chat").href="${path}"`);
       assert.equal(await visible("launcher"), false);
