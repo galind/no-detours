@@ -4,5 +4,16 @@
   "files": { "includes": ["**", "!!**/package-lock.json"] },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "html": { "formatter": { "enabled": true } },
-  "linter": { "rules": { "preset": "recommended" } }
+  "linter": { "rules": { "preset": "recommended" } },
+  "overrides": [
+    {
+      "includes": ["src/sites/x/x.css"],
+      "linter": {
+        "rules": {
+          "complexity": { "noImportantStyles": "off" },
+          "style": { "noDescendingSpecificity": "off" }
+        }
+      }
+    }
+  ]
 }

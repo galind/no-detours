@@ -51,9 +51,9 @@ p {
   margin-top: 3px;
 }
 #site {
-  padding: 0 12px;
+  padding: 0 10px;
   min-height: 46px;
-  margin-inline: -3px;
+  margin-inline: -10px;
   gap: 10px;
   font-weight: 600;
   background: var(--wash);
@@ -134,10 +134,10 @@ input:focus-visible {
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  input::before {
+  body:focus-within input::before {
     transition: transform 140ms ease-out;
   }
-  input,
+  body:focus-within input,
   label {
     transition: background-color 140ms;
   }

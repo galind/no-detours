@@ -1,0 +1,139 @@
+/* Each setting gates its own rules. Native controls stay in the document. */
+[data-nd] [data-nd-for-you],
+[data-nd~="navigation"]
+  :is(nav, [data-slot="xds-menu-content"])
+  a:is(
+    [href="/i/jf/creators/studio"],
+    [href="/i/creator_studio"],
+    [href="/compose/articles"],
+    [href="/i/history"],
+    [href="/jobs"],
+    [href="/i/jobs"],
+    [href="/i/communities"],
+    [href="/i/spaces/start"],
+    [href="/i/calls"],
+    [href^="https://ads.x.com"]
+  ),
+[data-nd~="grok"] :is(nav, [role="menu"]) a[href^="/i/grok"],
+[data-nd~="grok"]
+  :is([data-testid="GrokDrawer"], [data-testid="grokImgGen"], [data-testid^="followups_"]),
+[data-nd~="grok"] :is(button, [role="menuitem"]):has([data-icon="icon-logo-grok"]),
+[data-nd~="grok"]
+  [data-slot="xds-dock-window"]:has([data-slot="xds-dock-launcher"] [data-icon="icon-logo-grok"]),
+[data-nd~="grok"]
+  button:is(
+    [aria-label="Grok actions" i],
+    [aria-label="Explain this post" i],
+    [aria-label="Expand Grok" i]
+  ),
+[data-nd~="grok"] a[data-slot="xds-button"][href^="https://grok.com/imagine"],
+[data-nd~="premium"]
+  :is(nav, [role="menu"], header[data-page-header])
+  a:is([href^="/i/premium"], [href^="/i/verified"]),
+[data-nd~="premium"]
+  :is(
+    aside [role="complementary"],
+    aside section,
+    aside aside,
+    [data-testid="sidebarColumn"] aside,
+    [data-slot="xds-callout"],
+    [role="status"]
+  ):has(a[href^="/i/premium"]),
+[data-nd~="premium"]
+  :is([data-testid="cellInnerDiv"], li[data-index]):has(a[href^="/i/premium_sign_up"]):not(
+    :has(article)
+  ) {
+  display: none !important;
+}
+
+/* Keep the sidebar's search field, filters and results. Do not remove the column. */
+[data-nd~="trends"]
+  main
+  + aside
+  section:not(
+    :has(
+      form,
+      [href^="/search-advanced"],
+      [data-who-to-follow],
+      [href^="/i/connect_people"],
+      [href^="/i/premium"]
+    )
+  ),
+[data-nd~="trends"]
+  [data-testid="sidebarColumn"]
+  :is(section, div:has(> h2)):has(
+    [data-testid="trend"],
+    a[href^="/i/trending/"],
+    a[href="/explore"]
+  ),
+[data-nd~="trends"] [data-testid="trend"],
+[data-nd~="trends"] section:has(> [data-fleetline-rows]),
+[data-nd~="whoToFollow"]
+  :is(main + aside section, [data-testid="sidebarColumn"] aside, aside [role="complementary"]):has(
+    [data-who-to-follow],
+    [data-testid="UserCell"],
+    a[href^="/i/connect_people"]
+  ),
+[data-nd~="whoToFollow"] [data-who-to-follow] {
+  display: none !important;
+}
+
+/* Leave a measurable anchor for each virtual row so the next batch can load.
+   Hide the contents, never remove, move or rewrite a post. */
+[data-nd~="promoted"]
+  :is([data-testid="cellInnerDiv"], li[data-index]):has(
+    [data-testid="placementTracking"] article,
+    [data-testid="promotedIndicator"],
+    [data-nd-ad]
+  ),
+[data-nd~="promoted"] li[data-index]:has(article > :is(button, span) [data-icon="icon-rocket"]),
+[data-nd~="whoToFollow"]
+  :is([data-testid="cellInnerDiv"], li[data-index]):has([data-nd-people], [data-who-to-follow]),
+[data-nd~="whoToFollow"]
+  :is([data-testid="cellInnerDiv"], li[data-index]):has(a[href^="/i/connect_people"]):not(
+    :has(article)
+  ),
+[data-nd~="whoToFollow"]
+  [data-testid="cellInnerDiv"]:has([data-nd-people])
+  ~ [data-testid="cellInnerDiv"]:has([data-testid="UserCell"]):not(:has(article)),
+[data-nd~="suggestions"]
+  :is([data-testid="cellInnerDiv"], li[data-index]):has([data-nd-suggested], [data-nd-discover]),
+[data-nd~="suggestions"][data-nd-thread]
+  [data-testid="cellInnerDiv"]:has([data-nd-discover])
+  ~ [data-testid="cellInnerDiv"]:has(article) {
+  height: 1px !important;
+  min-height: 1px !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+}
+
+[data-nd~="promoted"] [data-testid="placementTracking"]:has(article),
+[data-nd~="suggestions"] article:has([data-nd-suggested]),
+[data-nd~="suggestions"] li[data-index]:has([data-icon="icon-notifications-recommendation-color"]) {
+  display: none !important;
+}
+
+/* Hide only the visual numeral. Keep icons, buttons, hit areas and accessible names. */
+[data-nd~="counts"] [data-engagement-action] .x-animated-count-visual,
+[data-nd~="counts"] :is(article, [role="group"]) a[href$="/analytics"] .x-animated-count-visual,
+[data-nd~="counts"]
+  [role="group"]
+  :is(
+    [data-testid="reply"],
+    [data-testid="like"],
+    [data-testid="unlike"],
+    [data-testid="retweet"],
+    [data-testid="unretweet"],
+    [data-testid="bookmark"],
+    [data-testid="removeBookmark"],
+    a[href$="/analytics"]
+  )
+  span:not(:has(svg)) {
+  visibility: hidden !important;
+}
+
+/* Only suppress a menu opened by our own short-lived sorting attempt. */
+[data-nd] [data-nd-sort-menu] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
