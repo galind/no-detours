@@ -15,7 +15,11 @@ The toolbar popup opens on YouTube when its content script is available in the a
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/youtube-home-dark.png">
-  <img src="docs/youtube-home.png" width="720" alt="Signed-out YouTube Home with native search and four shortcuts">
+  <img
+    src="docs/youtube-home.png"
+    width="720"
+    alt="Signed-out YouTube Home with native search and four shortcuts"
+  >
 </picture>
 
 - **Home** keeps YouTube’s search box and adds shortcuts to Subscriptions, Watch later, Playlists and History. Home stays at the same address, so Back works and you can search even when signed out or following no channels. YouTube may ask you to sign in to use your library.
