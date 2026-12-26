@@ -23,7 +23,16 @@ async function youtube(t, dark = false) {
   const firstTab = (expression) => evaluate(first, expression);
   const yt = (expression) => evaluate(page, expression);
   const panel = (expression) => evaluate(popup, expression);
-  const load = (path) => navigate(page, origin + path);
+  const load = async (path, { expectFilters = true } = {}) => {
+    await navigate(page, origin + path);
+    // A small fixture can finish loading before storage.local.get resolves.
+    if (expectFilters) {
+      await until(
+        () => yt('document.documentElement.hasAttribute("data-nd-youtube")'),
+        `YouTube settings applied on ${path}`,
+      );
+    }
+  };
   const resize = (width) =>
     send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
   const shown = async (expected, ...ids) => {
@@ -292,7 +301,7 @@ test("Signed-out Home, search, watch and Back", { timeout: 30000 }, async (t) =>
         await shown(false, "sub-shorts");
       }
     }
-    await load("/embed/demo");
+    await load("/embed/demo", { expectFilters: false });
     assert.equal(await yt("document.documentElement.dataset.ndYoutube"), undefined);
     await shown(true, "mini");
   });
@@ -504,7 +513,7 @@ test("Independent popup switches, persistence and dark appearance", {
     () => firstTab('document.querySelector("#feed").checkVisibility()'),
     "Other tab disabled",
   );
-  await load("/");
+  await load("/", { expectFilters: false });
   await openPopup();
   await active();
   await shown(true, "feed");
