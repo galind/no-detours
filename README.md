@@ -51,11 +51,11 @@ No Detours runs on HTTPS pages at `x.com` and desktop `www.youtube.com`. It excl
 
 Use a separate test profile without other YouTube customization extensions to compare the preview with the native site.
 
-1. Download the extension ZIP from a successful [CI run](https://github.com/galind/no-detours/actions/workflows/ci.yml), or build it below. Extract the ZIP into a folder.
+1. Download the **unsigned preview** named `no-detours-X.Y.Z.zip` from [Releases](https://github.com/galind/no-detours/releases), a successful [CI run](https://github.com/galind/no-detours/actions/workflows/ci.yml), or build it below. Extract the extension ZIP into a folder.
 2. In Firefox desktop 140 or newer, open `about:debugging#/runtime/this-firefox`. Choose **Load Temporary Add-on…** and select the extracted `manifest.json` or your local `dist/manifest.json`.
 3. Open or reload [YouTube](https://www.youtube.com/) or [X Home](https://x.com/home). Allow access to the site if prompted. Find **No Detours** in the extensions menu and pin it if you like.
 
-This preview is unsigned. [Temporary installs](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) last until Firefox restarts. A persistent install in release Firefox requires a Mozilla-signed XPI.
+Each release includes a matching `.zip.sha256` file. To verify the download, put both files in the same folder and run `shasum -a 256 -c no-detours-X.Y.Z.zip.sha256` there, replacing `X.Y.Z` with the version. [Temporary installs](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) last until Firefox restarts. A persistent install in release Firefox requires a Mozilla-signed XPI.
 
 ## Development
 
@@ -73,7 +73,7 @@ npm run check
 | `npm run preview`                    | Capture both sites’ light and dark popups in `artifacts/`                   |
 | `npm run preview -- --live`          | Also check a public X profile at five widths and save screenshots           |
 | `npm run preview -- --youtube`       | Also check public YouTube Home, search and watch layouts                    |
-| `npm run build`                      | Unpacked production build and reproducible `artifacts/no-detours-0.2.0.zip` |
+| `npm run build`                      | Unpacked production build and reproducible `artifacts/no-detours-X.Y.Z.zip` |
 | `npm run format`                     | Format source and test files                                                |
 | `npm run lint` / `npm run typecheck` | Run Biome or TypeScript                                                     |
 | `npm test`                           | Build and test the extension in headless Firefox on local fixtures          |

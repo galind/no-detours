@@ -1,11 +1,11 @@
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
 import { zipSync } from "fflate";
-import pkg from "../package.json" with { type: "json" };
 import manifest from "../src/manifest.json" with { type: "json" };
+import { versionFiles } from "./version.mjs";
 
 const dev = process.argv.includes("--dev");
-if (manifest.version !== pkg.version) throw new Error("Update both package and manifest versions");
+versionFiles();
 
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist");

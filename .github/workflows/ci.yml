@@ -4,6 +4,16 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_call:
+    inputs:
+      source:
+        type: string
+        required: true
+      tree:
+        type: string
+        required: true
+      bump-to:
+        type: string
 
 permissions:
   contents: read
@@ -19,11 +29,23 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ inputs.source || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Verify the exact release tree
+        if: inputs.tree
+        env:
+          VERSION: ${{ inputs.bump-to }}
+          TREE: ${{ inputs.tree }}
+        run: |
+          if [[ -n "$VERSION" ]]; then
+            node scripts/version.mjs "$VERSION"
+            git add package.json package-lock.json src/manifest.json
+          fi
+          test "$(git write-tree)" = "$TREE"
       - uses: browser-actions/setup-firefox@0bc507ddf224827e3b1af68e014d5e42ab93e795 # v1
         with:
           firefox-version: ${{ matrix.firefox }}
@@ -43,4 +65,5 @@ jobs:
         with:
           path: artifacts/*.zip
           archive: false
+          overwrite: true
           if-no-files-found: error

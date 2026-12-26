@@ -1,0 +1,50 @@
+name: Release labels
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, labeled, unlabeled, edited]
+  push:
+    branches: [main]
+    paths: [.github/workflows/labels.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  release-label:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from "node:fs";
+          import { releaseLabel } from "./scripts/github.mjs";
+          const { pull_request } = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH));
+          console.log(releaseLabel(pull_request.labels.map(label => label.name)) ?? "No release");
+          JS
+
+  create-labels:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          import { labels, pages, request } from "./scripts/github.mjs";
+          const missing = new Set(labels);
+          for await (const label of pages(request, "labels")) missing.delete(label.name);
+          for (const name of missing) {
+            await request("labels", "POST", { name, description: `Release a ${name} version on merge` });
+          }
+          JS
