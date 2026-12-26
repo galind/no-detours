@@ -12,35 +12,23 @@ const error = element('[role="alert"]');
 const master = element<HTMLInputElement>("#enabled");
 const controls = new Map<Preference, HTMLInputElement>([["enabled", master]]);
 
-function addOptions(group: string, options: Partial<Record<Preference, string>>) {
-  const section = element(`#${group}`);
-  for (const [key, name] of Object.entries(options)) {
-    const label = document.createElement("label");
-    label.textContent = name;
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.id = key;
-    controls.set(key as Preference, input);
-    label.append(input);
-    section.append(label);
-  }
-}
-
-addOptions("timeline", {
-  following: "Open on Following",
-  recent: "Prefer Recent order",
-  forYou: "Hide For You",
-  suggestions: "Hide suggested posts",
-  promoted: "Hide promoted posts",
-  whoToFollow: "Hide Who to Follow",
-});
-addOptions("interface", {
-  trends: "Hide trends and news",
-  grok: "Hide Grok",
-  premium: "Hide Premium offers",
+const options = {
+  wide: "Wider reading area",
   navigation: "Simplify navigation",
   counts: "Hide engagement counts",
-});
+} satisfies Record<Exclude<Preference, "enabled">, string>;
+
+const appearance = element("#appearance");
+for (const key of Object.keys(options) as (keyof typeof options)[]) {
+  const label = document.createElement("label");
+  label.textContent = options[key];
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.id = key;
+  controls.set(key, input);
+  label.append(input);
+  appearance.append(label);
+}
 
 function showError(message: string) {
   error.textContent = message;

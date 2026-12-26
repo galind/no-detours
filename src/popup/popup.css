@@ -7,7 +7,6 @@
   --paper: light-dark(#fff, #18191a);
   --ink: light-dark(#1a1b1d, #f4f4f2);
   --muted: light-dark(#64666a, #acaeb1);
-  --rule: light-dark(#e8e8e6, #333537);
   --wash: light-dark(#f4f4f2, #252729);
   --off: light-dark(#b6b7b9, #63656a);
   color: var(--ink);
@@ -66,13 +65,12 @@ legend {
   height: 1px;
   overflow: hidden;
 }
-section {
-  padding-top: 17px;
-}
-section + section {
+fieldset p {
   margin-top: 11px;
-  border-top: 1px solid var(--rule);
-  padding-top: 14px;
+  line-height: 1.5;
+}
+section {
+  padding-top: 21px;
 }
 h2 {
   color: var(--muted);
@@ -83,7 +81,7 @@ h2 {
   margin-bottom: 5px;
 }
 label {
-  min-height: 32px;
+  min-height: 36px;
   cursor: pointer;
   font-size: 13.5px;
   letter-spacing: -0.12px;

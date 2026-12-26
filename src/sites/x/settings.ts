@@ -1,14 +1,7 @@
+// Only user choices belong here. Older filter keys are deliberately ignored.
 export const defaults = {
   enabled: true,
-  following: true,
-  recent: true,
-  forYou: true,
-  suggestions: true,
-  promoted: true,
-  whoToFollow: true,
-  trends: true,
-  grok: true,
-  premium: true,
+  wide: true,
   navigation: true,
   counts: true,
 };

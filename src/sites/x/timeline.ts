@@ -1,5 +1,4 @@
 import { homeTabs, label, popularLabels, recentLabels, ui } from "./selectors";
-import type { Settings } from "./settings";
 
 function press(target: HTMLElement, key: "Escape" | "ArrowDown") {
   target.dispatchEvent(
@@ -16,7 +15,6 @@ export function timeline() {
   let retrySelection = 0;
   let waiting = 0;
   let opening = 0;
-  let settings: Settings;
   let ownedMenu: HTMLElement | undefined;
 
   function clearMenu() {
@@ -89,7 +87,7 @@ export function timeline() {
   }
 
   function update(records?: MutationRecord[]) {
-    if (!settings?.enabled || document.readyState === "loading" || document.hidden) return;
+    if (document.readyState === "loading" || document.hidden) return;
     if (!/^\/home\/?$/.test(location.pathname)) {
       if (list) reset();
       return;
@@ -109,23 +107,12 @@ export function timeline() {
     }
     const { following, forYou } = tabs;
     const wrapper = forYou.parentElement;
-    markTab(
-      settings.forYou
-        ? wrapper?.parentElement === list && wrapper.childElementCount === 1
-          ? wrapper
-          : forYou
-        : null,
-    );
+    markTab(wrapper?.parentElement === list && wrapper.childElementCount === 1 ? wrapper : forYou);
 
     if (!following.matches(ui.selected)) {
       clearMenu();
       sorted = undefined;
-      if (
-        settings.following &&
-        forYou.matches(ui.selected) &&
-        requested !== following &&
-        canAct(following)
-      ) {
+      if (forYou.matches(ui.selected) && requested !== following && canAct(following)) {
         requested = following;
         following.click();
         window.clearTimeout(retrySelection);
@@ -143,7 +130,7 @@ export function timeline() {
     }
     window.clearTimeout(retrySelection);
     requested = undefined;
-    if (!settings.recent || following.matches(ui.unavailable)) return;
+    if (following.matches(ui.unavailable)) return;
     if (waiting) return chooseRecent(following);
     if (sorted === following) return;
     if (!following.matches(ui.sortTrigger) && !following.querySelector(ui.chevron)) return;
@@ -153,15 +140,5 @@ export function timeline() {
     opening = window.setTimeout(() => openSort(following, true), 120);
   }
 
-  return {
-    update,
-    configure(next: Settings) {
-      if (!next.enabled || !next.recent) clearMenu();
-      if (!next.enabled) reset();
-      if (!next.recent) sorted = undefined;
-      if (!next.following) requested = undefined;
-      settings = next;
-      update();
-    },
-  };
+  return { update, stop: reset };
 }

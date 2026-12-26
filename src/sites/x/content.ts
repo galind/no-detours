@@ -57,14 +57,22 @@ const observer = new MutationObserver((records) => {
   }
 });
 
-let running = false;
+// During hydration X can strip extension attributes from <html> after document_start.
+// Watch just those attributes. Reapply them without restarting the Home automation.
+let active = "";
+function applyAppearance() {
+  const root = document.documentElement;
+  if (root.getAttribute("data-nd") !== active) root.setAttribute("data-nd", active);
+  root.toggleAttribute("data-nd-thread", /\/status\/\d+/.test(location.pathname));
+}
+const appearance = new MutationObserver(applyAppearance);
 document.addEventListener("DOMContentLoaded", navigate, { once: true });
 let path = "";
 function navigate(event?: Event | MutationRecord[]) {
-  if (!running) return;
+  if (!active) return;
   if (path !== location.pathname) {
     path = location.pathname;
-    document.documentElement.toggleAttribute("data-nd-thread", /\/status\/\d+/.test(path));
+    applyAppearance();
     home.update();
   } else {
     home.update(Array.isArray(event) ? event : undefined);
@@ -73,25 +81,26 @@ function navigate(event?: Event | MutationRecord[]) {
 watchSettings((settings) => {
   const root = document.documentElement;
   if (!settings.enabled) {
+    appearance.disconnect();
     observer.disconnect();
     document.removeEventListener("visibilitychange", navigate);
     window.removeEventListener("popstate", navigate);
     window.removeEventListener("pageshow", navigate);
-    running = false;
+    active = "";
     path = "";
     root.removeAttribute("data-nd-thread");
     root.removeAttribute("data-nd");
-    home.configure(settings);
+    home.stop();
     return;
   }
-  root.setAttribute(
-    "data-nd",
-    Object.keys(settings)
-      .filter((key) => settings[key as keyof typeof settings])
-      .join(" "),
-  );
-  if (!running) {
-    running = true;
+  const starting = !active;
+  active = Object.entries(settings)
+    .filter(([, on]) => on)
+    .map(([key]) => key)
+    .join(" ");
+  applyAppearance();
+  if (starting) {
+    appearance.observe(root, { attributeFilter: ["data-nd", "data-nd-thread"] });
     document.addEventListener("visibilitychange", navigate);
     window.addEventListener("popstate", navigate);
     window.addEventListener("pageshow", navigate);
@@ -111,7 +120,6 @@ watchSettings((settings) => {
     inspect(root);
     navigate();
   }
-  home.configure(settings);
 }).catch(() => {
   /* Keep the native interface if storage is unavailable. */
 });

@@ -2,17 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { firefox } from "./firefox.mjs";
+import { firefox, until } from "./firefox.mjs";
 
 const html = await readFile(new URL("fixture.html", import.meta.url), "utf8");
-
-async function until(check, description) {
-  for (let i = 0; i < 80; i++) {
-    if (await check()) return;
-    await delay(50);
-  }
-  assert.fail(description);
-}
 
 test("A background Home tab selects Following and Recent on activation", {
   timeout: 30000,
@@ -46,23 +38,18 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       `Expected ${id} visible = ${expected}`,
     );
   }
-  const hidden = {
-    forYou: "for",
-    suggestions: "suggested",
-    promoted: "ad",
-    whoToFollow: "people",
-    trends: "news",
-    premium: "offer",
-    grok: "ai",
-    navigation: "history-link",
-    counts: "number",
-  };
+  const fixed = ["for", "suggested", "ad", "people", "news", "trends", "offer", "ai", "discover"];
+  const optional = { navigation: "history-link", counts: "number" };
+  const hidden = [...fixed, ...Object.values(optional)];
+  const resize = (width) =>
+    send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
+  const column = () => x('document.querySelector("main").offsetWidth');
+  await resize(1440);
   const ordered = () => x('document.documentElement.dataset.order==="Recent"');
 
   await t.test("preserve actions, search, pinned lists and ordinary posts", async () => {
     await until(ordered, "Recent selected");
-    for (const id of [...Object.values(hidden), "likes", "discover"])
-      await expectVisible(id, false);
+    for (const id of [...hidden, "likes"]) await expectVisible(id, false);
     for (const id of [
       "ordinary",
       "ordinary-end",
@@ -70,6 +57,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       "reply",
       "search",
       "filters",
+      "login",
       "follow",
       "list",
     ])
@@ -84,7 +72,11 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       await x('document.querySelector("#reply").click();document.documentElement.dataset.reply'),
       "opened",
     );
-    assert.equal(await panel('document.querySelectorAll("input:checked").length'), 12);
+    assert.equal(
+      await panel('Array.from(document.querySelectorAll("input:checked"),el=>el.id).join()'),
+      "enabled,wide,navigation,counts",
+    );
+    assert.equal(await panel('document.querySelectorAll("input").length'), 4);
     assert.equal(await panel('matchMedia("(prefers-color-scheme: light)").matches'), true);
   });
 
@@ -92,20 +84,16 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     await x(`document.getElementById("feed").insertAdjacentHTML("beforeend",
       '<li data-index="5" id="disclosed"><article><a href="/example">Ad</a><button><svg><use href="#icon-more-dots-hor"></use></svg></button></article></li>')`);
     await expectVisible("disclosed", false);
-    await toggle("promoted");
-    await expectVisible("disclosed", true);
-    await toggle("promoted");
-    await expectVisible("disclosed", false);
     await x('document.querySelector("#disclosed a").textContent="Alex"');
     await expectVisible("disclosed", true);
     await x('document.querySelector("#disclosed").remove()');
   });
 
   await t.test("each visual switch only reveals its own elements", async () => {
-    for (const [option, target] of Object.entries(hidden)) {
+    for (const [option, target] of Object.entries(optional)) {
       await toggle(option);
       await expectVisible(target, true);
-      for (const other of Object.values(hidden))
+      for (const other of hidden)
         if (other !== target)
           assert.equal(await visible(other), false, `${option} leaked ${other}`);
       await toggle(option);
@@ -159,6 +147,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     await expectVisible("number", true);
     await toggle("enabled");
     await expectVisible("for", true);
+    assert.equal(await column(), 600);
     await navigate(page, `${origin}/home`);
     await openPopup();
     await delay(200);
@@ -173,12 +162,13 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       false,
     );
     assert.equal(await panel('document.querySelector("#counts").matches(":disabled")'), true);
-    for (const id of Object.values(hidden)) await expectVisible(id, true);
+    for (const id of hidden) await expectVisible(id, true);
     assert.equal(await x('document.querySelector("#for").ariaSelected'), "true");
     await toggle("enabled");
     await until(ordered, "Following and Recent re-enabled");
     await expectVisible("number", true);
     await expectVisible("suggested", false);
+    assert.equal(await column(), 800);
   });
 
   await t.test("a cold header ignores the first event and then accepts Recent", async () => {
@@ -193,41 +183,90 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     assert.equal(await x("document.documentElement.dataset.opens"), "1");
   });
 
-  await t.test("Following and Recent can be disabled independently", async () => {
-    await toggle("following");
-    await until(
-      () => x('!document.documentElement.dataset.nd.split(" ").includes("following")'),
-      "Following off",
-    );
+  await t.test("old opt-outs cannot bypass core filters or change the feed order", async () => {
+    const retired = [
+      "following",
+      "recent",
+      "forYou",
+      "suggestions",
+      "promoted",
+      "whoToFollow",
+      "trends",
+      "premium",
+      "grok",
+    ];
+    const stale = Object.fromEntries(retired.map((key) => [`x.${key}`, false]));
+    await panel(`browser.storage.local.set(${JSON.stringify(stale)})`);
     await navigate(page, `${origin}/home`);
-    await expectVisible("for", false);
-    assert.equal(await x('document.querySelector("#for").ariaSelected'), "true");
-    await x('document.querySelector("#follow").click()');
-    await until(ordered, "Recent on manual Following");
-    await toggle("recent");
-    await toggle("following");
-    await until(
-      () =>
-        x(
-          'document.documentElement.dataset.nd.includes("following") && !document.documentElement.dataset.nd.includes("recent")',
-        ),
-      "Recent off",
-    );
-    await navigate(page, `${origin}/home`);
-    await until(
-      () => x('document.querySelector("#follow").ariaSelected==="true"'),
-      "Following selected",
-    );
-    await delay(200);
-    assert.equal(await x("document.documentElement.dataset.opens"), "0");
-    await send("browsingContext.setViewport", {
-      context: page,
-      viewport: { width: 375, height: 720 },
-    });
-    await expectVisible("reply", true);
-    await expectVisible("search", false);
-    assert.equal(await x('document.querySelector("nav a:nth-child(2)").checkVisibility()'), true);
+    await until(ordered, "Recent selected with stale settings");
+    for (const id of fixed) await expectVisible(id, false);
+    await expectVisible("number", true);
   });
+
+  await t.test("X hydration cannot remove filters or restart the sort menu", async () => {
+    await x('document.documentElement.removeAttribute("data-nd")');
+    await expectVisible("ad", false);
+    assert.equal(await column(), 800);
+    assert.equal(await x("document.documentElement.dataset.opens"), "1");
+    await x(`history.pushState(null,"","/example/status/1");
+      document.querySelector("main").insertAdjacentHTML("beforeend",
+      '<div data-testid="cellInnerDiv"><h2>Discover more</h2></div><div data-testid="cellInnerDiv" id="related"><article>Related</article></div>')`);
+    await expectVisible("related", false);
+    await x('document.documentElement.removeAttribute("data-nd-thread")');
+    await expectVisible("related", false);
+    await x("history.back()");
+    await expectVisible("related", true);
+    await expectVisible("for", false);
+  });
+
+  await t.test(
+    "width adapts to space for navigation and search, and respects the native layout",
+    async () => {
+      await toggle("wide");
+      await until(async () => (await column()) === 600, "Native width");
+      for (const id of fixed) await expectVisible(id, false);
+      await toggle("wide");
+      await until(async () => (await column()) === 800, "Wider reading area");
+      await x('document.documentElement.setAttribute("data-has-theater-mode","")');
+      assert.equal(await column(), 600);
+      await x('document.documentElement.removeAttribute("data-has-theater-mode")');
+      for (const [width, expected] of [
+        [1920, 800],
+        [1440, 800],
+        [1280, 736],
+        [1024, 664],
+        [960, 800],
+        [780, 708],
+        [390, 390],
+      ]) {
+        await resize(width);
+        assert.equal(await column(), expected, `Reading width at ${width}px`);
+        assert.equal(await x("document.documentElement.scrollWidth <= innerWidth"), true);
+        await expectVisible("reply", true);
+        await expectVisible("search", width >= 1024);
+        if (width >= 1024)
+          assert.equal(await x('document.querySelector("aside").offsetWidth>=288'), true);
+      }
+      assert.equal(await x('document.querySelector("nav a:nth-child(2)").checkVisibility()'), true);
+    },
+  );
+  await t.test(
+    "the legacy two-column layout preserves its sidebar and restores native width",
+    async () => {
+      await resize(1440);
+      await x(
+        `document.body.innerHTML = '<main role="main"><div style="display:flex"><div data-testid="primaryColumn" style="width:600px"></div><div data-testid="sidebarColumn" style="flex:none;width:350px"></div></div></main>'`,
+      );
+      const primary = () => x('document.querySelector("[data-testid=primaryColumn]").offsetWidth');
+      assert.equal(await primary(), 800);
+      assert.equal(
+        await x('document.querySelector("[data-testid=sidebarColumn]").offsetWidth'),
+        350,
+      );
+      await toggle("wide");
+      await until(async () => (await primary()) === 600, "Restored native width");
+    },
+  );
 });
 
 test("Dark theme, missing sort control, unrelated menu and legacy tabs", {

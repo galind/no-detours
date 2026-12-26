@@ -1,5 +1,4 @@
-/* Each setting gates its own rules. Native controls stay in the document. */
-[data-nd] [data-nd-for-you],
+/* The site switch gates core filters. Only presentation choices have their own tokens. */
 [data-nd~="navigation"]
   :is(nav, [data-slot="xds-menu-content"])
   a:is(
@@ -13,24 +12,27 @@
     [href="/i/spaces/start"],
     [href="/i/calls"],
     [href^="https://ads.x.com"]
-  ),
-[data-nd~="grok"] :is(nav, [role="menu"]) a[href^="/i/grok"],
-[data-nd~="grok"]
-  :is([data-testid="GrokDrawer"], [data-testid="grokImgGen"], [data-testid^="followups_"]),
-[data-nd~="grok"] :is(button, [role="menuitem"]):has([data-icon="icon-logo-grok"]),
-[data-nd~="grok"]
+  ) {
+  display: none !important;
+}
+
+[data-nd] [data-nd-for-you],
+[data-nd] :is(nav, [role="menu"]) a[href^="/i/grok"],
+[data-nd] :is([data-testid="GrokDrawer"], [data-testid="grokImgGen"], [data-testid^="followups_"]),
+[data-nd] :is(button, [role="menuitem"]):has([data-icon="icon-logo-grok"]),
+[data-nd]
   [data-slot="xds-dock-window"]:has([data-slot="xds-dock-launcher"] [data-icon="icon-logo-grok"]),
-[data-nd~="grok"]
+[data-nd]
   button:is(
     [aria-label="Grok actions" i],
     [aria-label="Explain this post" i],
     [aria-label="Expand Grok" i]
   ),
-[data-nd~="grok"] a[data-slot="xds-button"][href^="https://grok.com/imagine"],
-[data-nd~="premium"]
+[data-nd] a[data-slot="xds-button"][href^="https://grok.com/imagine"],
+[data-nd]
   :is(nav, [role="menu"], header[data-page-header])
   a:is([href^="/i/premium"], [href^="/i/verified"]),
-[data-nd~="premium"]
+[data-nd]
   :is(
     aside [role="complementary"],
     aside section,
@@ -39,66 +41,61 @@
     [data-slot="xds-callout"],
     [role="status"]
   ):has(a[href^="/i/premium"]),
-[data-nd~="premium"]
+[data-nd]
   :is([data-testid="cellInnerDiv"], li[data-index]):has(a[href^="/i/premium_sign_up"]):not(
     :has(article)
   ) {
   display: none !important;
 }
 
-/* Keep the sidebar's search field, filters and results. Do not remove the column. */
-[data-nd~="trends"]
-  main
-  + aside
-  section:not(
-    :has(
-      form,
-      [href^="/search-advanced"],
-      [data-who-to-follow],
-      [href^="/i/connect_people"],
-      [href^="/i/premium"]
-    )
-  ),
-[data-nd~="trends"]
-  [data-testid="sidebarColumn"]
+/* The signed-out app download QR floats above the cookie and login controls. */
+[data-nd] body > [data-app-frame] ~ button:has(> span + img[alt=""][src^="data:image/svg+xml"]) {
+  display: none !important;
+}
+
+/* Target discovery links so search filters, sign-in and unfamiliar panels survive. */
+[data-nd]
+  :is(main + aside, [data-testid="sidebarColumn"])
   :is(section, div:has(> h2)):has(
     [data-testid="trend"],
     a[href^="/i/trending/"],
-    a[href="/explore"]
-  ),
-[data-nd~="trends"] [data-testid="trend"],
-[data-nd~="trends"] section:has(> [data-fleetline-rows]),
-[data-nd~="whoToFollow"]
+    a[href^="/i/news/"],
+    a[href^="/explore"],
+    a[href^="/search?q="]
+  ):not(:has(form, [href^="/search-advanced"])),
+[data-nd] [data-testid="trend"],
+[data-nd] section:has(> [data-fleetline-rows]),
+[data-nd]
   :is(main + aside section, [data-testid="sidebarColumn"] aside, aside [role="complementary"]):has(
     [data-who-to-follow],
     [data-testid="UserCell"],
     a[href^="/i/connect_people"]
   ),
-[data-nd~="whoToFollow"] [data-who-to-follow] {
+[data-nd] [data-who-to-follow] {
   display: none !important;
 }
 
 /* Leave a measurable anchor for each virtual row so the next batch can load.
    Hide the contents, never remove, move or rewrite a post. */
-[data-nd~="promoted"]
+[data-nd]
   :is([data-testid="cellInnerDiv"], li[data-index]):has(
     [data-testid="placementTracking"] article,
     [data-testid="promotedIndicator"],
     [data-nd-ad]
   ),
-[data-nd~="promoted"] li[data-index]:has(article > :is(button, span) [data-icon="icon-rocket"]),
-[data-nd~="whoToFollow"]
+[data-nd] li[data-index]:has(article > :is(button, span) [data-icon="icon-rocket"]),
+[data-nd]
   :is([data-testid="cellInnerDiv"], li[data-index]):has([data-nd-people], [data-who-to-follow]),
-[data-nd~="whoToFollow"]
+[data-nd]
   :is([data-testid="cellInnerDiv"], li[data-index]):has(a[href^="/i/connect_people"]):not(
     :has(article)
   ),
-[data-nd~="whoToFollow"]
+[data-nd]
   [data-testid="cellInnerDiv"]:has([data-nd-people])
   ~ [data-testid="cellInnerDiv"]:has([data-testid="UserCell"]):not(:has(article)),
-[data-nd~="suggestions"]
+[data-nd]
   :is([data-testid="cellInnerDiv"], li[data-index]):has([data-nd-suggested], [data-nd-discover]),
-[data-nd~="suggestions"][data-nd-thread]
+[data-nd][data-nd-thread]
   [data-testid="cellInnerDiv"]:has([data-nd-discover])
   ~ [data-testid="cellInnerDiv"]:has(article) {
   height: 1px !important;
@@ -107,9 +104,9 @@
   visibility: hidden !important;
 }
 
-[data-nd~="promoted"] [data-testid="placementTracking"]:has(article),
-[data-nd~="suggestions"] article:has([data-nd-suggested]),
-[data-nd~="suggestions"] li[data-index]:has([data-icon="icon-notifications-recommendation-color"]) {
+[data-nd] [data-testid="placementTracking"]:has(article),
+[data-nd] article:has([data-nd-suggested]),
+[data-nd] li[data-index]:has([data-icon="icon-notifications-recommendation-color"]) {
   display: none !important;
 }
 
@@ -136,4 +133,36 @@
 [data-nd] [data-nd-sort-menu] {
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+/* X uses the same width for its sticky header, loading state and timeline.
+   Keep the native single-column layout below tablet size. */
+@media (min-width: 45rem) {
+  [data-nd~="wide"]:not([data-has-theater-mode]) [data-app-frame]:has(main + aside) {
+    --x-main-column-width: 800px;
+    --x-timeline-max-width: var(--x-main-column-width);
+  }
+}
+
+@media (min-width: 64rem) {
+  [data-nd~="wide"]:not([data-has-theater-mode]) [data-app-frame]:has(main + aside) {
+    max-width: 1400px;
+  }
+
+  /* Reserve space for search before giving extra room to posts. */
+  [data-nd~="wide"]:not([data-has-theater-mode]) [data-app-frame] div:has(> main + aside) {
+    grid-template-columns: minmax(0, var(--x-main-column-width)) minmax(288px, 1fr);
+  }
+
+  /* X's older flex layout has no width variable. */
+  [data-nd~="wide"]
+    main[role="main"]
+    > div:has([data-testid="primaryColumn"] + [data-testid="sidebarColumn"]) {
+    width: min(100%, 1160px);
+  }
+  [data-nd~="wide"] [data-testid="primaryColumn"]:has(+ [data-testid="sidebarColumn"]) {
+    flex: 1 1 600px;
+    min-width: 0;
+    max-width: 800px;
+  }
 }
