@@ -1,4 +1,4 @@
-import { type Preference, save, watchSettings } from "../sites/x/settings";
+import { defaults, type Preference, type Settings, save, watchSettings } from "../sites/x/settings";
 
 function element<T extends HTMLElement = HTMLElement>(selector: string) {
   const match = document.querySelector<T>(selector);
@@ -6,28 +6,43 @@ function element<T extends HTMLElement = HTMLElement>(selector: string) {
   return match;
 }
 
-const features = element<HTMLFieldSetElement>("fieldset");
+const settings = element("#settings");
+const details = element("#details");
+const info = element("#info");
+const back = element("#back");
+
+function showDetails(open: boolean) {
+  settings.hidden = open;
+  details.hidden = !open;
+  (open ? back : info).focus();
+}
+
+info.addEventListener("click", () => showDetails(true));
+back.addEventListener("click", () => showDetails(false));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !details.hidden) {
+    event.preventDefault();
+    showDetails(false);
+  }
+});
+
+const features = element<HTMLFieldSetElement>("#features");
 const state = element("#state");
 const error = element('[role="alert"]');
 const master = element<HTMLInputElement>("#enabled");
-const controls = new Map<Preference, HTMLInputElement>([["enabled", master]]);
+master.role = "switch";
+const controls = settings.querySelectorAll("input");
+let saved = defaults;
 
-const options = {
-  wide: "Wider reading area",
-  navigation: "Simplify navigation",
-  counts: "Hide engagement counts",
-} satisfies Record<Exclude<Preference, "enabled">, string>;
-
-const appearance = element("#appearance");
-for (const key of Object.keys(options) as (keyof typeof options)[]) {
-  const label = document.createElement("label");
-  label.textContent = options[key];
-  const input = document.createElement("input");
-  input.type = "checkbox";
-  input.id = key;
-  controls.set(key, input);
-  label.append(input);
-  appearance.append(label);
+function render(values: Settings) {
+  saved = values;
+  for (const input of controls) {
+    const value = values[input.name as Preference];
+    input.checked = input === master ? value : String(value) === input.value;
+  }
+  master.disabled = false;
+  features.disabled = !values.enabled;
+  state.textContent = values.enabled ? "Enabled on X" : "Disabled on X";
 }
 
 function showError(message: string) {
@@ -35,23 +50,21 @@ function showError(message: string) {
   error.hidden = false;
 }
 
-for (const [key, input] of controls) {
-  input.role = "switch";
+for (const input of controls) {
   input.addEventListener("change", async () => {
     error.hidden = true;
-    const checked = input.checked;
     try {
-      await save(key, checked);
+      await save(
+        input.name as Preference,
+        input === master ? input.checked : input.value === "true",
+      );
     } catch {
-      input.checked = !checked;
+      render(saved);
       showError("Couldn’t save that change. Please try again.");
     }
   });
 }
 
-watchSettings((settings) => {
-  for (const [key, input] of controls) input.checked = settings[key];
-  master.disabled = false;
-  features.disabled = !settings.enabled;
-  state.textContent = settings.enabled ? "Enabled on X" : "Disabled on X";
-}).catch(() => showError("Couldn’t load your settings. Reopen No Detours to retry."));
+watchSettings(render).catch(() =>
+  showError("Couldn’t load your settings. Reopen No Detours to retry."),
+);

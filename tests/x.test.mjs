@@ -29,9 +29,9 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
   const panel = (expression) => evaluate(popup, expression);
   const visible = (id) =>
     x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
-  async function toggle(id) {
-    await panel(`document.getElementById("${id}").click()`);
-  }
+  const toggleSite = () => panel('document.querySelector("#enabled").click()');
+  const choose = (key, value) =>
+    panel(`document.querySelector('input[name="${key}"][value="${value}"]').click()`);
   async function expectVisible(id, expected) {
     await until(
       async () => (await visible(id)) === expected,
@@ -73,10 +73,12 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       "opened",
     );
     assert.equal(
-      await panel('Array.from(document.querySelectorAll("input:checked"),el=>el.id).join()'),
-      "enabled,wide,navigation,counts",
+      await panel(
+        'Array.from(document.querySelectorAll("input[type=radio]:checked"),el=>el.parentElement.textContent.trim()).join()',
+      ),
+      "Wide,Simple,Hide",
     );
-    assert.equal(await panel('document.querySelectorAll("input").length'), 4);
+    assert.equal(await panel('document.querySelectorAll("input[type=radio]").length'), 6);
     assert.equal(await panel('matchMedia("(prefers-color-scheme: light)").matches'), true);
   });
 
@@ -89,14 +91,14 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     await x('document.querySelector("#disclosed").remove()');
   });
 
-  await t.test("each visual switch only reveals its own elements", async () => {
+  await t.test("each appearance preference only reveals its own elements", async () => {
     for (const [option, target] of Object.entries(optional)) {
-      await toggle(option);
+      await choose(option, false);
       await expectVisible(target, true);
       for (const other of hidden)
         if (other !== target)
           assert.equal(await visible(other), false, `${option} leaked ${other}`);
-      await toggle(option);
+      await choose(option, true);
       await expectVisible(target, false);
     }
   });
@@ -144,9 +146,9 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
   });
 
   await t.test("master switch restores X and remembers exceptions across reloads", async () => {
-    await toggle("counts");
+    await choose("counts", false);
     await expectVisible("number", true);
-    await toggle("enabled");
+    await toggleSite();
     await expectVisible("for", true);
     assert.equal(await column(), 600);
     await navigate(page, `${origin}/home`);
@@ -156,16 +158,15 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       () => panel('document.querySelector("#enabled")?.disabled===false'),
       "Popup reopened",
     );
+    assert.equal(await panel('document.querySelector("#enabled").checked'), false);
     assert.equal(
-      await panel(
-        'document.querySelector("#enabled").checked || document.querySelector("#counts").checked',
-      ),
-      false,
+      await panel('document.querySelector("input[name=counts]:checked").value'),
+      "false",
     );
-    assert.equal(await panel('document.querySelector("#counts").matches(":disabled")'), true);
+    assert.equal(await panel('document.querySelectorAll("input[type=radio]:disabled").length'), 6);
     for (const id of hidden) await expectVisible(id, true);
     assert.equal(await x('document.querySelector("#for").ariaSelected'), "true");
-    await toggle("enabled");
+    await toggleSite();
     await until(ordered, "Following and Recent re-enabled");
     await expectVisible("number", true);
     await expectVisible("suggested", false);
@@ -223,10 +224,10 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
   await t.test(
     "width adapts to space for navigation and search, and respects the native layout",
     async () => {
-      await toggle("wide");
+      await choose("wide", false);
       await until(async () => (await column()) === 600, "Native width");
       for (const id of fixed) await expectVisible(id, false);
-      await toggle("wide");
+      await choose("wide", true);
       await until(async () => (await column()) === 800, "Wider reading area");
       await x('document.documentElement.setAttribute("data-has-theater-mode","")');
       assert.equal(await column(), 600);
@@ -264,7 +265,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
         await x('document.querySelector("[data-testid=sidebarColumn]").offsetWidth'),
         350,
       );
-      await toggle("wide");
+      await choose("wide", false);
       await until(async () => (await primary()) === 600, "Restored native width");
     },
   );

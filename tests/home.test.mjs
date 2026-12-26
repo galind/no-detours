@@ -7,7 +7,7 @@ import { firefox, until } from "./firefox.mjs";
 const html = await readFile(new URL("fixture.html", import.meta.url), "utf8");
 
 test("Home automation and real keyboard input", { timeout: 45000 }, async (t) => {
-  const { evaluate, page, send, navigate, origin, popup } = await firefox(t, html);
+  const { evaluate, page, send, navigate, origin, popup, press } = await firefox(t, html);
   await send("browsingContext.setViewport", {
     context: page,
     viewport: { width: 1440, height: 900 },
@@ -17,20 +17,6 @@ test("Home automation and real keyboard input", { timeout: 45000 }, async (t) =>
   const focused = () => x("document.activeElement.id || document.activeElement.tagName");
   const closed = () =>
     until(() => x('document.documentElement.dataset.closed==="true"'), "Sort menu dismissed");
-  const press = async (value) =>
-    send("input.performActions", {
-      context: page,
-      actions: [
-        {
-          type: "key",
-          id: "keyboard",
-          actions: [
-            { type: "keyDown", value },
-            { type: "keyUp", value },
-          ],
-        },
-      ],
-    });
   const restart = async (setup = "") => {
     await navigate(page, `${origin}/example`);
     await x(`${setup}
@@ -65,10 +51,10 @@ test("Home automation and real keyboard input", { timeout: 45000 }, async (t) =>
     await restart();
     await closed();
     await x('document.querySelector("nav a:nth-child(8)").focus()');
-    await press("\uE004");
+    await press(page, "\uE004");
     await delay(450);
     assert.equal(await focused(), "follow");
-    await press("\uE015");
+    await press(page, "\uE015");
     await until(
       () => x('document.querySelector("[role=menuitemradio]")?.checkVisibility()'),
       "Manual menu opened",
@@ -77,7 +63,7 @@ test("Home automation and real keyboard input", { timeout: 45000 }, async (t) =>
       await x('document.querySelector("[role=menu]").hasAttribute("data-nd-sort-menu")'),
       false,
     );
-    await press("\uE00C");
+    await press(page, "\uE00C");
     await closed();
     assert.equal(await focused(), "follow");
   });
@@ -114,7 +100,7 @@ test("Home automation and real keyboard input", { timeout: 45000 }, async (t) =>
   await t.test("real input takes over a delayed sort menu", async () => {
     await restart(slowMenu);
     await pending();
-    await press("\uE004");
+    await press(page, "\uE004");
     await x(`const option = document.createElement("button");
       option.role = "menuitemradio";
       option.textContent = "Recent";

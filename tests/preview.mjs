@@ -24,6 +24,14 @@ for (const dark of [false, true]) {
     const width = await panel("document.body.offsetWidth");
     const height = await panel("document.body.offsetHeight");
     await capture(send, popup, name, { type: "box", x: 0, y: 0, width, height });
+    await panel('document.querySelector("#info").click()');
+    await capture(send, popup, `${name}-info`, {
+      type: "box",
+      x: 0,
+      y: 0,
+      width,
+      height: await panel("document.body.offsetHeight"),
+    });
   });
 }
 

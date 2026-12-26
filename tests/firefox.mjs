@@ -115,7 +115,21 @@ export async function firefox(t, html, { dark = false, background = false } = {}
     if (reply.type === "exception") throw new Error(reply.exceptionDetails.text);
     return reply.result.value;
   }
-  const session = { page, send, evaluate, navigate };
+  const press = (context, value) =>
+    send("input.performActions", {
+      context,
+      actions: [
+        {
+          type: "key",
+          id: "keyboard",
+          actions: [
+            { type: "keyDown", value },
+            { type: "keyUp", value },
+          ],
+        },
+      ],
+    });
+  const session = { page, send, evaluate, navigate, press };
   if (!local) return session;
   let popup;
   for (let i = 0; i < 80; i++) {
