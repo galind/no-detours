@@ -1,0 +1,209 @@
+/* Replace only Home's discovery grid, once the shortcut links are in place. */
+[data-nd-youtube="home"]
+  ytd-browse[page-subtype="home"]:has(> #nd-shortcuts)
+  :is(ytd-rich-grid-renderer, ytd-feed-filter-chip-bar-renderer, #masthead-ad) {
+  display: none !important;
+}
+
+[data-nd-youtube="home"] #nd-shortcuts {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 32px auto;
+  gap: 8px;
+  max-width: 100%;
+}
+
+[data-nd-youtube] #nd-shortcuts a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 100px;
+  padding: 14px 6px;
+  border-radius: 12px;
+  color: var(--yt-spec-text-primary, inherit);
+  font:
+    500 14px / 20px Roboto,
+    sans-serif;
+  text-decoration: none;
+}
+
+[data-nd-youtube] #nd-shortcuts svg {
+  background: var(--yt-spec-badge-chip-background, #8882);
+  width: 23px;
+  height: 23px;
+  padding: 14px;
+  border-radius: 50%;
+  box-sizing: content-box;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+[data-nd-youtube] #nd-shortcuts a:hover,
+[data-nd-youtube] #nd-comments:hover {
+  background: var(--yt-spec-badge-chip-background, #8882);
+}
+
+[data-nd-youtube] :is(#nd-shortcuts a, #nd-comments):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (max-width: 500px) {
+  [data-nd-youtube="home"] #nd-shortcuts {
+    max-width: min(100%, 280px);
+  }
+}
+
+/* Keep the actual search box, suggestions and keyboard shortcut. Leave narrow
+   layouts to YouTube, which switches to a search button. */
+@media (min-width: 840px) and (min-height: 720px) {
+  [data-nd-youtube="home"] {
+    --nd-search-top: clamp(72px, 100vh - 680px, 26vh);
+  }
+  [data-nd-youtube="home"]:has(#nd-shortcuts) ytd-masthead #center:has(yt-searchbox) {
+    position: absolute;
+    top: var(--nd-search-top);
+    inset-inline: 0;
+    margin-inline: auto;
+    max-width: min(720px, 85vw);
+  }
+  [data-nd-youtube="home"]:has(#nd-shortcuts)
+    ytd-masthead[guide-persistent-and-visible]
+    #center:has(yt-searchbox) {
+    /* Search already reserves space for the mini guide. */
+    inset-inline-start: calc(var(--ytd-guide-width, 240px) - 72px);
+  }
+  [data-nd-youtube="home"] #nd-shortcuts {
+    margin-top: var(--nd-search-top);
+  }
+}
+
+/* Leave direct Shorts, channel tabs, library entries and ordinary search
+   results intact. Match recommendation groups, never words in a title. */
+[data-nd-youtube]
+  :is(ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer):has(
+    a:is([href="/shorts"], [href^="/shorts/"], [title="Shorts"], [href="/playables"])
+  ),
+[data-nd-youtube]
+  ytd-search
+  :is(
+    ytd-ad-slot-renderer,
+    ytd-promoted-video-renderer,
+    ytd-promoted-sparkles-web-renderer,
+    ytd-search-pyv-renderer,
+    ytd-display-ad-renderer,
+    ytd-reel-shelf-renderer,
+    ytd-horizontal-card-list-renderer:has(ytd-search-refinement-card-renderer),
+    ytd-search-refinement-card-renderer,
+    ytd-exploratory-results-renderer,
+    ytd-reel-item-renderer,
+    ytm-shorts-lockup-view-model,
+    yt-shorts-lockup-view-model
+  ),
+[data-nd-youtube]
+  ytd-search
+  :is(ytd-shelf-renderer, grid-shelf-view-model):not(
+    :has(ytd-channel-renderer, ytd-playlist-renderer)
+  ):has(
+    ytd-vertical-list-renderer,
+    ytd-reel-shelf-renderer,
+    a[href^="/shorts/"],
+    ytm-shorts-lockup-view-model
+  ),
+[data-nd-youtube]
+  ytd-search
+  :is(ytd-video-renderer, yt-lockup-view-model):has(
+    > a[href^="/shorts/"],
+    :is(ytd-thumbnail, yt-thumbnail-view-model) a[href^="/shorts/"],
+    a#video-title[href^="/shorts/"],
+    ytd-ad-slot-renderer,
+    ytd-promoted-sparkles-web-renderer
+  ),
+[data-nd-youtube]
+  ytd-browse:is([page-subtype="subscriptions"], [page-subtype="history"])
+  :is(ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts]),
+[data-nd-youtube]
+  ytd-browse:is([page-subtype="subscriptions"], [page-subtype="history"])
+  :is(ytd-rich-item-renderer, grid-shelf-view-model, ytd-video-renderer):has(a[href^="/shorts/"]) {
+  display: none !important;
+}
+
+/* The same secondary column can host a live chat, transcript or queue. */
+[data-nd-youtube="watch"]
+  ytd-watch-flexy
+  :is(#related, ytd-watch-next-secondary-results-renderer, ytd-merch-shelf-renderer),
+[data-nd-youtube="watch"]
+  #movie_player:not(.ad-showing, .ad-interrupting)
+  :is(
+    .ytp-videowall-still,
+    .ytp-modern-videowall-still,
+    .ytp-endscreen-previous,
+    .ytp-endscreen-next,
+    .ytp-ce-video,
+    .ytp-ce-playlist
+  ) {
+  display: none !important;
+}
+
+/* Only collapse a known recommendations column when no panel needs it.
+   Keep the player's native height cap and let YouTube resize the video. */
+[data-nd-youtube="watch"]
+  ytd-watch-flexy[is-two-columns_]:not([theater], [fullscreen])
+  > #columns:has(> #secondary #related):not(
+    :has(
+      :is(ytd-playlist-panel-renderer, #playlist):not([hidden]),
+      ytd-queue-renderer:not([hidden]),
+      ytd-live-chat-frame,
+      #chat,
+      #chat-container > :not(dom-if, template, [hidden]),
+      ytd-engagement-panel-section-list-renderer:not(
+        [visibility="ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"],
+        [hidden]
+      )
+    )
+  ) {
+  justify-content: center;
+  & > #secondary {
+    width: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+[data-nd-youtube="watch"] #nd-comments {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 20px;
+  padding: 10px 14px;
+  font:
+    500 15px / 20px Roboto,
+    sans-serif;
+  background: transparent;
+  color: var(--yt-spec-text-primary, inherit);
+  border: 1px solid var(--yt-spec-10-percent-layer, #8885);
+  border-radius: 20px;
+  cursor: pointer;
+}
+[data-nd-youtube="watch"] #nd-comments::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+[data-nd-youtube="watch"] #nd-comments[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(225deg);
+}
+[data-nd-youtube="watch"]
+  #nd-comments[aria-expanded="false"]
+  + ytd-comments#comments:not(:focus-within),
+[data-nd-youtube="watch"] #nd-comments:not(:has(+ ytd-comments#comments:not([hidden]))) {
+  display: none !important;
+}

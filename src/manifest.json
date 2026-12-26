@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "No Detours",
-  "version": "0.1.0",
-  "description": "Browse what you came for. Open X on Following and hide recommendations, promotions and counts.",
+  "version": "0.2.0",
+  "description": "Browse what you came for. Open X on Following and use YouTube without the Home feed, recommended videos or Shorts promotions.",
   "browser_specific_settings": {
     "gecko": {
       "id": "no-detours@galind.github.io",
@@ -19,6 +19,18 @@
     "default_popup": "popup.html"
   },
   "content_scripts": [
-    { "matches": ["https://x.com/*"], "run_at": "document_start", "css": ["x.css"], "js": ["x.js"] }
+    {
+      "matches": ["https://x.com/*"],
+      "run_at": "document_start",
+      "css": ["x.css"],
+      "js": ["x.js"]
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "exclude_matches": ["https://www.youtube.com/embed/*", "https://www.youtube.com/embed"],
+      "run_at": "document_start",
+      "css": ["youtube.css"],
+      "js": ["youtube.js"]
+    }
   ]
 }
