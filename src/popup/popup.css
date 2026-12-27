@@ -132,10 +132,74 @@ footer svg {
   height: 20px;
 }
 
-.toolbar,
-#sites,
-#sites button,
-#site,
+.site + .site {
+  border-top: 1px solid var(--rule);
+}
+
+.site-header {
+  position: relative;
+}
+
+.site-header h2 button {
+  display: grid;
+  grid-template-columns: 22px 1fr 10px;
+  align-items: center;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 6px 6px 0;
+  text-align: start;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 610;
+  letter-spacing: -0.02em;
+}
+
+.site-header span {
+  justify-self: start;
+  padding-inline-end: 68px;
+}
+
+.site-header small:not([hidden]) {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+
+.site-header button::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted);
+  border-width: 0 1.65px 1.65px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.site-header button[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.site-header button:hover::after {
+  border-color: var(--ink);
+}
+
+.site-header button:hover {
+  background: var(--hover);
+}
+
+/* The switch and disclosure are separate native controls with independent hit areas. */
+.switch {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 30px;
+  display: grid;
+  place-items: center;
+  width: 54px;
+}
+
 .row,
 .row fieldset,
 footer {
@@ -143,44 +207,10 @@ footer {
   align-items: center;
 }
 
-.toolbar,
 .row,
 footer {
   justify-content: space-between;
   gap: 8px;
-}
-
-.toolbar {
-  border-bottom: 1px solid var(--rule);
-}
-
-#sites {
-  flex: none;
-}
-
-#sites button {
-  width: 44px;
-  min-height: 50px;
-  justify-content: center;
-  color: var(--muted);
-}
-
-#sites button:hover,
-#sites button[aria-pressed="true"] {
-  color: var(--ink);
-}
-
-#sites button[aria-pressed="true"] {
-  box-shadow: 0 2px var(--ink);
-}
-
-#site {
-  gap: 9px;
-  min-height: 48px;
-  font-size: 12.5px;
-  font-weight: 500;
-  text-align: end;
-  color: var(--muted);
 }
 
 label,
@@ -188,7 +218,7 @@ input {
   cursor: pointer;
 }
 
-#enabled {
+[role="switch"] {
   appearance: none;
   background: #838383;
   margin: 0;
@@ -200,11 +230,11 @@ input {
   flex: none;
 }
 
-#enabled:checked {
+[role="switch"]:checked {
   background: var(--ink);
 }
 
-#enabled::before {
+[role="switch"]::before {
   content: "";
   display: block;
   width: 18px;
@@ -214,7 +244,7 @@ input {
   box-shadow: 0 1px 2px #0002;
 }
 
-#enabled:checked::before {
+[role="switch"]:checked::before {
   transform: translateX(16px);
 }
 
@@ -222,12 +252,12 @@ input {
   display: none;
 }
 
-.options {
-  padding: 10px 0;
+#features {
+  padding: 0 0 12px;
 }
 
-.options:disabled,
-#enabled:disabled {
+#features:disabled,
+[role="switch"]:disabled {
   opacity: 0.62;
 }
 
@@ -303,7 +333,7 @@ p {
 }
 
 #access {
-  padding-block: 13px;
+  padding-block: 0 15px;
 }
 
 [role="alert"] {
@@ -312,6 +342,10 @@ p {
 
 #details {
   padding: 17px 0;
+}
+
+#overview > p:first-child {
+  margin-top: 10px;
 }
 
 h2 {
@@ -355,7 +389,7 @@ strong {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #enabled:focus::before {
+  [role="switch"]:focus::before {
     transition: transform 140ms ease-out;
   }
 }
@@ -367,10 +401,6 @@ strong {
 
   .row label span {
     padding-inline: 5px;
-  }
-
-  #sites button {
-    width: 38px;
   }
 }
 
@@ -385,30 +415,11 @@ strong {
 }
 
 @media (max-width: 305px) {
-  .toolbar {
-    gap: 4px;
-  }
-
-  #sites button {
-    width: 33px;
-  }
-
-  #site {
-    gap: 6px;
-    font-size: 12px;
-  }
-
   .row {
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
     padding-block: 4px;
-  }
-}
-
-@media (max-width: 259px) {
-  .toolbar {
-    flex-wrap: wrap;
   }
 }
 
@@ -442,18 +453,17 @@ strong {
     height: 60px;
     aspect-ratio: auto;
   }
-  #enabled {
+  [role="switch"] {
     appearance: auto;
   }
-  #enabled::before {
+  [role="switch"]::before {
     display: none;
   }
-  #sites button[aria-pressed="true"],
   .row input:checked + span {
     border: 2px solid Highlight;
   }
-  .options:disabled,
-  #enabled:disabled {
+  #features:disabled,
+  [role="switch"]:disabled {
     opacity: 1;
     color: GrayText;
   }

@@ -13,7 +13,7 @@ test("A background Home tab selects Following and Recent on activation", {
   assert.equal(await evaluate(page, "document.hidden"), true);
   await send("browsingContext.activate", { context: page });
   await until(
-    () => evaluate(popup, 'document.querySelector("#enabled")?.checked'),
+    () => evaluate(popup, 'document.querySelector("#x-enabled")?.checked'),
     "Popup enabled",
   );
   await until(
@@ -29,7 +29,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
   const panel = (expression) => evaluate(popup, expression);
   const visible = (id) =>
     x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
-  const toggleSite = () => panel('document.querySelector("#enabled").click()');
+  const toggleSite = () => panel('document.querySelector("#x-enabled").click()');
   const choose = (key, value) =>
     panel(`document.querySelector('input[name="${key}"][value="${value}"]').click()`);
   async function expectVisible(id, expected) {
@@ -49,6 +49,11 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
 
   await t.test("preserve actions, search, pinned lists and ordinary posts", async () => {
     await until(ordered, "Recent selected");
+    await openPopup();
+    await until(
+      () => panel('document.querySelector("#x")?.ariaExpanded === "true"'),
+      "Active X tab",
+    );
     for (const id of [...hidden, "likes"]) await expectVisible(id, false);
     for (const id of [
       "ordinary",
@@ -160,12 +165,11 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     assert.equal(await column(), 600);
     await navigate(page, `${origin}/home`);
     await openPopup();
-    await delay(200);
     await until(
-      () => panel('document.querySelector("#enabled")?.disabled===false'),
+      () => panel('document.querySelector("#x")?.ariaExpanded === "true"'),
       "Popup reopened",
     );
-    assert.equal(await panel('document.querySelector("#enabled").checked'), false);
+    assert.equal(await panel('document.querySelector("#x-enabled").checked'), false);
     assert.equal(
       await panel('document.querySelector("input[name=counts]:checked").value'),
       "false",

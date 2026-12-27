@@ -18,14 +18,15 @@ for (const dark of [false, true]) {
     });
     const panel = (expr) => evaluate(popup, expr);
     await until(
-      () => panel('document.querySelector("#enabled")?.checked'),
+      () => panel('document.querySelector("#settings")?.ariaBusy === "false"'),
       "Popup settings loaded",
     );
     await panel('document.fonts.ready.then(()=>document.querySelector("img").decode())');
     const width = await panel("document.body.offsetWidth");
-    for (const site of ["x", "youtube", "instagram"]) {
+    for (const site of ["overview", "x", "youtube", "instagram"]) {
       const prefix = site === "x" ? name : `${name}-${site}`;
-      await panel(`document.activeElement.blur(); document.getElementById("${site}").click()`);
+      await panel("document.activeElement.blur()");
+      if (site !== "overview") await panel(`document.getElementById("${site}").click()`);
       for (const info of [false, true]) {
         if (info) await panel('document.querySelector("#info").click()');
         await capture(send, popup, info ? `${prefix}-info` : prefix, {

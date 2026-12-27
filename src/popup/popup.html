@@ -12,7 +12,7 @@
     <header>
       <img src="road.svg" width="344" height="106" alt="">
       <h1 id="name">No Detours</h1>
-      <button type="button" id="info" aria-label="What changes on X" aria-controls="details">
+      <button type="button" id="info" aria-label="How No Detours works" aria-controls="details">
         <svg aria-hidden="true" viewBox="0 0 20 20">
           <circle cx="10" cy="10" r="7.75" />
           <path d="M10 13.65v-4.1m0-3.1v.15" stroke-width="1.85" />
@@ -26,65 +26,85 @@
       </button>
     </header>
     <main>
-      <section id="settings" aria-labelledby="name">
-        <div class="toolbar">
-          <fieldset id="sites" aria-label="Choose a site">
-            <button
-              type="button"
-              id="x"
-              title="X"
-              aria-label="X"
-              aria-pressed="true"
-              aria-controls="features"
-            >
-              <svg aria-hidden="true" viewBox="0 0 20 20">
-                <path d="M2.4 2.4h4.8l10.4 15.2h-4.8zM2.5 17.6 8.8 10.3M11.2 9.7l6.3-7.3" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              id="youtube"
-              title="YouTube"
-              aria-label="YouTube"
-              aria-pressed="false"
-              aria-controls="features"
-            >
-              <svg aria-hidden="true" viewBox="0 0 20 20">
-                <path
-                  fill="currentColor"
-                  fill-rule="evenodd"
-                  stroke="none"
-                  d="M10 3c-8.8 0-9.5.4-9.5 7s.7 7 9.5 7 9.5-.4 9.5-7S18.8 3 10 3ZM8 7v6l5-3z"
-                />
-              </svg>
-            </button>
-            <button
-              type="button"
-              id="instagram"
-              title="Instagram"
-              aria-label="Instagram"
-              aria-pressed="false"
-              aria-controls="features"
-            >
-              <svg aria-hidden="true" viewBox="0 0 20 20">
-                <rect x="1.75" y="1.75" width="16.5" height="16.5" rx="4.8" />
-                <circle cx="10" cy="10" r="3.9" />
-                <circle cx="14.95" cy="5.05" r="1.05" fill="currentColor" stroke="none" />
-              </svg>
-            </button>
-          </fieldset>
-          <label id="site">
-            <span id="state">Loading…</span>
-            <input
-              type="checkbox"
-              id="enabled"
-              name="enabled"
-              aria-label="Enable No Detours on X"
-              disabled
-            >
-          </label>
+      <section id="settings" aria-labelledby="name" aria-busy="true">
+        <div class="site">
+          <div class="site-header">
+            <h2>
+              <button type="button" id="x" aria-expanded="false" aria-controls="x-panel" disabled>
+                <svg aria-hidden="true" viewBox="0 0 20 20">
+                  <path d="M2.4 2.4h4.8l10.4 15.2h-4.8zM2.5 17.6 8.8 10.3M11.2 9.7l6.3-7.3" />
+                </svg>
+                <span>X<small hidden>Access needed</small></span>
+              </button>
+            </h2>
+            <label class="switch">
+              <input type="checkbox" id="x-enabled" aria-label="Enable No Detours on X" disabled>
+            </label>
+          </div>
+          <div id="x-panel" hidden></div>
         </div>
-        <fieldset id="features" class="options" aria-label="X appearance" disabled>
+        <div class="site">
+          <div class="site-header">
+            <h2>
+              <button
+                type="button"
+                id="youtube"
+                aria-expanded="false"
+                aria-controls="youtube-panel"
+                disabled
+              >
+                <svg aria-hidden="true" viewBox="0 0 20 20">
+                  <path
+                    fill="currentColor"
+                    fill-rule="evenodd"
+                    stroke="none"
+                    d="M10 3c-8.8 0-9.5.4-9.5 7s.7 7 9.5 7 9.5-.4 9.5-7S18.8 3 10 3ZM8 7v6l5-3z"
+                  />
+                </svg>
+                <span>YouTube<small hidden>Access needed</small></span>
+              </button>
+            </h2>
+            <label class="switch">
+              <input
+                type="checkbox"
+                id="youtube-enabled"
+                aria-label="Enable No Detours on YouTube"
+                disabled
+              >
+            </label>
+          </div>
+          <div id="youtube-panel" hidden></div>
+        </div>
+        <div class="site">
+          <div class="site-header">
+            <h2>
+              <button
+                type="button"
+                id="instagram"
+                aria-expanded="false"
+                aria-controls="instagram-panel"
+                disabled
+              >
+                <svg aria-hidden="true" viewBox="0 0 20 20">
+                  <rect x="1.75" y="1.75" width="16.5" height="16.5" rx="4.8" />
+                  <circle cx="10" cy="10" r="3.9" />
+                  <circle cx="14.95" cy="5.05" r="1.05" fill="currentColor" stroke="none" />
+                </svg>
+                <span>Instagram<small hidden>Access needed</small></span>
+              </button>
+            </h2>
+            <label class="switch">
+              <input
+                type="checkbox"
+                id="instagram-enabled"
+                aria-label="Enable No Detours on Instagram"
+                disabled
+              >
+            </label>
+          </div>
+          <div id="instagram-panel" hidden></div>
+        </div>
+        <fieldset id="features" hidden disabled>
           <div id="feed" class="row">
             <span id="feed-width">Feed width (px)</span>
             <fieldset id="widths" aria-labelledby="feed-width"></fieldset>
@@ -125,8 +145,29 @@
         <p id="access" hidden></p>
       </section>
       <section id="details" aria-labelledby="heading" hidden>
-        <h2 id="heading">What changes on X</h2>
-        <div id="x-info">
+        <h2 id="heading">How No Detours works</h2>
+        <div id="overview">
+          <p>
+            Use a switch to turn No Detours on or off for one site. Select the site name to adjust
+            its settings. Your choices stay saved when you switch it off.
+          </p>
+          <h3>X</h3>
+          <p>
+            Read Following with Recent selected when available. Choose your feed width and
+            navigation style.
+          </p>
+          <h3>YouTube</h3>
+          <p>
+            Start with search and library shortcuts. Watch without suggested videos and open
+            comments when you want them.
+          </p>
+          <h3>Instagram</h3>
+          <p>
+            Catch up on Following and keep Messages within reach. Choose your feed width
+            independently of X.
+          </p>
+        </div>
+        <div id="x-info" hidden>
           <h3>Home</h3>
           <p>
             Home opens on Following with Recent selected when available. Choose 600 px for X’s usual

@@ -22,13 +22,11 @@ async function instagram(t) {
   const panel = (expr) => evaluate(popup, expr);
   const openPopup = async (site = "instagram") => {
     await reloadPopup();
-    // Firefox can restore both checked and disabled states while the popup is still loading.
     await until(
       () =>
-        panel(`document.querySelector("#state")?.textContent !== "Loading…" &&
-          document.querySelector("#${site}")?.ariaPressed === "true" &&
-          !!document.querySelector("#enabled:enabled")`),
-      `Ready for ${site} settings`,
+        panel(`document.querySelector("#settings")?.ariaBusy === "false" &&
+        (document.querySelector('.site button[aria-expanded=true]')?.id ?? "") === "${site}"`),
+      site ? "Active Instagram tab" : "No active site",
     );
   };
   const ready = () =>
@@ -192,11 +190,11 @@ test("Instagram switch persists, restores the page and stays independent", {
   await load("/?variant=following");
   const select = (id) => panel(`document.getElementById("${id}").click()`);
   await openPopup();
-  assert.equal(await panel('document.querySelector("#state").textContent'), "On for Instagram");
+  assert.equal(await panel('document.querySelector("#instagram-enabled").checked'), true);
   await select("info");
   assert.equal(await panel('document.querySelector("#instagram-info").checkVisibility()'), true);
   await select("back");
-  await select("enabled");
+  await select("instagram-enabled");
   await until(
     () => ig('!document.documentElement.hasAttribute("data-nd-instagram")'),
     "Instagram off",
@@ -206,22 +204,20 @@ test("Instagram switch persists, restores the page and stays independent", {
   await ig("signIn()");
   await openPopup();
   assert.equal(await ig("location.search"), "");
-  assert.equal(await panel('document.querySelector("#enabled").checked'), false);
+  assert.equal(await panel('document.querySelector("#instagram-enabled").checked'), false);
   for (const site of ["x", "youtube"]) {
-    await select(site);
-    assert.equal(await panel('document.querySelector("#enabled").checked'), true);
+    assert.equal(await panel(`document.querySelector("#${site}-enabled").checked`), true);
   }
   assert.deepEqual(JSON.parse(await panel("browser.storage.local.get().then(JSON.stringify)")), {
     "instagram.enabled": false,
   });
-  await select("instagram");
-  await select("enabled");
+  await select("instagram-enabled");
   await following();
   await shown(false, "ad", "reels");
   for (const path of ["/p/abc/embed/", "/reel/abc/embed", "/p/abc/embed/captioned/"]) {
     await navigate(page, origin + path);
-    await openPopup("x");
-    assert.equal(await panel('document.querySelector("#state").textContent'), "On for X");
+    await openPopup("");
+    assert.equal(await panel('document.querySelector("#features").checkVisibility()'), false);
     await shown(true, "reels", "explore", "ad");
     assert.equal(await ig('document.documentElement.hasAttribute("data-nd-instagram")'), false);
   }
@@ -295,7 +291,7 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
   );
   await openPopup();
   await until(async () => (await selected()) === "840", "Instagram width persisted");
-  await panel('document.querySelector("#enabled").click()');
+  await panel('document.querySelector("#instagram-enabled").click()');
   await until(() => ig("!document.documentElement.dataset.ndInstagram"), "Instagram off");
   await shown(true, "for-you", "following", "account", "switch", "launcher", "avatars", "messages");
   assert.equal(await width(), 470);
@@ -304,7 +300,7 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
   await panel('document.querySelector("#x").click()');
   assert.equal(await selected(), "960");
   await panel('document.querySelector("#instagram").click()');
-  await panel('document.querySelector("#enabled").click()');
+  await panel('document.querySelector("#instagram-enabled").click()');
   await layout(840);
   await shown(false, "account", "for-you", "launcher", "avatars");
 });
@@ -484,6 +480,6 @@ test("Instagram keeps actionable counts reachable and leaves unrelated buttons a
   assert.ok(await ig('!masked("likes") && !masked("replies")'));
   await ig('document.querySelector("#first").append(actions)');
   assert.ok(await ig('masked("likes")'));
-  await panel('document.querySelector("#enabled").click()');
+  await panel('document.querySelector("#instagram-enabled").click()');
   await until(() => ig('!masked("likes") && !masked("replies")'), "Disable Instagram");
 });

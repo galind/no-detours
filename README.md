@@ -36,7 +36,9 @@ No Detours is a Firefox extension for YouTube, X and Instagram. Search YouTube w
 
 ## Toolbar popup
 
-Select the **X**, **YouTube** or **Instagram** icon to see that site’s settings. The popup opens on the active site when No Detours can run there and defaults to X elsewhere. All three sites start enabled. The switch affects only the selected site and keeps your preferences when you turn it off.
+The popup shows **X**, **YouTube** and **Instagram** together. Each switch works independently, even when its row is closed. All three sites start enabled. Turning a site off keeps its saved settings visible but dimmed when you expand it.
+
+Select a site name or arrow to open or close its settings. Only one row opens at a time. The popup expands the active site when No Detours can run there. On other pages, all three rows start closed.
 
 Changes apply to open tabs. Each site starts with **Engagement counts** set to **Hide**. Select **Show** to bring back that site’s numbers. The buttons keep their accessible names either way.
 
@@ -48,7 +50,7 @@ Changes apply to open tabs. Each site starts with **Engagement counts** set to *
 
 **Feed width (px)** starts at **720** on X and Instagram. Each site remembers its own width. YouTube sizes the player around the available space and open panels.
 
-The popup follows Firefox’s light or dark theme. Select **ⓘ** to see what changes automatically, then press **Escape** to return. In the footer, select the maker’s name to view the source on GitHub or the installed version to see the release history.
+The popup follows Firefox’s light or dark theme. Select **ⓘ** for details about the expanded site or an overview if all rows are closed. Press **Escape** to return. In the footer, select the maker’s name to view the source on GitHub or the installed version to see the release history.
 
 ## What changes on YouTube
 
@@ -89,7 +91,7 @@ On desktop Home, Following aligns to the start when it’s the only tab. Pin a l
 
 No Detours runs on HTTPS pages at `x.com`, `www.youtube.com` and `www.instagram.com`. It excludes embedded YouTube players and Instagram posts and leaves YouTube Music, Studio and other domains alone. Only preferences are stored locally. [Privacy policy](PRIVACY.md)
 
-**Upgrading?** [Updates can leave new site access ungranted](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions#requested_permissions_and_user_prompts). If a panel shows **Access needed**, open `about:addons`, select **No Detours → Permissions**, allow the host shown in the popup and reload that site. You can keep using the other sites independently.
+**Upgrading?** [Updates can leave new site access ungranted](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions#requested_permissions_and_user_prompts). If a row shows **Access needed**, expand it for instructions. Open `about:addons`, select **No Detours → Permissions**, allow the host shown in the popup and reload that site. You can keep using the other sites independently.
 
 ## Try it in Firefox
 
@@ -114,7 +116,7 @@ npm run check
 | ------------------------------------ | --------------------------------------------------------------------------- |
 | `npm run dev`                        | Unpacked build with source maps in `dist/`                                  |
 | `npm run watch`                      | Rebuild the development version on source changes                           |
-| `npm run preview`                    | Capture all three sites’ light and dark popups in `artifacts/`              |
+| `npm run preview`                    | Capture the overview and each site in both themes in `artifacts/`           |
 | `npm run preview -- --live`          | Also check a public X profile at five widths and save screenshots           |
 | `npm run preview -- --youtube`       | Also check public YouTube Home, search and watch layouts                    |
 | `npm run preview -- --instagram`     | Also check Instagram sign-in and a public profile                           |

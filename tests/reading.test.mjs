@@ -6,7 +6,7 @@ import { firefox, until } from "./firefox.mjs";
 const html = await readFile(new URL("fixture.html", import.meta.url), "utf8");
 
 test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
-  const { page, popup, send, evaluate, press } = await firefox(t, html, { dark: true });
+  const { page, popup, openPopup, send, evaluate, press } = await firefox(t, html, { dark: true });
   const x = (expression) => evaluate(page, expression);
   const resize = (width) =>
     send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
@@ -91,6 +91,11 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
   );
 
   await t.test("Simple keeps search, legal links and Post", async () => {
+    await openPopup();
+    await until(
+      () => evaluate(popup, 'document.querySelector("#x")?.ariaExpanded === "true"'),
+      "X settings",
+    );
     await x(`const sidebar = document.querySelector("aside");
       const sticky = document.createElement("div");
       sticky.append(...sidebar.children);
@@ -290,7 +295,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     assert.equal(await dockWidth(), 52);
     for (const id of ["underline", "tools", "launcher"]) assert.equal(await visible(id), true);
     await resize(1440);
-    await evaluate(popup, 'document.querySelector("#enabled").click()');
+    await evaluate(popup, 'document.querySelector("#x-enabled").click()');
     await until(() => visible("for"), "Disabled");
     assert.equal(await dockWidth(), 52);
     for (const id of ["underline", "tools", "launcher"]) assert.equal(await visible(id), true);

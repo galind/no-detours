@@ -525,10 +525,10 @@ test("Autoplay cancels a visible suggestion only", { timeout: 30000 }, async (t)
   await yt(`document.querySelector("#cancel").parentElement.hidden=true; ${end}`);
   await openPopup();
   await until(
-    () => panel('document.querySelector("#youtube")?.ariaPressed==="true"'),
+    () => panel('document.querySelector("#youtube")?.ariaExpanded==="true"'),
     "YouTube detected",
   );
-  await panel('document.querySelector("#enabled").click()');
+  await panel('document.querySelector("#youtube-enabled").click()');
   await until(() => yt("!document.documentElement.dataset.ndYoutube"), "Disabled");
   await yt(`${countdown}; ${end}`);
   assert.equal(await count(), 2);
@@ -541,7 +541,7 @@ test("Independent popup switches, persistence and dark appearance", {
   const select = (id) => panel(`document.getElementById("${id}").click()`);
   const active = () =>
     until(
-      () => panel('document.querySelector("#youtube")?.ariaPressed==="true"'),
+      () => panel('document.querySelector("#youtube")?.ariaExpanded==="true"'),
       "Active YouTube tab",
     );
   assert.equal(await yt('matchMedia("(prefers-color-scheme: dark)").matches'), true);
@@ -555,7 +555,8 @@ test("Independent popup switches, persistence and dark appearance", {
   await select("back");
   assert.equal(await panel("document.activeElement.id"), "info");
   await select("x");
-  assert.equal(await panel('document.querySelector("#enabled").checked'), false);
+  assert.equal(await panel('document.querySelector("#x-enabled").checked'), false);
+  assert.equal(await panel('document.querySelector("#youtube-enabled").checked'), true);
   assert.equal(await panel('document.querySelector("#features").checkVisibility()'), true);
   await select("youtube");
   assert.equal(await panel('document.querySelector("#watch").checkVisibility()'), true);
@@ -571,7 +572,7 @@ test("Independent popup switches, persistence and dark appearance", {
   await panel('document.querySelector("input[name=foldComments][value=false]").click()');
   await until(() => yt('document.querySelector("#editor").checkVisibility()'), "Comments open");
   await shown(false, "related");
-  await select("enabled");
+  await select("youtube-enabled");
   await until(() => yt("!document.documentElement.dataset.ndYoutube"), "Site disabled");
   await shown(true, "related", "wall", "editor", "shortcuts");
   await until(
@@ -582,14 +583,14 @@ test("Independent popup switches, persistence and dark appearance", {
   await openPopup();
   await active();
   await shown(true, "feed");
-  assert.equal(await panel('document.querySelector("#enabled").checked'), false);
+  assert.equal(await panel('document.querySelector("#youtube-enabled").checked'), false);
   assert.equal(
     await panel('document.querySelector("input[name=foldComments]:checked").value'),
     "false",
   );
-  await select("enabled");
+  await select("youtube-enabled");
   await until(() => yt('!!document.querySelector("#nd-shortcuts")'), "Home restored");
-  await select("enabled");
+  await select("youtube-enabled");
   await until(() => yt('!document.querySelector("#nd-shortcuts")'), "Shortcuts removed");
   await shown(true, "feed");
   const stored = JSON.parse(await panel("browser.storage.local.get().then(JSON.stringify)"));
@@ -610,7 +611,7 @@ test("YouTube hides only action counts and preserves an open thread and active e
   await load("/watch?v=one");
   await openPopup();
   await until(
-    () => panel('document.querySelector("#state")?.textContent === "On for YouTube"'),
+    () => panel('document.querySelector("#youtube")?.ariaExpanded === "true"'),
     "YouTube selected",
   );
   await yt(`document.querySelector("#nd-comments").click();
@@ -648,7 +649,7 @@ test("YouTube hides only action counts and preserves an open thread and active e
   assert.ok(await yt('document.querySelector("#nd-comments").ariaExpanded === "true"'));
   assert.equal(await yt('document.querySelector("#like").ariaLabel'), "Like with 123 others");
   assert.equal(await yt('document.querySelector("#like").ariaPressed'), "true");
-  await panel('document.querySelector("#enabled").click()');
+  await panel('document.querySelector("#youtube-enabled").click()');
   await until(
     () => yt('!document.documentElement.hasAttribute("data-nd-youtube-counts")'),
     "Disabled",
