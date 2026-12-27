@@ -294,6 +294,53 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
   await shown(false, "account", "for-you", "launcher", "avatars");
 });
 
+test("Instagram media fills the inside of wide posts without shifting slides or stretching controls", {
+  timeout: 30000,
+}, async (t) => {
+  const { ig, load, resize, openPopup, panel } = await instagram(t);
+  await resize(2560);
+  await load("/?variant=following");
+  await openPopup();
+  await panel('browser.storage.local.set({"instagram.width":840})');
+  await until(() => ig('document.querySelector("#posts").offsetWidth === 840'), "Wide posts");
+  await ig(`addMedia();
+    const rect = id => document.getElementById(id).getBoundingClientRect();
+    const fits = (frame, media, control, ratio) => {
+      const outer = rect(frame), inner = rect(media), button = rect(control);
+      return inner.width === outer.width - 2 && inner.left === outer.left + 1 &&
+        inner.top === outer.top + 1 && Math.abs(inner.height - outer.height + 2) < 1 &&
+        Math.abs(inner.height - inner.width * ratio) < 1 &&
+        button.width === 32 && button.right === inner.right - 12;
+    };`);
+  const check = async (width) => {
+    await until(
+      () =>
+        ig(`rect("video-frame").width === ${width} &&
+          rect("album-frame").width === ${width} &&
+          fits("video-frame", "video", "mute", 5/4) &&
+          fits("album-frame", "album-photo", "previous", 2/3)`),
+      `Media fills ${width}px posts`,
+    );
+    assert.equal(await ig('rect("avatar").width'), 32);
+    assert.equal(await ig('rect("viewport").width'), width - 2);
+    assert.ok(await ig('Math.abs(rect("viewport").height - rect("album-photo").height) < 1'));
+    assert.equal(await ig('document.querySelector("#viewport").scrollLeft'), width - 2);
+  };
+  await check(840);
+  for (const width of [470, 600, 720, 840]) {
+    await panel(`browser.storage.local.set({"instagram.width":${width}})`);
+    await check(width);
+  }
+  await resize(800);
+  await check(680);
+  await resize(600);
+  await check(470);
+  await resize(1440);
+  await check(840);
+  await panel('browser.storage.local.set({"instagram.enabled":false})');
+  await check(470);
+});
+
 test("Instagram keeps active tabs, conversations and the only Messages link visible", {
   timeout: 30000,
 }, async (t) => {

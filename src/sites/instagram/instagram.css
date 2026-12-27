@@ -99,7 +99,7 @@
       margin-inline: auto !important;
     }
 
-    /* Stretch the post body and its outer media frame, never individual slides or controls. */
+    /* Widen the post body separately from the media inside it. */
     &
       :is(article, [role="article"]):not(
         dialog *,
@@ -117,6 +117,37 @@
         box-sizing: border-box !important;
         width: 100% !important;
         max-width: var(--nd-ig-column) !important;
+      }
+
+      /* Photos and videos use a percentage spacer. A carousel measures a
+         separate aspect-ratio box beside its scrollport. Widen their parents
+         so Instagram recalculates slide widths and offsets together. */
+      &
+        div:is(
+          :has(
+            :is([style*="padding-bottom:"][style*="%"], [style*="aspect-ratio:"]):not(
+                :is(article, [role="article"]) :is(ul, [role="list"]) *
+              )
+              :is(img, video),
+            [style*="aspect-ratio:"] ~ div :is(img, video)
+          ),
+          :is([style*="aspect-ratio:"], [style*="width: 468px"], [style*="width:468px"]):has(
+            img,
+            video
+          )
+        ):not(
+          & ul *,
+          & [role="list"] *,
+          [style*="transform"],
+          header *,
+          dialog *,
+          [role="dialog"] *
+        ) {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
       }
     }
 
