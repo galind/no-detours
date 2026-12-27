@@ -21,14 +21,14 @@ for (const dark of [false, true]) {
       () => panel('document.querySelector("#settings")?.ariaBusy === "false"'),
       "Popup settings loaded",
     );
-    await panel('document.fonts.ready.then(()=>document.querySelector("img").decode())');
+    await panel("document.fonts.ready");
     const width = await panel("document.body.offsetWidth");
     for (const site of ["overview", "x", "youtube", "instagram"]) {
       const prefix = site === "x" ? name : `${name}-${site}`;
-      await panel("document.activeElement.blur()");
       if (site !== "overview") await panel(`document.getElementById("${site}").click()`);
       for (const info of [false, true]) {
         if (info) await panel('document.querySelector("#info").click()');
+        await panel("document.activeElement.blur()");
         await capture(send, popup, info ? `${prefix}-info` : prefix, {
           type: "box",
           x: 0,
@@ -38,6 +38,7 @@ for (const dark of [false, true]) {
         });
       }
       await panel('document.querySelector("#back").click()');
+      if (site !== "overview") await panel(`document.getElementById("${site}").click()`);
     }
   });
 }

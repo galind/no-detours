@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { firefox, until } from "./firefox.mjs";
+import { chooseSetting, firefox, until } from "./firefox.mjs";
 
 const html = await readFile(new URL("fixture.html", import.meta.url), "utf8");
 
@@ -14,8 +14,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
   const dockWidth = () => x('document.getElementById("dock").offsetWidth');
   const frameWidth = () => x('document.getElementById("dock-frame").offsetWidth');
-  const choose = (key, value) =>
-    evaluate(popup, `document.querySelector('input[name="${key}"][value="${value}"]').click()`);
+  const choose = (key, value) => evaluate(popup, chooseSetting(`x-${key}`, value));
   await resize(1440);
   await until(() => x('document.documentElement.dataset.closed==="true"'), "Following ready");
 

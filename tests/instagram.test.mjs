@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { firefox, until } from "./firefox.mjs";
+import { chooseSetting, firefox, until } from "./firefox.mjs";
 
 const html = await readFile(new URL("instagram.html", import.meta.url), "utf8");
 
@@ -217,7 +217,10 @@ test("Instagram switch persists, restores the page and stays independent", {
   for (const path of ["/p/abc/embed/", "/reel/abc/embed", "/p/abc/embed/captioned/"]) {
     await navigate(page, origin + path);
     await openPopup("");
-    assert.equal(await panel('document.querySelector("#features").checkVisibility()'), false);
+    assert.equal(
+      await panel('[...document.querySelectorAll(".panel")].some(el=>el.checkVisibility())'),
+      false,
+    );
     await shown(true, "reels", "explore", "ad");
     assert.equal(await ig('document.documentElement.hasAttribute("data-nd-instagram")'), false);
   }
@@ -257,12 +260,12 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
   await shown(false, "account", "for-you", "launcher", "avatars");
   await shown(true, "messages", "unrelated", "following", "next");
   await openPopup();
-  const selected = () => panel('document.querySelector("[name=width]:checked")?.value');
+  const selected = () => panel('document.querySelector("#instagram-width")?.value');
   assert.equal(await selected(), "720");
   await panel('browser.storage.local.set({"x.width":960,"instagram.width":999})');
   await layout(720);
   for (const size of [470, 600, 720, 840]) {
-    await panel(`document.querySelector('[name="width"][value="${size}"]').click()`);
+    await panel(chooseSetting("instagram-width", size));
     await layout(size);
     await until(async () => (await selected()) === String(size), "Popup matches the feed");
   }
@@ -295,11 +298,14 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
   await until(() => ig("!document.documentElement.dataset.ndInstagram"), "Instagram off");
   await shown(true, "for-you", "following", "account", "switch", "launcher", "avatars", "messages");
   assert.equal(await width(), 470);
-  await until(() => panel('document.querySelector("#features").disabled'), "Width disabled");
+  await until(
+    () => panel('document.querySelector("#instagram-panel fieldset").disabled'),
+    "Width disabled",
+  );
   assert.equal(await selected(), "840");
   await panel('document.querySelector("#x").click()');
-  assert.equal(await selected(), "960");
-  await panel('document.querySelector("#instagram").click()');
+  assert.equal(await panel('document.querySelector("#x-width").value'), "960");
+  assert.equal(await selected(), "840");
   await panel('document.querySelector("#instagram-enabled").click()');
   await layout(840);
   await shown(false, "account", "for-you", "launcher", "avatars");
@@ -462,11 +468,11 @@ test("Instagram keeps actionable counts reachable and leaves unrelated buttons a
   if (await ig("document.hasFocus()")) assert.ok(await ig('!masked("likes")'));
   await ig('likes.blur(); likes.previousElementSibling.querySelector("svg").ariaLabel = "Unlike"');
   assert.ok(await ig('masked("likes")'));
-  await panel('document.querySelector("input[name=counts][value=false]").click()');
+  await panel(chooseSetting("instagram-counts", false));
   await until(() => ig('!masked("likes") && !masked("replies")'), "Show Instagram counts");
   assert.ok(await ig("likes.offsetWidth === width && width > 0"));
   await shown(false, "ad", "reels");
-  await panel('document.querySelector("input[name=counts][value=true]").click()');
+  await panel(chooseSetting("instagram-counts", true));
   await until(() => ig('masked("likes")'), "Hide Instagram counts");
   for (const path of ["/p/abc/", "/clover/reel/abc/"]) {
     await ig(`go("${path}")`);

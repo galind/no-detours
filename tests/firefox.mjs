@@ -159,3 +159,14 @@ export async function firefox(
   await navigate(page, site === "x" ? `${origin}/home` : `${origin}/`);
   return { ...session, popup, openPopup, origin };
 }
+
+// A select exposes its value through change. Only interact with usable, visible menus.
+export function chooseSetting(id, value) {
+  return `(() => {
+    const field = document.getElementById(${JSON.stringify(id)});
+    if (!field.checkVisibility() || field.matches(":disabled")) throw new Error("Inactive menu " + field.id);
+    field.value = ${JSON.stringify(String(value))};
+    if (field.selectedIndex < 0) throw new Error("Missing option " + field.id);
+    field.dispatchEvent(new Event("change",{bubbles:true}));
+  })()`;
+}

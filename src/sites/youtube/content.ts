@@ -11,11 +11,23 @@ const links = [
 function labels() {
   switch (document.documentElement.lang.split("-")[0]) {
     case "ca":
-      return ["Subscripcions", "Mira més tard", "Llistes", "Historial", "Comentaris"];
+      return {
+        shortcuts: ["Subscripcions", "Mira més tard", "Llistes", "Historial"],
+        show: "Mostra els comentaris",
+        hide: "Amaga els comentaris",
+      };
     case "es":
-      return ["Suscripciones", "Ver más tarde", "Listas", "Historial", "Comentarios"];
+      return {
+        shortcuts: ["Suscripciones", "Ver más tarde", "Listas", "Historial"],
+        show: "Mostrar comentarios",
+        hide: "Ocultar comentarios",
+      };
     default:
-      return ["Subscriptions", "Watch later", "Playlists", "History", "Comments"];
+      return {
+        shortcuts: ["Subscriptions", "Watch later", "Playlists", "History"],
+        show: "Show comments",
+        hide: "Hide comments",
+      };
   }
 }
 
@@ -23,7 +35,7 @@ function shortcuts() {
   const nav = document.createElement("nav");
   nav.id = "nd-shortcuts";
   nav.ariaLabel = "YouTube";
-  const names = labels();
+  const names = labels().shortcuts;
   links.forEach(([href, path], index) => {
     const link = document.createElement("a");
     link.href = href;
@@ -43,11 +55,22 @@ function disclosure() {
   const button = document.createElement("button");
   button.type = "button";
   button.id = "nd-comments";
-  button.textContent = labels()[4] ?? "Comments";
+  const { show, hide } = labels();
+  button.textContent = show;
   button.setAttribute("aria-controls", "comments");
   button.ariaExpanded = "false";
+  // YouTube consumes Space on keydown and keyup to toggle playback. Keep
+  // Firefox's native button activation when this disclosure has focus.
+  function keepSpace(event: KeyboardEvent) {
+    if (event.key === " " && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey)
+      event.stopPropagation();
+  }
+  button.addEventListener("keydown", keepSpace);
+  button.addEventListener("keyup", keepSpace);
   button.addEventListener("click", () => {
-    button.ariaExpanded = String(button.ariaExpanded !== "true");
+    const open = button.ariaExpanded !== "true";
+    button.ariaExpanded = String(open);
+    button.textContent = open ? hide : show;
   });
   return button;
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { firefox, until } from "./firefox.mjs";
+import { chooseSetting, firefox, until } from "./firefox.mjs";
 
 const html = await readFile(new URL("fixture.html", import.meta.url), "utf8");
 
@@ -30,8 +30,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
   const visible = (id) =>
     x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
   const toggleSite = () => panel('document.querySelector("#x-enabled").click()');
-  const choose = (key, value) =>
-    panel(`document.querySelector('input[name="${key}"][value="${value}"]').click()`);
+  const choose = (key, value) => panel(chooseSetting(`x-${key}`, value));
   async function expectVisible(id, expected) {
     await until(
       async () => (await visible(id)) === expected,
@@ -79,16 +78,11 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     );
     assert.equal(
       await panel(
-        'Array.from(document.querySelectorAll("#features .row:not([hidden]) input[type=radio]:checked"),el=>el.parentElement.textContent.trim()).join()',
+        'Array.from(document.querySelectorAll("#x-panel select"),el=>el.selectedOptions[0].textContent).join()',
       ),
-      "720,Simple,Hide",
+      "720 px,Simple,Hide",
     );
-    assert.equal(
-      await panel(
-        'document.querySelectorAll("#features .row:not([hidden]) input[type=radio]").length',
-      ),
-      9,
-    );
+    assert.equal(await panel('document.querySelectorAll("#x-panel option").length'), 9);
     assert.equal(await panel('matchMedia("(prefers-color-scheme: light)").matches'), true);
   });
 
@@ -170,15 +164,10 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       "Popup reopened",
     );
     assert.equal(await panel('document.querySelector("#x-enabled").checked'), false);
+    assert.equal(await panel('document.querySelector("#x-counts").value'), "false");
+    assert.equal(await panel('document.querySelector("#x-width").value'), "840");
     assert.equal(
-      await panel('document.querySelector("input[name=counts]:checked").value'),
-      "false",
-    );
-    assert.equal(await panel('document.querySelector("input[name=width]:checked").value'), "840");
-    assert.equal(
-      await panel(
-        'document.querySelectorAll("#features .row:not([hidden]) input[type=radio]:disabled").length',
-      ),
+      await panel('document.querySelectorAll("#x-panel select:disabled option").length'),
       9,
     );
     for (const id of hidden) await expectVisible(id, true);

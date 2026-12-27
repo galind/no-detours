@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import manifest from "../dist/manifest.json" with { type: "json" };
-import { firefox, until } from "./firefox.mjs";
+import { chooseSetting, firefox, until } from "./firefox.mjs";
 
 const html = await readFile(new URL("youtube.html", import.meta.url), "utf8");
 
@@ -246,6 +246,28 @@ test("Signed-out Home, search, watch and Back", { timeout: 30000 }, async (t) =>
     await yt('document.querySelector("#chapters").focus()');
     await key("\uE004");
     assert.equal(await yt("document.activeElement.id"), "nd-comments");
+    const action = () => yt('document.querySelector("#nd-comments").textContent');
+    assert.equal(await action(), "Mostrar comentarios");
+    assert.ok(await yt('document.querySelector("#nd-comments").offsetHeight >= 44'));
+    await key("\uE007");
+    assert.equal(await action(), "Ocultar comentarios");
+    assert.equal(await yt("document.activeElement.id"), "nd-comments");
+    // The watch page consumes Space on both edges for its playback shortcut.
+    await yt(`window.playerKeys = [];
+      for (const type of ["keydown","keyup"]) document.addEventListener(type, event => {
+        if (event.key === " ") {
+          event.preventDefault();
+          window.playerKeys.push(type);
+        }
+      });`);
+    await key(" ");
+    assert.equal(await yt("window.playerKeys.length"), 0);
+    await shown(false, "comments");
+    assert.equal(await action(), "Mostrar comentarios");
+    await yt('document.querySelector("#chapters").focus()');
+    await key(" ");
+    assert.equal(await yt("window.playerKeys.join()"), "keydown,keyup");
+    await key("\uE004");
     await key("\uE007");
     await shown(true, "comments");
     await yt(`document.querySelector("#editor").focus();
@@ -472,6 +494,15 @@ test("Lazy mounts and recycled controls follow the current route", {
   await shown(true, "comments");
   await yt('go("/watch?v=second")');
   await shown(false, "comments");
+  for (const [language, show, hide] of [
+    ["ca", "Mostra els comentaris", "Amaga els comentaris"],
+    ["en", "Show comments", "Hide comments"],
+  ]) {
+    await yt(`document.documentElement.lang="${language}";go("/watch?v=${language}")`);
+    assert.equal(await yt('document.querySelector("#nd-comments").textContent'), show);
+    await yt('document.querySelector("#nd-comments").click()');
+    assert.equal(await yt('document.querySelector("#nd-comments").textContent'), hide);
+  }
   await yt('go("/watch?v=second&lc=example")');
   await shown(true, "comments");
   await yt(
@@ -550,16 +581,21 @@ test("Independent popup switches, persistence and dark appearance", {
   );
   await openPopup();
   await active();
+  const current = () => panel('document.querySelector("[aria-current=page]")?.id');
+  assert.equal(await current(), "youtube");
   await select("info");
   assert.equal(await panel('document.getElementById("youtube-info").checkVisibility()'), true);
   await select("back");
   assert.equal(await panel("document.activeElement.id"), "info");
   await select("x");
+  assert.equal(await current(), "youtube");
   assert.equal(await panel('document.querySelector("#x-enabled").checked'), false);
   assert.equal(await panel('document.querySelector("#youtube-enabled").checked'), true);
-  assert.equal(await panel('document.querySelector("#features").checkVisibility()'), true);
-  await select("youtube");
-  assert.equal(await panel('document.querySelector("#watch").checkVisibility()'), true);
+  assert.equal(await panel('document.querySelector("#x-panel fieldset").checkVisibility()'), true);
+  assert.equal(
+    await panel('document.querySelector("#youtube-foldComments").checkVisibility()'),
+    true,
+  );
   await load("/watch?v=one");
   await shown(false, "editor");
   await yt(
@@ -569,7 +605,7 @@ test("Independent popup switches, persistence and dark appearance", {
     await yt('getComputedStyle(document.querySelector("#nd-comments")).color'),
     "rgb(241, 241, 241)",
   );
-  await panel('document.querySelector("input[name=foldComments][value=false]").click()');
+  await panel(chooseSetting("youtube-foldComments", false));
   await until(() => yt('document.querySelector("#editor").checkVisibility()'), "Comments open");
   await shown(false, "related");
   await select("youtube-enabled");
@@ -584,10 +620,7 @@ test("Independent popup switches, persistence and dark appearance", {
   await active();
   await shown(true, "feed");
   assert.equal(await panel('document.querySelector("#youtube-enabled").checked'), false);
-  assert.equal(
-    await panel('document.querySelector("input[name=foldComments]:checked").value'),
-    "false",
-  );
+  assert.equal(await panel('document.querySelector("#youtube-foldComments").value'), "false");
   await select("youtube-enabled");
   await until(() => yt('!!document.querySelector("#nd-shortcuts")'), "Home restored");
   await select("youtube-enabled");
@@ -637,8 +670,7 @@ test("YouTube hides only action counts and preserves an open thread and active e
     document.querySelector("#likes").textContent = "124"`);
   await shown(true, "icon", "like", "vote", "label", "share", "views", "editor");
   await shown(false, "likes");
-  const counts = (hide) =>
-    panel(`document.querySelector('input[name="counts"][value="${hide}"]').click()`);
+  const counts = (hide) => panel(chooseSetting("youtube-counts", hide));
   await counts(false);
   await until(() => yt('document.querySelector("#likes").checkVisibility()'), "Show video likes");
   await shown(true, "vote-count-middle", "editor");

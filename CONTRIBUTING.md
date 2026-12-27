@@ -6,7 +6,7 @@ Start with the [development setup](README.md#development). Keep changes small an
 
 Keep Home and distraction filters automatic. On X and Instagram, use each site’s Following feed when available. YouTube Home keeps search and library links because visitors can search without signing in or subscribing. Keep explicit destinations, native ordering, drafts and keyboard focus intact.
 
-- Reuse the same popup row when a choice has the same effect. Store it separately for each site. Each switch works independently of the expanded row. Turning a site off dims its saved options. Flag missing host access on the row and show permission instructions when expanded.
+- Reuse the same popup row when a choice has the same effect. Store it separately for each site. Keep each switch independent of the open sections. Turning a site off dims its saved options. Flag missing host access on the row and show recovery steps when selected.
 - Feed width applies to a single reading column. Keep the 720 px default and offer each site’s native width. YouTube needs room for its player, playlists and chat. Let it size those surfaces.
 - The **Engagement counts** setting covers numbers alongside actions. Keep the buttons usable and preserve accessible names. If a number is itself a control, retain its target and reveal it on hover and focus. Leave titles, dates, view metadata and profile statistics alone.
 - Hide a duplicate chat launcher only while an alternative link is usable. Check a collapsed sidebar, an open conversation and a focused launcher.
@@ -20,9 +20,9 @@ Run `npm run check` and `npx --yes web-ext@10.10.0 lint --source-dir=dist --warn
 
 CI runs the local fixtures on the oldest supported desktop Firefox (140.0) and the current release. The current release job also validates the package and checks that rebuilding in another time zone produces the same ZIP.
 
-Use headless Firefox for development. Each run starts a separate process with a disposable profile. Local tests add a loopback host match in a copy of the build and open the popup document in its own tab. Firefox needs WebDriver access to that extension page, so the runner sets `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS` only for those processes. Keep test permissions and fixture code out of the shipping package.
+Use headless Firefox for development. Each run starts a separate process with a disposable profile. Local tests add a loopback host match in a copy of the build and open the popup document in its own tab. The sizing test opens the toolbar popup from that tab to check Firefox’s automatic resizing. Firefox needs WebDriver access to the extension page, so the runner sets `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS` only for those processes. Keep test permissions and fixture code out of the shipping package.
 
-`npm run preview` builds the extension and saves the collapsed overview and each expanded site, plus the corresponding info views, in both themes as PNGs in `artifacts/`. For popup changes, review all sixteen views. Check that all three switches stay visible and the footer follows the last row. Refresh the eight screenshots for the README and pull request with `cp artifacts/popup-{light,dark}{,-overview,-youtube,-instagram}.png docs/` in Bash or Zsh.
+`npm run preview` builds the extension and saves the overview and each site’s settings, plus the corresponding Help views, in both themes as PNGs in `artifacts/`. For popup changes, review all sixteen views. Check that you can open any combination of sites, each switch stays usable and the source and release links appear in Help. Refresh the eight screenshots for the README and pull request with `cp artifacts/popup-{light,dark}{,-overview,-youtube,-instagram}.png docs/` in Bash or Zsh.
 
 For a layout check, `npm run preview -- --live` also installs the unchanged build in a fresh headless profile and visits [Firefox on X](https://x.com/Firefox) signed out. It measures the reading area and saves screenshots at five viewport widths from 390 to 1440 pixels. This check depends on public posts being available, so it stays out of CI.
 
@@ -47,7 +47,7 @@ For each site, change **Engagement counts** in an open tab and verify that the o
 - Compare Home, search, watch and Back with the YouTube switch on and off. Check a narrow window, both themes, the search shortcut and keyboard navigation. Visit Subscriptions, Watch later, History and a channel. Open a Short directly.
 - Switch YouTube’s theme independently of Firefox. Check the Home shortcut labels, icons, focus rings and Comments button. On Subscriptions, check that Latest and All subscriptions remain visible when “Most relevant” disappears. Resize the window and toggle the guide. Check the order of the uploads and load another batch.
 - Play a standalone video to the end. With autoplay already on, check that Cancel dismisses the countdown without changing the saved switch. Verify Next and Replay. Then check an explicit playlist, a queue and a live stream with chat.
-- Try captions, chapters, the transcript, theater mode, fullscreen and picture-in-picture. Open folded comments with Tab and Enter and check a direct comment link. Leave the comment editor focused during a layout update.
+- Try captions, chapters, the transcript, theater mode, fullscreen and picture-in-picture. Focus **Show comments** with Tab, then open and close the thread with Enter and Space. Check that playback stays unchanged and try a direct comment link. Leave the comment editor focused during a layout update.
 - On an upgrade from 0.1.0, verify that X retains its settings. Check the YouTube access message with the host permission off and reload YouTube after granting access.
 
 ### Instagram
