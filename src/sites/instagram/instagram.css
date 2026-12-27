@@ -121,7 +121,7 @@
 
       /* Photos and videos use a percentage spacer. A carousel measures a
          separate aspect-ratio box beside its scrollport. Widen their parents
-         so Instagram recalculates slide widths and offsets together. */
+         so Instagram recalculates the slide offsets. */
       &
         div:is(
           :has(
@@ -148,6 +148,16 @@
         max-width: 100% !important;
         height: auto !important;
         max-height: none !important;
+      }
+
+      /* Following can keep a 470px cap inside each translated slide. Size
+         those wrappers against the scrollport, since the list is only 1px wide. */
+      & [role="presentation"]:has(ul > li[style*="translateX"]) {
+        container-type: inline-size;
+
+        & ul > li[style*="translateX"] > div[style*="470px"] {
+          width: 100cqi !important;
+        }
       }
     }
 

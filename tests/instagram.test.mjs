@@ -323,6 +323,10 @@ test("Instagram media fills the inside of wide posts without shifting slides or 
     assert.equal(await ig('rect("avatar").width'), 32);
     assert.equal(await ig('rect("viewport").width'), width - 2);
     assert.ok(await ig('Math.abs(rect("viewport").height - rect("album-photo").height) < 1'));
+    assert.equal(await ig('rect("extent").width'), 1);
+    assert.equal(await ig('rect("album-video").width'), width - 2);
+    assert.ok(await ig('rect("album-video").right === rect("album-photo").left'));
+    assert.equal(await ig('document.querySelector("#viewport").scrollWidth'), 2 * (width - 2));
     assert.equal(await ig('document.querySelector("#viewport").scrollLeft'), width - 2);
   };
   await check(840);

@@ -93,6 +93,7 @@
       overflow: hidden;
     }
     #viewport ul {
+      position: relative;
       margin: 0;
       padding: 0;
       width: 1px;
@@ -102,6 +103,7 @@
     #viewport li {
       position: absolute;
       top: 0;
+      height: 100%;
     }
     .media button {
       position: absolute;
@@ -268,11 +270,22 @@
                 <div>
                   <div id="viewport" role="presentation">
                     <ul>
-                      <li><div style="width: 468px;"></div></li>
-                      <li style="transform: translateX(468px);">
+                      <li id="extent" style="width: 1px;"></li>
+                      <li style="transform: translateX(0px);">
                         <div style="width: 468px;">
                           <div class="ratio" style="padding-bottom: 66.6667%;">
-                            <img id="album-photo" alt="Slide two">
+                            <video id="album-video" muted playsinline></video>
+                          </div>
+                        </div>
+                      </li>
+                      <li style="transform: translateX(468px);">
+                        <div
+                          style="display: flex; align-items: center; justify-content: center; height: 100%; width: calc(-2px + min(470px, 100vw));"
+                        >
+                          <div style="max-height: 100%; max-width: 100%; width: 100%;">
+                            <div class="ratio" style="padding-bottom: 66.6667%;">
+                              <img id="album-photo" alt="Slide two">
+                            </div>
                           </div>
                         </div>
                       </li>
@@ -287,18 +300,18 @@
       </article>
     </template>
     <script>
-    // Instagram measures a separate sizing element, then positions the slides in pixels.
+    // Instagram updates the offsets even when a slide keeps its original inline width.
     window.addMedia = () => {
       document
         .querySelector("#posts")
         .append(document.querySelector("#media-posts").content.cloneNode(true));
       const viewport = document.querySelector("#viewport");
+      const [extent, first, second] = viewport.querySelectorAll("li");
       new ResizeObserver(([entry]) => {
         const width = Math.round(entry.contentRect.width);
-        for (const [index, slide] of viewport.querySelectorAll("li").entries()) {
-          slide.style.transform = `translateX(${index * width}px)`;
-          slide.firstElementChild.style.width = `${width}px`;
-        }
+        extent.style.transform = `translateX(${2 * width - 1}px)`;
+        first.firstElementChild.style.width = `${width}px`;
+        second.style.transform = `translateX(${width}px)`;
         viewport.scrollLeft = width;
       }).observe(document.querySelector("#sizer"));
     };
