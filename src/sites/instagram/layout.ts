@@ -134,6 +134,9 @@ function duplicateMessages() {
     const icon = button.querySelector("svg[aria-label]");
     if (messages.test(label(button)) || (icon && messages.test(icon.ariaLabel ?? ""))) {
       const launcher = floatingLauncher(button);
+      // Firefox can retain the active element without matching :focus-within
+      // in an inactive window. Recheck when the window regains focus.
+      if (!document.hasFocus() && launcher?.contains(document.activeElement)) return;
       if (launcher) return launcher;
     }
   }

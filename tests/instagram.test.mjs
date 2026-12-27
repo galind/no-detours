@@ -322,7 +322,8 @@ test("Instagram keeps active tabs, conversations and the only Messages link visi
     "Sidebar collapsed",
   );
   await ig(`const chats = document.querySelector("#avatars button");
-    chats.focus(); document.querySelector("nav").style.display = ""`);
+    chats.focus(); document.querySelector("nav").style.display = "";
+    chats.ariaExpanded="false"`);
   await shown(true, "launcher", "avatars", "messages");
   assert.equal(await ig("document.activeElement === chats"), true);
   await ig('chats.ariaExpanded="true"; chats.blur()');

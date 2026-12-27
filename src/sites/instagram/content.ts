@@ -75,6 +75,7 @@ watchSettings(({ enabled, width }) => {
   window.addEventListener("click", openHome, { capture: true, signal });
   window.addEventListener("popstate", navigate, { signal });
   window.addEventListener("pageshow", navigate, { signal });
+  window.addEventListener("focus", updateLayout, { signal });
   window.addEventListener("resize", updateLayout, { signal });
   window.navigation?.addEventListener("currententrychange", navigate, { signal });
   navigate();
