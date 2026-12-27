@@ -6,15 +6,30 @@ import { firefox, until } from "./firefox.mjs";
 const html = await readFile(new URL("instagram.html", import.meta.url), "utf8");
 
 async function instagram(t) {
-  const { page, popup, openPopup, evaluate, navigate, origin, press, send } = await firefox(
-    t,
-    html,
-    {
-      site: "instagram",
-    },
-  );
+  const {
+    page,
+    popup,
+    openPopup: reloadPopup,
+    evaluate,
+    navigate,
+    origin,
+    press,
+    send,
+  } = await firefox(t, html, {
+    site: "instagram",
+  });
   const ig = (expr) => evaluate(page, expr);
   const panel = (expr) => evaluate(popup, expr);
+  const openPopup = async (site = "instagram") => {
+    await reloadPopup();
+    // Firefox can restore checked radio buttons before the popup loads the active site.
+    await until(
+      () =>
+        panel(`document.querySelector("#${site}")?.ariaPressed === "true" &&
+        !!document.querySelector("#enabled:enabled")`),
+      `Ready for ${site} settings`,
+    );
+  };
   const ready = () =>
     until(
       () =>
@@ -162,14 +177,7 @@ test("Instagram switch persists, restores the page and stays independent", {
     await instagram(t);
   await load("/?variant=following");
   const select = (id) => panel(`document.getElementById("${id}").click()`);
-  const active = async () => {
-    await openPopup();
-    await until(
-      () => panel('document.querySelector("#instagram")?.ariaPressed === "true"'),
-      "Active Instagram tab",
-    );
-  };
-  await active();
+  await openPopup();
   assert.equal(await panel('document.querySelector("#state").textContent'), "On for Instagram");
   await select("info");
   assert.equal(await panel('document.querySelector("#instagram-info").checkVisibility()'), true);
@@ -182,7 +190,7 @@ test("Instagram switch persists, restores the page and stays independent", {
   await shown(true, "stories", "explore", "reels", "people", "ad", "suggestion");
   await navigate(page, `${origin}/`);
   await ig("signIn()");
-  await active();
+  await openPopup();
   assert.equal(await ig("location.search"), "");
   assert.equal(await panel('document.querySelector("#enabled").checked'), false);
   for (const site of ["x", "youtube"]) {
@@ -198,16 +206,10 @@ test("Instagram switch persists, restores the page and stays independent", {
   await shown(false, "ad", "reels");
   for (const path of ["/p/abc/embed/", "/reel/abc/embed", "/p/abc/embed/captioned/"]) {
     await navigate(page, origin + path);
-    await activeSiteFallback();
+    await openPopup("x");
+    assert.equal(await panel('document.querySelector("#state").textContent'), "On for X");
     await shown(true, "reels", "explore", "ad");
     assert.equal(await ig('document.documentElement.hasAttribute("data-nd-instagram")'), false);
-  }
-  async function activeSiteFallback() {
-    await openPopup();
-    await until(
-      () => panel('document.querySelector("#state")?.textContent === "On for X"'),
-      "No script in embedded posts",
-    );
   }
 });
 
@@ -245,10 +247,6 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
   await shown(false, "account", "for-you", "launcher", "avatars");
   await shown(true, "messages", "unrelated", "following", "next");
   await openPopup();
-  await until(
-    () => panel('document.querySelector("#instagram")?.ariaPressed === "true"'),
-    "Instagram panel",
-  );
   const selected = () => panel('document.querySelector("[name=feedWidth]:checked")?.value');
   assert.equal(await selected(), "720");
   await panel('browser.storage.local.set({"x.width":960,"instagram.width":999})');
