@@ -22,11 +22,12 @@ async function instagram(t) {
   const panel = (expr) => evaluate(popup, expr);
   const openPopup = async (site = "instagram") => {
     await reloadPopup();
-    // Firefox can restore checked radio buttons before the popup loads the active site.
+    // Firefox can restore both checked and disabled states while the popup is still loading.
     await until(
       () =>
-        panel(`document.querySelector("#${site}")?.ariaPressed === "true" &&
-        !!document.querySelector("#enabled:enabled")`),
+        panel(`document.querySelector("#state")?.textContent !== "Loading…" &&
+          document.querySelector("#${site}")?.ariaPressed === "true" &&
+          !!document.querySelector("#enabled:enabled")`),
       `Ready for ${site} settings`,
     );
   };
