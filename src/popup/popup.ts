@@ -1,3 +1,4 @@
+import * as instagram from "../sites/instagram/settings";
 import * as x from "../sites/x/settings";
 import * as youtube from "../sites/youtube/settings";
 
@@ -37,42 +38,75 @@ document.addEventListener("keydown", (event) => {
 
 const features = element<HTMLFieldSetElement>("#features");
 const watch = element<HTMLFieldSetElement>("#watch");
+const feed = element<HTMLFieldSetElement>("#feed");
 const state = element("#state");
 const error = element('[role="alert"]');
 const master = element<HTMLInputElement>("#enabled");
 master.role = "switch";
-const saved = { x: x.defaults, youtube: youtube.defaults };
-type Site = keyof typeof saved;
+
+function sitePanel<T extends { enabled: boolean }>(
+  name: string,
+  host: string,
+  store: {
+    defaults: T;
+    save(key: "enabled", value: boolean): Promise<void>;
+    watchSettings(apply: (values: T) => void): Promise<void>;
+  },
+) {
+  return {
+    name,
+    host,
+    allowed: false,
+    saved: store.defaults,
+    save: store.save,
+    async load() {
+      this.allowed = await browser.permissions.contains({ origins: [`https://${host}/*`] });
+      await store.watchSettings((values) => {
+        this.saved = values;
+        if (ready) render();
+      });
+    },
+  };
+}
+
+const sites = {
+  x: sitePanel("X", "x.com", x),
+  youtube: sitePanel("YouTube", "www.youtube.com", youtube),
+  instagram: sitePanel("Instagram", "www.instagram.com", instagram),
+};
+type Site = keyof typeof sites;
+const ids = Object.keys(sites) as Site[];
 let site: Site = "x";
 let ready = false;
-let access = true;
 
 function render() {
-  const onYouTube = site === "youtube";
-  const needsAccess = onYouTube && !access;
-  const name = onYouTube ? "YouTube" : "X";
-  for (const id of ["x", "youtube"]) {
+  const { name, host, allowed, saved } = sites[site];
+  for (const id of ids) {
     element(`#${id}`).ariaPressed = String(site === id);
     element(`#${id}-info`).hidden = site !== id;
   }
   const topic = `What changes on ${name}`;
   element("#heading").textContent = topic;
   info.ariaLabel = info.title = topic;
-  features.hidden = onYouTube;
-  watch.hidden = !onYouTube;
-  element("#access").hidden = !needsAccess;
-  const enabled = saved[site].enabled;
-  master.disabled = !ready || needsAccess;
+  features.hidden = site !== "x";
+  watch.hidden = site !== "youtube";
+  feed.hidden = site !== "instagram" || !allowed;
+  const access = element("#access");
+  access.hidden = allowed;
+  access.textContent = `Open about:addons in Firefox. Under No Detours → Permissions, allow ${host} and reload ${name}.`;
+  const { enabled } = saved;
+  master.disabled = !ready || !allowed;
   master.checked = enabled && !master.disabled;
   master.ariaLabel = `Enable No Detours on ${name}`;
-  state.textContent = needsAccess ? "Access needed" : `${enabled ? "On" : "Off"} for ${name}`;
-  features.disabled = !ready || !saved.x.enabled;
-  watch.disabled = !ready || !access || !saved.youtube.enabled;
+  state.textContent = allowed ? `${enabled ? "On" : "Off"} for ${name}` : "Access needed";
+  features.disabled = !ready || !sites.x.allowed || !sites.x.saved.enabled;
+  watch.disabled = !ready || !sites.youtube.allowed || !sites.youtube.saved.enabled;
+  feed.disabled = !ready || !sites.instagram.allowed || !sites.instagram.saved.enabled;
   for (const input of settings.querySelectorAll<HTMLInputElement>("input[type=radio]")) {
-    const value =
-      input.name === "foldComments"
-        ? saved.youtube.foldComments
-        : saved.x[input.name as keyof typeof saved.x];
+    let value: string | number | boolean;
+    if (input.name === "feedWidth") value = sites.instagram.saved.width;
+    else if (input.name === "foldComments") value = sites.youtube.saved.foldComments;
+    else value = sites.x.saved[input.name as keyof typeof sites.x.saved];
     input.checked = String(value) === input.value;
   }
 }
@@ -82,7 +116,7 @@ function showError(message: string) {
   error.hidden = false;
 }
 
-for (const id of ["x", "youtube"] as const) {
+for (const id of ids) {
   element(`#${id}`).addEventListener("click", () => {
     site = id;
     render();
@@ -95,11 +129,13 @@ settings.addEventListener("change", async (event) => {
   error.hidden = true;
   try {
     if (input === master) {
-      await (site === "x"
-        ? x.save("enabled", input.checked)
-        : youtube.save("enabled", input.checked));
+      await sites[site].save("enabled", input.checked);
     } else if (input.name === "foldComments") {
       await youtube.save("foldComments", input.value === "true");
+    } else if (input.name === "feedWidth") {
+      const width = Number(input.value);
+      if (!instagram.isWidth(width)) throw new Error("Invalid feed width");
+      await instagram.save("width", width);
     } else if (input.name === "width") {
       const width = Number(input.value);
       if (!x.isWidth(width)) throw new Error("Invalid timeline width");
@@ -119,26 +155,13 @@ settings.addEventListener("change", async (event) => {
 // Asking the active tab for its site needs neither the tabs permission nor its URL.
 async function activeSite(): Promise<Site> {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  if (tab?.id && (await browser.tabs.sendMessage(tab.id, "active-site")) === "youtube")
-    return "youtube";
-  return "x";
+  const active = tab?.id && (await browser.tabs.sendMessage(tab.id, "active-site"));
+  return ids.find((id) => id === active) ?? "x";
 }
 
-Promise.all([
-  activeSite().catch(() => "x" as const),
-  browser.permissions.contains({ origins: ["https://www.youtube.com/*"] }),
-  x.watchSettings((values) => {
-    saved.x = values;
-    if (ready) render();
-  }),
-  youtube.watchSettings((values) => {
-    saved.youtube = values;
-    if (ready) render();
-  }),
-])
-  .then(([active, allowed]) => {
+Promise.all([activeSite().catch(() => "x" as const), ...ids.map((id) => sites[id].load())])
+  .then(([active]) => {
     site = active;
-    access = allowed;
     ready = true;
     render();
   })

@@ -58,6 +58,20 @@
                 />
               </svg>
             </button>
+            <button
+              type="button"
+              id="instagram"
+              title="Instagram"
+              aria-label="Instagram"
+              aria-pressed="false"
+              aria-controls="feed"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20">
+                <rect x="1.75" y="1.75" width="16.5" height="16.5" rx="4.8" />
+                <circle cx="10" cy="10" r="3.9" />
+                <circle cx="14.95" cy="5.05" r="1.05" fill="currentColor" stroke="none" />
+              </svg>
+            </button>
           </fieldset>
           <label id="site">
             <span id="state">Loading…</span>
@@ -115,10 +129,18 @@
             </fieldset>
           </div>
         </fieldset>
-        <p id="access" hidden>
-          Open about:addons in Firefox. Under No Detours → Permissions, allow www.youtube.com and
-          reload YouTube.
-        </p>
+        <fieldset id="feed" class="options" aria-label="Instagram appearance" hidden disabled>
+          <div class="row">
+            <span id="feed-width">Feed (px)</span>
+            <fieldset aria-labelledby="feed-width">
+              <label><input type="radio" name="feedWidth" value="470"><span>470</span></label>
+              <label><input type="radio" name="feedWidth" value="600"><span>600</span></label>
+              <label><input type="radio" name="feedWidth" value="720"><span>720</span></label>
+              <label><input type="radio" name="feedWidth" value="840"><span>840</span></label>
+            </fieldset>
+          </div>
+        </fieldset>
+        <p id="access" hidden></p>
       </section>
       <section id="details" aria-labelledby="heading" hidden>
         <h2 id="heading">What changes on X</h2>
@@ -155,6 +177,23 @@
           <p>
             Choose Folded to show a Comments button below the video. Direct links still open the
             thread.
+          </p>
+        </div>
+        <div id="instagram-info" hidden>
+          <h3>Following</h3>
+          <p>
+            Home opens on Following when available. No Detours hides For you, Stories, recognizable
+            ads and suggestions.
+          </p>
+          <h3>Feed width</h3>
+          <p>
+            Desktop posts take the center of the page without the account sidebar. Choose 470 px for
+            Instagram’s usual width. Wider columns shrink to fit.
+          </p>
+          <h3>Messages and navigation</h3>
+          <p>
+            Messages stays in the navigation. No Detours hides the duplicate floating button and the
+            Explore and Reels shortcuts. Shared links still open.
           </p>
         </div>
       </section>

@@ -1,0 +1,170 @@
+/* Target the global navigation, never the profile tabs, shared links or individual clips.
+   Some narrow layouts use the Explore address for Search. */
+[data-nd-instagram]
+  a:is([href="/reels/"], [href="/reels"], [href="/explore/"], [href="/explore"]):is(
+    nav a,
+    [role="navigation"] a,
+    :has(svg[aria-label]):not(main *, [role="main"] *)
+  ):not(
+    article *,
+    [role="article"] *,
+    dialog *,
+    [role="dialog"] *,
+    [aria-label="Search" i],
+    [aria-label="Buscar" i],
+    [aria-label="Cerca" i],
+    :has(svg:is([aria-label="Search" i], [aria-label="Buscar" i], [aria-label="Cerca" i]))
+  ) {
+  display: none !important;
+}
+
+[data-nd-instagram="home"] :is(main, [role="main"]) {
+  &
+    :is(article, [role="article"])[data-nd-instagram-skip]:not(
+      :focus-within,
+      dialog *,
+      [role="dialog"] *
+    ),
+  &
+    :is(
+      [data-pagelet="story_tray"],
+      [role="menu"]:has([role="menuitem"] canvas),
+      ul:has(> li a[href^="/stories/"]),
+      :is(div, section, ul):is(
+        [aria-label="Stories" i],
+        [aria-label="Historias" i],
+        [aria-label="Històries" i]
+      )
+    ):not(article *, [role="article"] *, dialog *, [role="dialog"] *) {
+    display: none !important;
+  }
+
+  /* When there is no separate account rail, hide just the suggestions group. */
+  &
+    :is(section, aside, div):has(> :first-child a[href="/explore/people/"]):has(
+      > :nth-child(2) :is(button, [role="button"])
+    ):not(
+      article *,
+      dialog *,
+      [role="dialog"] *,
+      :has(article, [role="article"], input, nav, [role="navigation"])
+    ) {
+    display: none !important;
+  }
+}
+
+[data-nd-instagram="home"] :is([data-nd-ig-for-you], [data-nd-ig-launcher]):not(:focus-within) {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  [data-nd-instagram-width="470"] {
+    --nd-ig-width: 470px;
+  }
+  [data-nd-instagram-width="600"] {
+    --nd-ig-width: 600px;
+  }
+  [data-nd-instagram-width="720"] {
+    --nd-ig-width: 720px;
+  }
+  [data-nd-instagram-width="840"] {
+    --nd-ig-width: 840px;
+  }
+
+  [data-nd-instagram="home"]
+    :is(main, [role="main"]):has(:is(article, [role="article"]):not(dialog *, [role="dialog"] *)) {
+    --nd-ig-column: min(var(--nd-ig-width), calc(100vw - var(--nav-narrow-width, 72px) - 48px));
+
+    & [data-nd-ig-rail]:not(:focus-within) {
+      display: none !important;
+    }
+
+    /* The tab strip and the stack below it can each cap their own width.
+       Follow the wrappers down to the posts, leaving the multi-column row alone. */
+    &
+      :is(div, section):has(
+        :is(article, [role="article"]):not(
+          dialog *,
+          [role="dialog"] *,
+          article *,
+          [role="article"] *
+        )
+      ):not(:has([data-nd-ig-rail], > aside, > [role="complementary"])) {
+      --feed-width: var(--nd-ig-column) !important;
+      --feed-width-story: var(--nd-ig-column);
+      --feed-width-wide-story: var(--nd-ig-column);
+      box-sizing: border-box !important;
+      width: 100% !important;
+      max-width: var(--nd-ig-column) !important;
+      margin-inline: auto !important;
+    }
+
+    /* Widen the post body separately from the media inside it. */
+    &
+      :is(article, [role="article"]):not(
+        dialog *,
+        [role="dialog"] *,
+        article *,
+        [role="article"] *
+      ) {
+      &,
+      :is(&, & > div:only-child)
+        > div:is(:only-child, [style*="width: 470px"], [style*="width:470px"]):not(
+          [role="button"],
+          [style*="transform"]
+        ) {
+        --feed-width: var(--nd-ig-column) !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: var(--nd-ig-column) !important;
+      }
+
+      /* Photos and videos use a percentage spacer. A carousel measures a
+         separate aspect-ratio box beside its scrollport. Widen their parents
+         so Instagram recalculates the slide offsets. */
+      &
+        div:is(
+          :has(
+            :is([style*="padding-bottom:"][style*="%"], [style*="aspect-ratio:"]):not(
+                :is(article, [role="article"]) :is(ul, [role="list"]) *
+              )
+              :is(img, video),
+            [style*="aspect-ratio:"] ~ div :is(img, video)
+          ),
+          :is([style*="aspect-ratio:"], [style*="width: 468px"], [style*="width:468px"]):has(
+            img,
+            video
+          )
+        ):not(
+          & ul *,
+          & [role="list"] *,
+          [style*="transform"],
+          header *,
+          dialog *,
+          [role="dialog"] *
+        ) {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+      }
+
+      /* Following can keep a 470px cap inside each translated slide. Size
+         those wrappers against the scrollport, since the list is only 1px wide. */
+      & [role="presentation"]:has(ul > li[style*="translateX"]) {
+        container-type: inline-size;
+
+        & ul > li[style*="translateX"] > div[style*="470px"] {
+          width: 100cqi !important;
+        }
+      }
+    }
+
+    & :has(> [data-nd-ig-rail]:not(:focus-within)) {
+      --feed-sidebar-width: 0px;
+      --feed-sidebar-padding-familiar: 0px;
+      justify-content: center !important;
+    }
+  }
+}

@@ -23,8 +23,8 @@ for (const dark of [false, true]) {
     );
     await panel('document.fonts.ready.then(()=>document.querySelector("img").decode())');
     const width = await panel("document.body.offsetWidth");
-    for (const site of ["x", "youtube"]) {
-      const prefix = site === "x" ? name : `${name}-youtube`;
+    for (const site of ["x", "youtube", "instagram"]) {
+      const prefix = site === "x" ? name : `${name}-${site}`;
       await panel(`document.activeElement.blur(); document.getElementById("${site}").click()`);
       for (const info of [false, true]) {
         if (info) await panel('document.querySelector("#info").click()');
@@ -70,6 +70,31 @@ if (process.argv.includes("--live")) {
       );
       assert.ok(width < 720 ? reading <= width : reading > 600, `Unexpected width at ${width}px`);
     }
+  });
+}
+
+if (process.argv.includes("--instagram")) {
+  test("Public Instagram sign-in and profile", { timeout: 45000 }, async (t) => {
+    const { page, evaluate, navigate } = await firefox(t);
+    const ig = (expression) => evaluate(page, expression);
+    await navigate(page, "https://www.instagram.com/");
+    await until(
+      () => ig("document.querySelector('input[type=\"password\"]')?.checkVisibility()"),
+      "Instagram sign-in form",
+    );
+    assert.equal(await ig("document.documentElement.dataset.ndInstagram"), "home");
+    assert.equal(await ig('new URLSearchParams(location.search).has("variant")'), false);
+
+    await navigate(page, "https://www.instagram.com/instagram/");
+    await until(
+      () =>
+        ig(
+          `document.querySelector('main a[href^="/instagram/reel/"], main a[href^="/instagram/p/"]')?.checkVisibility()`,
+        ),
+      "Instagram profile posts",
+    );
+    assert.equal(await ig("document.documentElement.dataset.ndInstagram"), "browse");
+    assert.ok(await ig(`document.querySelector('a[href*="/accounts/login"]')?.checkVisibility()`));
   });
 }
 

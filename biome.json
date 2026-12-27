@@ -7,7 +7,11 @@
   "linter": { "rules": { "preset": "recommended" } },
   "overrides": [
     {
-      "includes": ["src/sites/x/x.css", "src/sites/youtube/youtube.css"],
+      "includes": [
+        "src/sites/instagram/instagram.css",
+        "src/sites/x/x.css",
+        "src/sites/youtube/youtube.css"
+      ],
       "linter": {
         "rules": {
           "complexity": { "noImportantStyles": "off" },

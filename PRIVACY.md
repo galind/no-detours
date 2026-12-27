@@ -14,9 +14,13 @@ On HTTPS pages at x.com, the extension uses the current page path and rendered i
 
 The extension activates X’s own controls. X may make requests and remember selections just as it does when you use those controls yourself. X’s own data practices still apply.
 
+## Access to Instagram
+
+On HTTPS pages at www.instagram.com, No Detours checks the current page address, navigation controls and Home post header labels. It can open Instagram’s own Following address when you visit Home. Instagram handles that page load, feed order and interactions. No Detours does not read message or caption text, collect a following list or store page addresses.
+
 ## Local preferences
 
-The storage permission saves only site switches and appearance preferences, including X’s timeline width, in Firefox’s local extension storage. No Detours does not sync them. Each site switch preserves your individual preferences. The popup asks the active tab whether the YouTube script is present so it can select the right settings. It does not store the site or tab address. Removing the extension normally clears its local storage.
+The storage permission saves only site switches and appearance preferences, including separate widths for X and Instagram, in Firefox’s local extension storage. No Detours does not sync them. Each site switch preserves your individual preferences. The popup asks the active tab whether the YouTube or Instagram script is present so it can select the right settings. It does not store the site or tab address. Removing the extension normally clears its local storage.
 
 ## Popup links
 

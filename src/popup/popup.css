@@ -127,6 +127,11 @@ footer svg {
   height: 21px;
 }
 
+#instagram svg {
+  width: 20px;
+  height: 20px;
+}
+
 .toolbar,
 #sites,
 #sites button,
@@ -147,11 +152,9 @@ footer {
 
 .toolbar {
   border-bottom: 1px solid var(--rule);
-  flex-wrap: wrap;
 }
 
 #sites {
-  gap: 6px;
   flex: none;
 }
 
@@ -176,6 +179,7 @@ footer {
   min-height: 48px;
   font-size: 12.5px;
   font-weight: 500;
+  text-align: end;
   color: var(--muted);
 }
 
@@ -294,7 +298,10 @@ p {
   text-wrap: pretty;
 }
 
-#access,
+#access {
+  padding-block: 13px;
+}
+
 [role="alert"] {
   margin-bottom: 14px;
 }
@@ -357,6 +364,10 @@ strong {
   .row label span {
     padding-inline: 5px;
   }
+
+  #sites button {
+    width: 38px;
+  }
 }
 
 @media (min-width: 306px) {
@@ -370,6 +381,14 @@ strong {
 }
 
 @media (max-width: 305px) {
+  .toolbar {
+    gap: 4px;
+  }
+
+  #sites button {
+    width: 33px;
+  }
+
   #site {
     gap: 6px;
     font-size: 12px;
@@ -380,6 +399,12 @@ strong {
     align-items: stretch;
     gap: 4px;
     padding-block: 4px;
+  }
+}
+
+@media (max-width: 259px) {
+  .toolbar {
+    flex-wrap: wrap;
   }
 }
 

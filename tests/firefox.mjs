@@ -35,7 +35,7 @@ async function fixture(t, temp, html, background, site) {
   if (script.exclude_matches) {
     script.exclude_matches.push(
       ...script.exclude_matches.map((pattern) =>
-        pattern.replace("https://www.youtube.com", "http://127.0.0.1"),
+        pattern.replace(new URL(pattern).origin, "http://127.0.0.1"),
       ),
     );
   }
@@ -156,6 +156,6 @@ export async function firefox(
   }
   if (!popup) throw new Error("Firefox did not open popup");
   const openPopup = () => send("browsingContext.reload", { context: popup, wait: "complete" });
-  await navigate(page, site === "youtube" ? `${origin}/` : `${origin}/home`);
+  await navigate(page, site === "x" ? `${origin}/home` : `${origin}/`);
   return { ...session, popup, openPopup, origin };
 }

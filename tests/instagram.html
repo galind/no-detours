@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Instagram fixture</title>
+    <style>
+    :root {
+      --feed-width: 470px;
+      --feed-width-story: 630px;
+      --feed-sidebar-width: 319px;
+      --feed-sidebar-padding-familiar: 64px;
+    }
+    body {
+      margin: 0;
+    }
+    #columns {
+      display: flex;
+      max-width: 1100px;
+      margin-inline: auto;
+    }
+    #feed {
+      width: 100%;
+      min-width: 0;
+      max-width: var(--feed-width-story);
+    }
+    #posts {
+      max-width: var(--feed-width);
+      margin-inline: auto;
+    }
+    /* A wide tab strip can still contain a separately capped post stack. */
+    #stack {
+      --feed-width: 470px;
+      max-width: var(--feed-width);
+      margin-inline: auto;
+    }
+    #first {
+      max-width: 470px;
+    }
+    #account {
+      flex: none;
+      width: var(--feed-sidebar-width);
+      padding-inline-start: var(--feed-sidebar-padding-familiar);
+    }
+    #tabs {
+      display: flex;
+    }
+    #messages:not([hidden]) {
+      display: inline-flex;
+    }
+    #photo-wrapper {
+      max-width: 470px;
+      margin-inline: auto;
+    }
+    #carousel {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: lightgreen;
+      overflow: hidden;
+    }
+    #track {
+      display: flex;
+      transform: translateX(-100%);
+    }
+    #track > div {
+      flex: 0 0 100%;
+    }
+    .frame {
+      border: 1px solid;
+      background: black;
+      overflow: hidden;
+    }
+    .media {
+      position: relative;
+      margin-inline: auto;
+      max-width: 468px;
+    }
+    .ratio {
+      position: relative;
+    }
+    .ratio > :is(img, video),
+    #album-content {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #album-content > div,
+    #viewport {
+      position: relative;
+      height: 100%;
+    }
+    #viewport {
+      overflow: hidden;
+    }
+    #viewport ul {
+      position: relative;
+      margin: 0;
+      padding: 0;
+      width: 1px;
+      height: 100%;
+      list-style: none;
+    }
+    #viewport li {
+      position: absolute;
+      top: 0;
+      height: 100%;
+    }
+    .media button {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+    }
+    #dock {
+      position: fixed;
+      inset: auto 10px 10px auto;
+    }
+    @media (max-width: 975px) {
+      #account {
+        display: none;
+      }
+      #columns {
+        justify-content: center;
+      }
+    }
+    @media (max-width: 700px) {
+      #messages:not([hidden]) {
+        display: none;
+      }
+    }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="/" id="home">Home</a>
+      <a href="/explore/" id="explore">Explore</a>
+      <a href="/reels/" id="reels">Reels</a>
+      <a href="/direct/inbox/" id="messages">Messages</a>
+      <a href="/explore/" aria-label="Search" id="search">Search</a>
+      <a href="/clover/" id="profile">Profile</a>
+      <button type="button" id="create">Create</button>
+    </nav>
+    <div>
+      <a href="/reels" id="rail"><svg aria-label="Reels"></svg>Reels</a>
+      <a href="/explore/" id="mobile-search"><svg aria-label="Buscar"></svg>Buscar</a>
+    </div>
+    <main>
+      <form id="login" hidden>
+        <label>Sign in<input type="password"></label>
+      </form>
+      <div data-pagelet="story_tray" id="stories">
+        <a href="/stories/clover/1/">Clover</a>
+      </div>
+      <div role="menu" id="tray">
+        <button type="button" role="menuitem"><canvas></canvas>Rose</button>
+      </div>
+      <div role="menu" id="options"><button type="button" role="menuitem">Settings</button></div>
+      <div id="columns">
+        <div id="feed">
+          <div id="tabs" role="tablist">
+            <div><button type="button" role="tab" id="for-you">For you</button></div>
+            <div><button type="button" role="tab" id="following">Following</button></div>
+          </div>
+          <div id="stack">
+            <section id="posts" style="max-width: 470px;">
+              <article id="first">
+                <div style="max-width: 470px;">
+                  <header>
+                    <a href="/sponsored/"><span>Sponsored</span></a><time>1m</time>
+                  </header>
+                  <div style="width: 470px; max-width: 100%;">
+                    <div id="photo-wrapper">
+                      <div class="ratio" style="padding-bottom: 75%;">
+                        <img id="photo" alt="Meadow">
+                      </div>
+                    </div>
+                  </div>
+                  <a href="/reel/one/" id="clip">A shared Reel</a>
+                  <p id="caption"><span>Suggested for you</span></p>
+                  <a href="/stories/clover/1/" id="story">A shared story</a>
+                  <section id="actions"><button type="button" id="like">Like</button></section>
+                  <textarea id="comment" aria-label="Comment"></textarea>
+                </div>
+              </article>
+              <article id="ad">
+                <header><span>Sponsored</span></header>
+              </article>
+              <article id="suggestion">
+                <div>
+                  <div>
+                    <span>Suggested for you</span
+                    ><button type="button"><svg aria-label="More options"></svg></button>
+                  </div>
+                  <div>Photo</div>
+                </div>
+              </article>
+              <article id="last">
+                <header><a href="/lily/">Lily</a><span>Original audio</span></header>
+                <div id="carousel">
+                  <div id="track">
+                    <div>Slide 1</div>
+                    <div id="slide">Slide 2</div>
+                  </div>
+                  <button type="button" id="next">Next</button>
+                </div>
+                <span>Sponsored</span><a href="/p/two/">Open</a>
+              </article>
+            </section>
+          </div>
+        </div>
+        <aside id="account">
+          <button type="button" id="switch">Switch account</button>
+          <div id="people">
+            <div>Suggested for you<a href="/explore/people/">See all</a></div>
+            <div><a href="/acorn/">Acorn</a><button type="button">Follow</button></div>
+          </div>
+          <footer>
+            <a href="/legal/privacy/">Privacy</a>
+            <a href="/legal/terms/">Terms</a>
+          </footer>
+        </aside>
+      </div>
+      <a id="profile-reels" href="/clover/reels/">Reels</a>
+      <div id="conversation" role="dialog" aria-label="Messages" hidden>
+        <article id="shared" style="max-width: var(--feed-width);">
+          <header><span>Sponsored</span></header>
+        </article>
+        <a href="/reels/" id="sent">Reels</a>
+        <textarea id="draft" aria-label="Message"></textarea>
+      </div>
+    </main>
+    <div id="dock">
+      <div>
+        <div>
+          <button id="launcher" type="button">
+            <svg aria-label="Messages"></svg><span>Messages</span>
+          </button>
+        </div>
+        <div id="avatars">
+          <button type="button" aria-label="Recent chats">
+            <img width="24" height="24" alt="">
+            <img width="24" height="24" alt="">
+            <img width="24" height="24" alt="">
+          </button>
+        </div>
+      </div>
+      <button type="button" id="unrelated">Settings</button>
+    </div>
+    <template id="media-posts">
+      <article>
+        <header><img id="avatar" width="32" height="32" alt=""></header>
+        <div class="frame" id="video-frame">
+          <div>
+            <div class="media" style="width: 468px; max-width: 100%;">
+              <div class="ratio" style="padding-bottom: 125%;">
+                <video id="video" muted playsinline></video>
+              </div>
+              <button type="button" id="mute">Mute</button>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article>
+        <div class="frame" id="album-frame">
+          <div>
+            <div class="media">
+              <div id="sizer" style="aspect-ratio: 1.5 / 1;"></div>
+              <div id="album-content">
+                <div>
+                  <div id="viewport" role="presentation">
+                    <ul>
+                      <li id="extent" style="width: 1px;"></li>
+                      <li style="transform: translateX(0px);">
+                        <div style="width: 468px;">
+                          <div class="ratio" style="padding-bottom: 66.6667%;">
+                            <video id="album-video" muted playsinline></video>
+                          </div>
+                        </div>
+                      </li>
+                      <li style="transform: translateX(468px);">
+                        <div
+                          style="display: flex; align-items: center; justify-content: center; height: 100%; width: calc(-2px + min(470px, 100vw));"
+                        >
+                          <div style="max-height: 100%; max-width: 100%; width: 100%;">
+                            <div class="ratio" style="padding-bottom: 66.6667%;">
+                              <img id="album-photo" alt="Slide two">
+                            </div>
+                          </div>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                  <button type="button" id="previous">Back</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </template>
+    <script>
+    // Instagram updates the offsets even when a slide keeps its original inline width.
+    window.addMedia = () => {
+      document
+        .querySelector("#posts")
+        .append(document.querySelector("#media-posts").content.cloneNode(true));
+      const viewport = document.querySelector("#viewport");
+      const [extent, first, second] = viewport.querySelectorAll("li");
+      new ResizeObserver(([entry]) => {
+        const width = Math.round(entry.contentRect.width);
+        extent.style.transform = `translateX(${2 * width - 1}px)`;
+        first.firstElementChild.style.width = `${width}px`;
+        second.style.transform = `translateX(${width}px)`;
+        viewport.scrollLeft = width;
+      }).observe(document.querySelector("#sizer"));
+    };
+    window.signIn = () => {
+      document.querySelector("#messages").hidden = false;
+      document.querySelector("#login").hidden = true;
+    };
+    window.go = (path) => {
+      history.pushState(null, "", path);
+      document.querySelector("main").append(document.createElement("hr"));
+    };
+    if (location.pathname === "/" && !location.search) {
+      document.querySelector("#messages").hidden = true;
+      document.querySelector("#login").hidden = false;
+    }
+    </script>
+  </body>
+</html>

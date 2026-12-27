@@ -2,7 +2,7 @@
 
 **Browse what you came for.**
 
-No Detours is a Firefox extension for YouTube and X. Search YouTube without a wall of recommendations, or open X on Following with Recent selected when available.
+No Detours is a Firefox extension for YouTube, X and Instagram. Search YouTube without a wall of recommendations. Open X on Following with Recent selected when available. Catch up on Instagram through Following and Messages.
 
 <p>
   <picture>
@@ -27,7 +27,7 @@ No Detours is a Firefox extension for YouTube and X. Search YouTube without a wa
 
 ## Toolbar popup
 
-Select the **YouTube** or **X** icon to see that site’s settings. The popup opens on YouTube when No Detours can run in the active YouTube tab. Otherwise it opens on X. Both sites start enabled. The switch affects only the selected site and keeps your preferences when you turn it off.
+Select the **X**, **YouTube** or **Instagram** icon to see that site’s settings. The popup opens on the active site when No Detours can run there and defaults to X elsewhere. All three sites start enabled. The switch affects only the selected site and keeps your preferences when you turn it off.
 
 The popup follows Firefox’s light or dark theme. Select **ⓘ** to see what changes automatically, then press **Escape** to return. In the footer, select the maker’s name to view the source on GitHub or the installed version to see the release history.
 
@@ -63,11 +63,23 @@ The toolbar popup has three appearance preferences.
 
 Changes apply to open X tabs. The site switch restores the original interface and stops automation without losing your preferences. X keeps any tab or sort choice already made.
 
+## What changes on Instagram
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark-instagram.png">
+  <img src="docs/popup-light-instagram.png" width="344" alt="Instagram enabled with a 720 px feed">
+</picture>
+
+- **Home** opens [Following](https://www.instagram.com/?variant=following) when No Detours recognizes the signed-in layout. The For you tab disappears when Following is active. Instagram loads and orders the posts. No Detours hides the Stories tray, recognizable sponsored posts and suggestions.
+- **Feed (px)** sets the maximum width of desktop posts. Choose **470** for Instagram’s usual width, **600**, **720** (default) or **840**. Home hides the account and footer panel on the right and centers the feed. Photos, carousels and Reels keep their proportions. Narrow windows keep Instagram’s layout.
+- **Messages** stays in the navigation alongside search, notifications, creation tools and your profile. Home hides the floating Messages button when the inbox link is available. No Detours hides Explore and Reels shortcuts. You can still open shared posts, Stories and Reels, including from a conversation.
+- **Switching off** restores hidden controls and stops automatic navigation. It leaves the feed you’re reading in place. Select Home again for Instagram’s default feed.
+
 ## Site access and privacy
 
-No Detours runs on HTTPS pages at `x.com` and desktop `www.youtube.com`. It excludes embedded players and leaves YouTube Music, Studio and other domains alone. Only preferences are stored locally. [Privacy policy](PRIVACY.md)
+No Detours runs on HTTPS pages at `x.com`, `www.youtube.com` and `www.instagram.com`. It excludes embedded YouTube players and Instagram posts and leaves YouTube Music, Studio and other domains alone. Only preferences are stored locally. [Privacy policy](PRIVACY.md)
 
-**Upgrading from 0.1.0?** Firefox shows requested site access on new installs. [Updates can leave new site access ungranted](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions#requested_permissions_and_user_prompts). If the YouTube panel shows **Access needed**, open `about:addons`, select **No Detours → Permissions**, allow `www.youtube.com` and reload YouTube. X works independently with its existing settings.
+**Upgrading?** [Updates can leave new site access ungranted](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions#requested_permissions_and_user_prompts). If a panel shows **Access needed**, open `about:addons`, select **No Detours → Permissions**, allow the host shown in the popup and reload that site. You can keep using the other sites independently.
 
 ## Try it in Firefox
 
@@ -75,7 +87,7 @@ Use a separate test profile without other YouTube customization extensions to co
 
 1. Download the **unsigned preview** named `no-detours-X.Y.Z.zip` from [Releases](https://github.com/galind/no-detours/releases), a successful [CI run](https://github.com/galind/no-detours/actions/workflows/ci.yml), or build it below. Extract the extension ZIP into a folder.
 2. In Firefox desktop 140 or newer, open `about:debugging#/runtime/this-firefox`. Choose **Load Temporary Add-on…** and select the extracted `manifest.json` or your local `dist/manifest.json`.
-3. Open or reload [YouTube](https://www.youtube.com/) or [X Home](https://x.com/home). Allow access to the site if prompted. Find **No Detours** in the extensions menu and pin it if you like.
+3. Open or reload [YouTube](https://www.youtube.com/), [X Home](https://x.com/home) or [Instagram](https://www.instagram.com/). Allow access to the site if prompted. Find **No Detours** in the extensions menu and pin it if you like.
 
 Each release includes a matching `.zip.sha256` file. To verify the download, put both files in the same folder and run `shasum -a 256 -c no-detours-X.Y.Z.zip.sha256` there, replacing `X.Y.Z` with the version. [Temporary installs](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) last until Firefox restarts. A persistent install in release Firefox requires a Mozilla-signed XPI.
 
@@ -92,9 +104,10 @@ npm run check
 | ------------------------------------ | --------------------------------------------------------------------------- |
 | `npm run dev`                        | Unpacked build with source maps in `dist/`                                  |
 | `npm run watch`                      | Rebuild the development version on source changes                           |
-| `npm run preview`                    | Capture both sites’ light and dark popups in `artifacts/`                   |
+| `npm run preview`                    | Capture all three sites’ light and dark popups in `artifacts/`              |
 | `npm run preview -- --live`          | Also check a public X profile at five widths and save screenshots           |
 | `npm run preview -- --youtube`       | Also check public YouTube Home, search and watch layouts                    |
+| `npm run preview -- --instagram`     | Also check Instagram sign-in and a public profile                           |
 | `npm run build`                      | Unpacked production build and reproducible `artifacts/no-detours-X.Y.Z.zip` |
 | `npm run format`                     | Format source and test files                                                |
 | `npm run lint` / `npm run typecheck` | Run Biome or TypeScript                                                     |
@@ -102,11 +115,13 @@ npm run check
 | `npm run test:playback`              | Compare signed-out YouTube playback with and without the extension          |
 | `npm run check`                      | Check formatting, lint, imports, types, build and run the tests             |
 
-Tests and previews run in headless Firefox with temporary profiles. Only the optional `--live` and `--youtube` previews and `test:playback` visit public pages. All three run signed out. See [Contributing](CONTRIBUTING.md) for browser checks and signing.
+Tests and previews run in headless Firefox with temporary profiles. Only the optional `--live`, `--youtube` and `--instagram` previews and `test:playback` visit public pages. All run signed out. See [Contributing](CONTRIBUTING.md) for browser checks and signing.
 
 Before merging a PR into `main`, [choose a release](CONTRIBUTING.md#releasing-an-unsigned-preview). Apply one GitHub label (`patch`, `minor` or `major`) or check **No release** in the PR description and leave all three labels off. Adding a label after merge has no effect.
 
 ## Limits
+
+Instagram can change or ignore the Following address. No Detours requests it once on a plain Home visit or when you select a recognized Home shortcut. It leaves explicit feed choices such as Favorites alone. If Instagram serves a different feed, some suggested posts can still appear. The extension never builds a list of people you follow.
 
 YouTube tests different layouts. Unrecognized shelves may remain. If the countdown lacks a recognizable Cancel button or the player advances immediately, the next video may still play. YouTube also controls what happens after the last item in a playlist or queue and may play a recommendation. The extension leaves YouTube’s ranking, player settings, network requests and video streams alone. The extra shortcut and comment labels support English, Spanish and Catalan, with English as the fallback.
 

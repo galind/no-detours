@@ -62,13 +62,15 @@ test("Toolbar popup in Firefox", { timeout: 30000 }, async (t) => {
       "Narrow popup ready",
     );
     for (const width of [280, 306, 320, 344]) {
-      for (const site of ["x", "youtube"]) {
+      for (const site of ["x", "youtube", "instagram"]) {
         assert.ok(
           await panel(`(() => {
             document.querySelector("iframe").width = ${width};
             const doc = frames[0].document;
             doc.getElementById("${site}").click();
             return doc.documentElement.scrollWidth <= ${width} &&
+              doc.getElementById("enabled").getBoundingClientRect().top <
+                doc.getElementById("sites").getBoundingClientRect().bottom &&
               [...doc.querySelectorAll("button, label, .row > span, #state, a")].every(el =>
                 !el.checkVisibility() || el.getBoundingClientRect().right <= ${width});
           })()`),
@@ -76,6 +78,19 @@ test("Toolbar popup in Firefox", { timeout: 30000 }, async (t) => {
         );
       }
     }
+    // Wider system fonts can make the label wrap. Keep the switch beside the site icons.
+    assert.ok(
+      await panel(`(() => {
+        document.querySelector("iframe").width = 280;
+        const doc = frames[0].document;
+        doc.getElementById("instagram").click();
+        doc.getElementById("site").style.fontSize = "14px";
+        const toggle = doc.getElementById("enabled").getBoundingClientRect();
+        const sites = doc.getElementById("sites").getBoundingClientRect();
+        return toggle.top < sites.bottom && toggle.left > sites.right && toggle.right <= 280;
+      })()`),
+      "Instagram switch stays in the toolbar with wider text",
+    );
   });
   await t.test("the menu fits its rows and keeps the site switch in place", async () => {
     const height = () => panel("document.body.offsetHeight");
@@ -212,6 +227,25 @@ test("Toolbar popup in Firefox", { timeout: 30000 }, async (t) => {
     assert.equal(await panel('document.querySelector("#enabled").disabled'), true);
     await panel('document.querySelector("#x").click()');
     assert.equal(await panel('document.querySelector("#access").checkVisibility()'), false);
+    assert.equal(await selected(), "960,Standard,Show");
+  });
+  await t.test("Instagram access has its own instructions and switch", async () => {
+    await panel('document.querySelector("#instagram").click()');
+    assert.equal(await text("state"), "On for Instagram");
+    await panel('browser.permissions.remove({ origins:["https://www.instagram.com/*"] })');
+    await openPopup();
+    await until(
+      () => panel('document.querySelector("#state")?.textContent === "On for X"'),
+      "Ready",
+    );
+    await panel('document.querySelector("#instagram").click()');
+    assert.equal(await text("state"), "Access needed");
+    assert.match(await text("access"), /www\.instagram\.com/);
+    assert.equal(await panel('document.querySelector("#enabled").disabled'), true);
+    assert.equal(await panel('document.querySelector("#feed").checkVisibility()'), false);
+    await panel('document.querySelector("#youtube").click()');
+    assert.match(await text("access"), /www\.youtube\.com/);
+    await panel('document.querySelector("#x").click()');
     assert.equal(await selected(), "960,Standard,Show");
   });
 });

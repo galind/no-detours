@@ -12,11 +12,13 @@ CI runs the local fixtures on the oldest supported desktop Firefox (140.0) and t
 
 Use headless Firefox for development. Each run starts a separate process with a disposable profile. Local tests add a loopback host match in a copy of the build and open the popup document in its own tab. Firefox needs WebDriver access to that extension page, so the runner sets `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS` only for those processes. Keep test permissions and fixture code out of the shipping package.
 
-`npm run preview` builds the extension and saves both sites’ settings and info views in both themes as PNGs in `artifacts/`. For popup changes, review all eight views. Check that the site switch stays in place and the footer follows the last setting. Refresh the four settings screenshots used by the README with `cp artifacts/popup-{light,dark}{,-youtube}.png docs/` in Bash or Zsh.
+`npm run preview` builds the extension and saves all three sites’ settings and info views in both themes as PNGs in `artifacts/`. For popup changes, review all twelve views. Check that the site switch stays in place and the footer follows the last setting. Refresh the six settings screenshots used by the README with `cp artifacts/popup-{light,dark}{,-youtube,-instagram}.png docs/` in Bash or Zsh.
 
 For a layout check, `npm run preview -- --live` also installs the unchanged build in a fresh headless profile and visits [Firefox on X](https://x.com/Firefox) signed out. It measures the reading area and saves screenshots at five viewport widths from 390 to 1440 pixels. This check depends on public posts being available, so it stays out of CI.
 
-Use `npm run preview -- --youtube` for signed-out YouTube screenshots of Home in both themes, a public search and a public watch page at three widths. It checks layout and visible controls only. Combine both public layout checks with `npm run preview -- --live --youtube`.
+Use `npm run preview -- --youtube` for signed-out YouTube screenshots of Home in both themes, a public search and a public watch page at three widths. It checks layout and visible controls only.
+
+Use `npm run preview -- --instagram` to check the signed-out login form and a public profile. Following and Messages require a signed-in account. Combine the public checks with `npm run preview -- --live --youtube --instagram`.
 
 ### Optional public playback check
 
@@ -35,6 +37,13 @@ Report fixture, public and signed-in checks separately. Use a dedicated test pro
 - Play a standalone video to the end. With autoplay already on, check that Cancel dismisses the countdown without changing the saved switch. Verify Next and Replay. Then check an explicit playlist, a queue and a live stream with chat.
 - Try captions, chapters, the transcript, theater mode, fullscreen and picture-in-picture. Open folded comments with Tab and Enter and check a direct comment link. Leave the comment editor focused during a layout update.
 - On an upgrade from 0.1.0, verify that X retains its settings. Check the YouTube access message with the host permission off and reload YouTube after granting access.
+
+### Instagram
+
+- Compare plain Home with [Following](https://www.instagram.com/?variant=following) in the same account. Verify the feed order, scroll through another batch and open a post. Check that the Stories tray, Explore and Reels shortcuts and recognizable suggestions disappear.
+- On Following, check that For you and the right account panel disappear. Try each feed width and resize the window. On desktop, check that photos and videos fill their frames without extra black bars. Advance a carousel, change the width again and check that the selected slide stays centered and keeps its proportions. Check the mute and arrow controls. Verify that X retains its own width.
+- Open Messages and a conversation, then use Home and Back. Check that the floating button and its avatars disappear together only when the navigation has a visible inbox link. Try the keyboard and a narrow window. Open a shared Reel, a profile and search. Leave the editor focused during a layout update. No need to send anything.
+- Disable Instagram and confirm Home and the hidden controls return to normal. Re-enable it and check the other sites’ preferences. On upgrade, try with Instagram access off and again after granting access and reloading the tab.
 
 ### X
 
