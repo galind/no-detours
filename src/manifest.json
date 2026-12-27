@@ -4,7 +4,7 @@
   "version": "0.4.0",
   "author": "Guillem Galindo",
   "homepage_url": "https://github.com/galind/no-detours",
-  "description": "Browse what you came for. Open X on Following and use YouTube without the Home feed, recommended videos or Shorts promotions.",
+  "description": "Browse what you came for. Open X on Following, search YouTube without a Home feed and use Instagram with fewer distractions.",
   "browser_specific_settings": {
     "gecko": {
       "id": "no-detours@galind.github.io",
@@ -33,6 +33,16 @@
       "run_at": "document_start",
       "css": ["youtube.css"],
       "js": ["youtube.js"]
+    },
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "exclude_matches": [
+        "https://www.instagram.com/*/embed",
+        "https://www.instagram.com/*/embed/*"
+      ],
+      "run_at": "document_start",
+      "css": ["instagram.css"],
+      "js": ["instagram.js"]
     }
   ]
 }

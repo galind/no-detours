@@ -1,0 +1,55 @@
+/* Target the global navigation, never the profile tabs, shared links or individual clips.
+   Some narrow layouts use the Explore address for Search. */
+[data-nd-instagram]
+  a:is([href="/reels/"], [href="/reels"], [href="/explore/"], [href="/explore"]):is(
+    nav a,
+    [role="navigation"] a,
+    :has(svg[aria-label]):not(main *, [role="main"] *)
+  ):not(
+    article *,
+    [role="article"] *,
+    dialog *,
+    [role="dialog"] *,
+    [aria-label="Search" i],
+    [aria-label="Buscar" i],
+    [aria-label="Cerca" i],
+    :has(svg:is([aria-label="Search" i], [aria-label="Buscar" i], [aria-label="Cerca" i]))
+  ) {
+  display: none !important;
+}
+
+[data-nd-instagram="home"] :is(main, [role="main"]) {
+  &
+    :is(article, [role="article"])[data-nd-instagram-skip]:not(
+      :focus-within,
+      dialog *,
+      [role="dialog"] *
+    ),
+  &
+    :is(
+      [data-pagelet="story_tray"],
+      [role="menu"]:has([role="menuitem"] canvas),
+      ul:has(> li a[href^="/stories/"]),
+      :is(div, section, ul):is(
+        [aria-label="Stories" i],
+        [aria-label="Historias" i],
+        [aria-label="Històries" i]
+      )
+    ):not(article *, [role="article"] *, dialog *, [role="dialog"] *) {
+    display: none !important;
+  }
+
+  /* Keep the account switcher above suggested people. Only hide a self-contained
+     suggestions group with its own See all link and account controls. */
+  &
+    :is(section, aside, div):has(> :first-child a[href="/explore/people/"]):has(
+      > :nth-child(2) :is(button, [role="button"])
+    ):not(
+      article *,
+      dialog *,
+      [role="dialog"] *,
+      :has(article, [role="article"], input, nav, [role="navigation"])
+    ) {
+    display: none !important;
+  }
+}

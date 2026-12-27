@@ -49,11 +49,11 @@ async function youtube(t, dark = false) {
   return { yt, panel, load, resize, shown, key, openPopup, firstTab };
 }
 
-test("Only desktop YouTube joins X", () => {
+test("Only the three supported HTTPS hosts receive content scripts", () => {
   assert.deepEqual(manifest.permissions, ["storage"]);
   assert.deepEqual(
     manifest.content_scripts.flatMap((s) => s.matches),
-    ["https://x.com/*", "https://www.youtube.com/*"],
+    ["https://x.com/*", "https://www.youtube.com/*", "https://www.instagram.com/*"],
   );
   assert.equal(
     manifest.content_scripts.some((s) => s.all_frames),

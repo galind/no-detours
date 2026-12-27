@@ -15,6 +15,7 @@ for (const file of [
   "popup/popup.css",
   "popup/popup.html",
   "popup/road.svg",
+  "sites/instagram/instagram.css",
   "sites/x/x.css",
   "sites/youtube/youtube.css",
 ]) {
@@ -23,6 +24,7 @@ for (const file of [
 await build({
   entryPoints: {
     popup: "src/popup/popup.ts",
+    instagram: "src/sites/instagram/content.ts",
     x: "src/sites/x/content.ts",
     youtube: "src/sites/youtube/content.ts",
   },

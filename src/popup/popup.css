@@ -127,6 +127,11 @@ footer svg {
   height: 21px;
 }
 
+#instagram svg {
+  width: 20px;
+  height: 20px;
+}
+
 .toolbar,
 #sites,
 #sites button,
@@ -151,7 +156,6 @@ footer {
 }
 
 #sites {
-  gap: 6px;
   flex: none;
 }
 
@@ -295,6 +299,10 @@ p {
 }
 
 #access,
+#feed {
+  padding-block: 13px;
+}
+
 [role="alert"] {
   margin-bottom: 14px;
 }
@@ -357,6 +365,10 @@ strong {
   .row label span {
     padding-inline: 5px;
   }
+
+  #sites button {
+    width: 38px;
+  }
 }
 
 @media (min-width: 306px) {
@@ -370,6 +382,10 @@ strong {
 }
 
 @media (max-width: 305px) {
+  #sites button {
+    width: 33px;
+  }
+
   #site {
     gap: 6px;
     font-size: 12px;

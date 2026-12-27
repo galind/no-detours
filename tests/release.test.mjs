@@ -70,6 +70,8 @@ test("production ZIP matches the manifest, Firefox ID, files and checksum", () =
   const entries = unzipSync(zip);
   assert.deepEqual(Object.keys(entries), [
     "icon.svg",
+    "instagram.css",
+    "instagram.js",
     "manifest.json",
     "popup.css",
     "popup.html",

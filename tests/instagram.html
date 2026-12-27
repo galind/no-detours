@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Instagram fixture</title>
+  </head>
+  <body>
+    <nav>
+      <a href="/" id="home">Home</a>
+      <a href="/explore/" id="explore">Explore</a>
+      <a href="/reels/" id="reels">Reels</a>
+      <a href="/direct/inbox/" id="messages">Messages</a>
+      <a href="/explore/" aria-label="Search" id="search">Search</a>
+      <a href="/clover/" id="profile">Profile</a>
+      <button type="button" id="create">Create</button>
+    </nav>
+    <div>
+      <a href="/reels" id="rail"><svg aria-label="Reels"></svg>Reels</a>
+      <a href="/explore/" id="mobile-search"><svg aria-label="Buscar"></svg>Buscar</a>
+    </div>
+    <main>
+      <form id="login" hidden>
+        <label>Sign in<input type="password"></label>
+      </form>
+      <div data-pagelet="story_tray" id="stories">
+        <a href="/stories/clover/1/">Clover</a>
+      </div>
+      <div role="menu" id="tray">
+        <button type="button" role="menuitem"><canvas></canvas>Rose</button>
+      </div>
+      <div role="menu" id="options"><button type="button" role="menuitem">Settings</button></div>
+      <aside>
+        <button type="button" id="switch">Switch account</button>
+        <div id="people">
+          <div>Suggested for you<a href="/explore/people/">See all</a></div>
+          <div><a href="/acorn/">Acorn</a><button type="button">Follow</button></div>
+        </div>
+      </aside>
+      <section id="posts">
+        <article id="first">
+          <header>
+            <a href="/sponsored/"><span>Sponsored</span></a><time>1m</time>
+          </header>
+          <a href="/reel/one/" id="clip">A shared Reel</a>
+          <p><span>Suggested for you</span></p>
+          <a href="/stories/clover/1/" id="story">A shared story</a>
+          <button type="button" id="like">Like</button>
+          <textarea id="comment" aria-label="Comment"></textarea>
+        </article>
+        <article id="ad">
+          <header><span>Sponsored</span></header>
+        </article>
+        <article id="suggestion">
+          <div>
+            <div>
+              <span>Suggested for you</span
+              ><button type="button"><svg aria-label="More options"></svg></button>
+            </div>
+            <div>Photo</div>
+          </div>
+        </article>
+        <article id="last">
+          <header><a href="/lily/">Lily</a><span>Original audio</span></header>
+          <span>Sponsored</span><a href="/p/two/">Open</a>
+        </article>
+      </section>
+      <a id="profile-reels" href="/clover/reels/">Reels</a>
+      <div id="conversation" role="dialog" aria-label="Messages" hidden>
+        <article id="shared">
+          <header><span>Sponsored</span></header>
+        </article>
+        <a href="/reels/" id="sent">Reels</a>
+        <textarea id="draft" aria-label="Message"></textarea>
+      </div>
+    </main>
+    <script>
+    window.signIn = () => {
+      document.querySelector("#messages").hidden = false;
+      document.querySelector("#login").hidden = true;
+    };
+    window.go = (path) => {
+      history.pushState(null, "", path);
+      document.querySelector("main").append(document.createElement("hr"));
+    };
+    if (location.pathname === "/" && !location.search) {
+      document.querySelector("#messages").hidden = true;
+      document.querySelector("#login").hidden = false;
+    }
+    </script>
+  </body>
+</html>

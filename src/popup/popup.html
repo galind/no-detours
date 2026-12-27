@@ -58,6 +58,20 @@
                 />
               </svg>
             </button>
+            <button
+              type="button"
+              id="instagram"
+              title="Instagram"
+              aria-label="Instagram"
+              aria-pressed="false"
+              aria-controls="feed"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20">
+                <rect x="1.75" y="1.75" width="16.5" height="16.5" rx="4.8" />
+                <circle cx="10" cy="10" r="3.9" />
+                <circle cx="14.95" cy="5.05" r="1.05" fill="currentColor" stroke="none" />
+              </svg>
+            </button>
           </fieldset>
           <label id="site">
             <span id="state">Loading…</span>
@@ -115,10 +129,10 @@
             </fieldset>
           </div>
         </fieldset>
-        <p id="access" hidden>
-          Open about:addons in Firefox. Under No Detours → Permissions, allow www.youtube.com and
-          reload YouTube.
+        <p id="feed" hidden>
+          Open Home on Following and keep Messages handy. Hide Stories, Explore and Reels shortcuts.
         </p>
+        <p id="access" hidden></p>
       </section>
       <section id="details" aria-labelledby="heading" hidden>
         <h2 id="heading">What changes on X</h2>
@@ -155,6 +169,18 @@
           <p>
             Choose Folded to show a Comments button below the video. Direct links still open the
             thread.
+          </p>
+        </div>
+        <div id="instagram-info" hidden>
+          <h3>Following</h3>
+          <p>
+            Home asks Instagram for posts from accounts you follow. Instagram chooses their order.
+            No Detours hides the Stories tray, recognizable ads and suggestions.
+          </p>
+          <h3>Messages and navigation</h3>
+          <p>
+            Search, Messages and profiles stay available. Explore and Reels shortcuts are hidden.
+            You can still open posts, Reels and Stories from links.
           </p>
         </div>
       </section>
