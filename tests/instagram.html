@@ -27,6 +27,15 @@
       max-width: var(--feed-width);
       margin-inline: auto;
     }
+    /* A wide tab strip can still contain a separately capped post stack. */
+    #stack {
+      --feed-width: 470px;
+      max-width: var(--feed-width);
+      margin-inline: auto;
+    }
+    #first {
+      max-width: 470px;
+    }
     #account {
       flex: none;
       width: var(--feed-sidebar-width);
@@ -47,6 +56,14 @@
       width: 100%;
       aspect-ratio: 4 / 5;
       background: lightgreen;
+      overflow: hidden;
+    }
+    #track {
+      display: flex;
+      transform: translateX(-100%);
+    }
+    #track > div {
+      flex: 0 0 100%;
     }
     #dock {
       position: fixed;
@@ -98,36 +115,46 @@
             <div><button type="button" role="tab" id="for-you">For you</button></div>
             <div><button type="button" role="tab" id="following">Following</button></div>
           </div>
-          <section id="posts">
-            <article id="first">
-              <header>
-                <a href="/sponsored/"><span>Sponsored</span></a><time>1m</time>
-              </header>
-              <div id="photo"></div>
-              <a href="/reel/one/" id="clip">A shared Reel</a>
-              <p><span>Suggested for you</span></p>
-              <a href="/stories/clover/1/" id="story">A shared story</a>
-              <button type="button" id="like">Like</button>
-              <textarea id="comment" aria-label="Comment"></textarea>
-            </article>
-            <article id="ad">
-              <header><span>Sponsored</span></header>
-            </article>
-            <article id="suggestion">
-              <div>
-                <div>
-                  <span>Suggested for you</span
-                  ><button type="button"><svg aria-label="More options"></svg></button>
+          <div id="stack">
+            <section id="posts" style="max-width: 470px;">
+              <article id="first">
+                <div style="max-width: 470px;">
+                  <header>
+                    <a href="/sponsored/"><span>Sponsored</span></a><time>1m</time>
+                  </header>
+                  <div style="width: 470px; max-width: 100%;"><div id="photo"></div></div>
+                  <a href="/reel/one/" id="clip">A shared Reel</a>
+                  <p id="caption"><span>Suggested for you</span></p>
+                  <a href="/stories/clover/1/" id="story">A shared story</a>
+                  <section id="actions"><button type="button" id="like">Like</button></section>
+                  <textarea id="comment" aria-label="Comment"></textarea>
                 </div>
-                <div>Photo</div>
-              </div>
-            </article>
-            <article id="last">
-              <header><a href="/lily/">Lily</a><span>Original audio</span></header>
-              <div id="carousel"><button type="button" id="next">Next</button></div>
-              <span>Sponsored</span><a href="/p/two/">Open</a>
-            </article>
-          </section>
+              </article>
+              <article id="ad">
+                <header><span>Sponsored</span></header>
+              </article>
+              <article id="suggestion">
+                <div>
+                  <div>
+                    <span>Suggested for you</span
+                    ><button type="button"><svg aria-label="More options"></svg></button>
+                  </div>
+                  <div>Photo</div>
+                </div>
+              </article>
+              <article id="last">
+                <header><a href="/lily/">Lily</a><span>Original audio</span></header>
+                <div id="carousel">
+                  <div id="track">
+                    <div>Slide 1</div>
+                    <div id="slide">Slide 2</div>
+                  </div>
+                  <button type="button" id="next">Next</button>
+                </div>
+                <span>Sponsored</span><a href="/p/two/">Open</a>
+              </article>
+            </section>
+          </div>
         </div>
         <aside id="account">
           <button type="button" id="switch">Switch account</button>
@@ -143,7 +170,7 @@
       </div>
       <a id="profile-reels" href="/clover/reels/">Reels</a>
       <div id="conversation" role="dialog" aria-label="Messages" hidden>
-        <article id="shared">
+        <article id="shared" style="max-width: var(--feed-width);">
           <header><span>Sponsored</span></header>
         </article>
         <a href="/reels/" id="sent">Reels</a>
@@ -151,9 +178,20 @@
       </div>
     </main>
     <div id="dock">
-      <button id="launcher" type="button">
-        <svg aria-label="Messages"></svg><span>Messages</span>
-      </button>
+      <div>
+        <div>
+          <button id="launcher" type="button">
+            <svg aria-label="Messages"></svg><span>Messages</span>
+          </button>
+        </div>
+        <div id="avatars">
+          <button type="button" aria-label="Recent chats">
+            <img width="24" height="24" alt="">
+            <img width="24" height="24" alt="">
+            <img width="24" height="24" alt="">
+          </button>
+        </div>
+      </div>
       <button type="button" id="unrelated">Settings</button>
     </div>
     <script>

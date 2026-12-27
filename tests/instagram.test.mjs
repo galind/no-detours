@@ -222,7 +222,7 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
   const { ig, panel, openPopup, load, shown, resize } = await instagram(t);
   await resize(1440);
   await load("/?variant=following");
-  const width = () => ig('document.querySelector("#posts").offsetWidth');
+  const width = () => ig('document.querySelector("#first").offsetWidth');
   const layout = async (expected) => {
     await until(async () => (await width()) === expected, `Feed width ${expected}`);
     assert.ok(
@@ -231,8 +231,14 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
       const main = document.querySelector("main").getBoundingClientRect();
       const photo = document.querySelector("#photo").getBoundingClientRect();
       const carousel = document.querySelector("#carousel").getBoundingClientRect();
-      return Math.abs(feed.left + feed.right - main.left - main.right) < 2 &&
-        photo.width === feed.width && carousel.width === feed.width &&
+      const aligned = [...document.querySelectorAll(
+        "#first, #first header, #photo, #actions, #caption, #last, #carousel, #slide"
+      )].every(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.left === feed.left && rect.width === feed.width;
+      });
+      return aligned && Math.abs(feed.left + feed.right - main.left - main.right) < 2 &&
+        (innerWidth < 768 || document.querySelector("#tabs").offsetWidth === feed.width) &&
         Math.abs(photo.height - photo.width * 3 / 4) < 1 &&
         Math.abs(carousel.height - carousel.width * 5 / 4) < 1 &&
         document.documentElement.scrollWidth <= innerWidth;
@@ -241,7 +247,7 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
     );
   };
   await layout(720);
-  await shown(false, "account", "for-you", "launcher");
+  await shown(false, "account", "for-you", "launcher", "avatars");
   await shown(true, "messages", "unrelated", "following", "next");
   await openPopup();
   await until(
@@ -268,10 +274,14 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
     "Show the only inbox shortcut",
   );
   await shown(false, "messages");
+  await shown(true, "avatars");
   await resize(390);
   await layout(await ig("document.documentElement.clientWidth"));
   await resize(2560);
   await layout(840);
+  await ig(`document.querySelector("#posts").insertAdjacentHTML("beforeend",
+    '<div style="width:470px"><div role="article" id="added" style="max-width:470px"></div></div>')`);
+  assert.equal(await ig('document.querySelector("#added").offsetWidth'), 840);
   await until(
     () => ig('!document.querySelector("#launcher").checkVisibility()'),
     "Hide the duplicate again",
@@ -280,13 +290,13 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
   await until(async () => (await selected()) === "840", "Instagram width persisted");
   await panel('document.querySelector("#enabled").click()');
   await until(() => ig("!document.documentElement.dataset.ndInstagram"), "Instagram off");
-  await shown(true, "for-you", "following", "account", "switch", "launcher", "messages");
+  await shown(true, "for-you", "following", "account", "switch", "launcher", "avatars", "messages");
   assert.equal(await width(), 470);
   await until(() => panel('document.querySelector("#feed").disabled'), "Width disabled");
   assert.equal(await panel('document.querySelector("input[name=width]:checked").value'), "960");
   await panel('document.querySelector("#enabled").click()');
   await layout(840);
-  await shown(false, "account", "for-you", "launcher");
+  await shown(false, "account", "for-you", "launcher", "avatars");
 });
 
 test("Instagram keeps active tabs, conversations and the only Messages link visible", {
@@ -295,6 +305,8 @@ test("Instagram keeps active tabs, conversations and the only Messages link visi
   const { ig, load, shown, resize } = await instagram(t);
   await resize(1280);
   await load("/?variant=following");
+  await shown(false, "launcher", "avatars");
+  await shown(true, "messages", "unrelated");
   await ig(`const forYouTab = document.querySelector("#for-you");
     const followingTab = document.querySelector("#following");
     forYouTab.ariaSelected="true"; followingTab.ariaSelected="false"`);
@@ -309,7 +321,13 @@ test("Instagram keeps active tabs, conversations and the only Messages link visi
     () => ig('document.querySelector("#launcher").checkVisibility()'),
     "Sidebar collapsed",
   );
-  await ig('document.querySelector("nav").style.display = ""');
+  await ig(`const chats = document.querySelector("#avatars button");
+    chats.focus(); document.querySelector("nav").style.display = ""`);
+  await shown(true, "launcher", "avatars", "messages");
+  assert.equal(await ig("document.activeElement === chats"), true);
+  await ig('chats.ariaExpanded="true"; chats.blur()');
+  await shown(true, "launcher", "avatars", "messages");
+  await ig('chats.ariaExpanded="false"');
   await until(
     () => ig('!document.querySelector("#launcher").checkVisibility()'),
     "Sidebar restored",
@@ -317,18 +335,25 @@ test("Instagram keeps active tabs, conversations and the only Messages link visi
   await ig(`document.querySelector("#messages").hidden=true;
     document.querySelector("#conversation").hidden=false;
     document.querySelector("#draft").focus();`);
-  await shown(true, "launcher", "draft");
+  await shown(true, "launcher", "avatars", "draft");
+  assert.equal(await ig('document.querySelector("#shared").offsetWidth'), 470);
   await ig(`document.querySelector("#messages").hidden=false;
     document.querySelector("#launcher").ariaExpanded="true";`);
-  await shown(true, "launcher", "draft", "messages");
+  await shown(true, "launcher", "avatars", "draft", "messages");
   await ig('document.querySelector("#launcher").ariaExpanded="false"');
-  await shown(false, "launcher");
+  await shown(false, "launcher", "avatars");
   assert.equal(await ig("document.activeElement.id"), "draft");
+  await ig(`const avatars = document.querySelector("#avatars");
+    avatars.innerHTML = '<a href="/clover/" id="other-profile"><img alt=""></a>'`);
+  await shown(false, "launcher");
+  await shown(true, "other-profile", "unrelated");
+  await ig("avatars.replaceChildren(chats)");
+  await shown(false, "launcher", "avatars");
   await ig(`document.querySelector("#account footer").remove();
     document.querySelector("#account").insertAdjacentHTML("beforeend",'<a href="/legal/privacy/">Privacy</a>')`);
   await shown(true, "account", "switch");
   await ig(`go("/clover/");
     document.querySelector("#account").insertAdjacentHTML("beforeend",'<a href="/legal/terms/">Terms</a>')`);
-  await shown(true, "account", "for-you", "launcher");
+  await shown(true, "account", "for-you", "launcher", "avatars");
   assert.equal(await ig('document.querySelector("#posts").offsetWidth'), 470);
 });

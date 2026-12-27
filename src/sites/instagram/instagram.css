@@ -71,24 +71,53 @@
     --nd-ig-width: 840px;
   }
 
-  /* Let Instagram size each photo, video and carousel inside the same column as its header. */
   [data-nd-instagram="home"]
     :is(main, [role="main"]):has(:is(article, [role="article"]):not(dialog *, [role="dialog"] *)) {
-    --feed-width: min(var(--nd-ig-width), calc(100vw - var(--nav-narrow-width, 72px) - 48px));
-    --feed-width-story: var(--feed-width);
-    --feed-width-wide-story: var(--feed-width);
+    --nd-ig-column: min(var(--nd-ig-width), calc(100vw - var(--nav-narrow-width, 72px) - 48px));
 
     & [data-nd-ig-rail]:not(:focus-within) {
       display: none !important;
     }
 
-    /* Some layouts cap the outer stories column separately from the posts. */
+    /* The tab strip and the stack below it can each cap their own width.
+       Follow the wrappers down to the posts, leaving the multi-column row alone. */
     &
-      :is(div, section):has(:is(article, [role="article"])):has(
-        + [data-nd-ig-rail]:not(:focus-within)
-      ) {
-      max-width: var(--feed-width) !important;
+      :is(div, section):has(
+        :is(article, [role="article"]):not(
+          dialog *,
+          [role="dialog"] *,
+          article *,
+          [role="article"] *
+        )
+      ):not(:has([data-nd-ig-rail], > aside, > [role="complementary"])) {
+      --feed-width: var(--nd-ig-column) !important;
+      --feed-width-story: var(--nd-ig-column);
+      --feed-width-wide-story: var(--nd-ig-column);
+      box-sizing: border-box !important;
+      width: 100% !important;
+      max-width: var(--nd-ig-column) !important;
       margin-inline: auto !important;
+    }
+
+    /* Stretch the post body and its outer media frame, never individual slides or controls. */
+    &
+      :is(article, [role="article"]):not(
+        dialog *,
+        [role="dialog"] *,
+        article *,
+        [role="article"] *
+      ) {
+      &,
+      :is(&, & > div:only-child)
+        > div:is(:only-child, [style*="width: 470px"], [style*="width:470px"]):not(
+          [role="button"],
+          [style*="transform"]
+        ) {
+        --feed-width: var(--nd-ig-column) !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: var(--nd-ig-column) !important;
+      }
     }
 
     & :has(> [data-nd-ig-rail]:not(:focus-within)) {

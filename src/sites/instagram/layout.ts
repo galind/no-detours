@@ -64,11 +64,30 @@ function accountRail(main: Element) {
   }
 }
 
-function fixed(node: Element) {
-  for (let el: Element | null = node; el && el !== document.body; el = el.parentElement) {
-    if (getComputedStyle(el).position === "fixed") return true;
+// Recent chat avatars can sit beside the button. Only include their shared
+// wrapper when the rest of it is just avatars, never the whole chat dock.
+function floatingLauncher(button: Element) {
+  let dock: Element | null = button;
+  while (dock && dock !== document.body && getComputedStyle(dock).position !== "fixed") {
+    dock = dock.parentElement;
   }
-  return false;
+  if (!dock || dock === document.body) return;
+
+  let branch = button;
+  while (branch !== dock && branch.parentElement?.childElementCount === 1) {
+    branch = branch.parentElement;
+  }
+  const group = branch.parentElement;
+  const other = `${excluded}, textarea, input, nav, [role="navigation"], a[href]:not([href^="/direct/"])`;
+  if (branch === dock || !group || group.querySelector(other)) return button;
+
+  const avatar = "img, svg image, canvas";
+  for (const sibling of group.children) {
+    if (sibling === branch) continue;
+    if (sibling.textContent?.trim() || !(sibling.matches(avatar) || sibling.querySelector(avatar)))
+      return button;
+  }
+  if (!group.querySelector('[aria-expanded="true"]')) return group;
 }
 
 // Icon-only navigation may have no nav landmark. Require a Home link in the
@@ -113,11 +132,10 @@ function duplicateMessages() {
     )
       continue;
     const icon = button.querySelector("svg[aria-label]");
-    if (
-      (messages.test(label(button)) || (icon && messages.test(icon.ariaLabel ?? ""))) &&
-      fixed(button)
-    )
-      return button;
+    if (messages.test(label(button)) || (icon && messages.test(icon.ariaLabel ?? ""))) {
+      const launcher = floatingLauncher(button);
+      if (launcher) return launcher;
+    }
   }
 }
 
