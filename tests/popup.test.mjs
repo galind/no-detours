@@ -78,6 +78,19 @@ test("Toolbar popup in Firefox", { timeout: 30000 }, async (t) => {
         );
       }
     }
+    // Wider system fonts can make the label wrap. Keep the switch beside the site icons.
+    assert.ok(
+      await panel(`(() => {
+        document.querySelector("iframe").width = 280;
+        const doc = frames[0].document;
+        doc.getElementById("instagram").click();
+        doc.getElementById("site").style.fontSize = "14px";
+        const toggle = doc.getElementById("enabled").getBoundingClientRect();
+        const sites = doc.getElementById("sites").getBoundingClientRect();
+        return toggle.top < sites.bottom && toggle.left > sites.right && toggle.right <= 280;
+      })()`),
+      "Instagram switch stays in the toolbar with wider text",
+    );
   });
   await t.test("the menu fits its rows and keeps the site switch in place", async () => {
     const height = () => panel("document.body.offsetHeight");
