@@ -67,7 +67,11 @@ Changes apply to open X tabs. The site switch restores the original interface an
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark-instagram.png">
-  <img src="docs/popup-light-instagram.png" width="344" alt="Instagram enabled in the toolbar popup">
+  <img
+    src="docs/popup-light-instagram.png"
+    width="344"
+    alt="Instagram enabled in the toolbar popup"
+  >
 </picture>
 
 - **Home** opens [Following](https://www.instagram.com/?variant=following) when No Detours recognizes the signed-in layout. Instagram loads and orders the posts. Photos, carousels and Reels from accounts you follow stay in the feed. No Detours hides the Stories tray, recognizable sponsored posts and suggestions.
