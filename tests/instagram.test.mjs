@@ -25,7 +25,7 @@ async function instagram(t) {
     until(
       () =>
         ig(
-          'document.documentElement.dataset.ndInstagram === "home" && new URLSearchParams(location.search).get("variant") === "following" && document.readyState === "complete"',
+          'document.readyState === "complete" && document.documentElement?.dataset.ndInstagram === "home" && location.search === "?variant=following"',
         ),
       "Instagram Following loaded",
     );
@@ -86,7 +86,7 @@ test("Instagram opens Following on signed-in Home and preserves Back", {
   await until(
     () =>
       ig(
-        'location.pathname === "/direct/inbox/" && document.documentElement.dataset.ndInstagram === "browse"',
+        'document.readyState === "complete" && location.pathname === "/direct/inbox/" && document.documentElement?.dataset.ndInstagram === "browse"',
       ),
     "Back to inbox",
   );
@@ -158,7 +158,8 @@ test("Instagram rechecks post headers without matching captions or comment text"
 test("Instagram switch persists, restores the page and stays independent", {
   timeout: 30000,
 }, async (t) => {
-  const { ig, panel, shown, openPopup, load, page, origin, navigate } = await instagram(t);
+  const { ig, panel, shown, openPopup, load, page, origin, navigate, following } =
+    await instagram(t);
   await load("/?variant=following");
   const select = (id) => panel(`document.getElementById("${id}").click()`);
   const active = async () => {
@@ -193,13 +194,7 @@ test("Instagram switch persists, restores the page and stays independent", {
   });
   await select("instagram");
   await select("enabled");
-  await until(
-    () =>
-      ig(
-        'location.search === "?variant=following" && !!document.documentElement.dataset.ndInstagram',
-      ),
-    "Re-enabled",
-  );
+  await following();
   await shown(false, "ad", "reels");
   for (const path of ["/p/abc/embed/", "/reel/abc/embed", "/p/abc/embed/captioned/"]) {
     await navigate(page, origin + path);
