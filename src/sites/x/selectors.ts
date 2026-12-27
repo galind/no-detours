@@ -4,6 +4,7 @@ const disclosure =
 const social = '[data-testid="socialContext"]';
 
 export const ui = {
+  chat: '[data-app-frame-nav] a:is([href="/i/chat"], [href="/i/chat/"], [href="/messages"])',
   tabs: 'main header[data-page-header] [role="tablist"], :is([data-testid="primaryColumn"], [data-testid="TopNavBar"]) nav [role="tablist"]',
   tab: '[role="tab"]',
   selected: '[aria-selected="true"], [data-active]:not([aria-selected], [data-active="false"])',

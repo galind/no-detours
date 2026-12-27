@@ -1,10 +1,5 @@
 import { watchAutoplay } from "./autoplay";
-import { watchSettings } from "./settings";
-
-// Let the popup identify its active tab even when filtering is switched off.
-browser.runtime.onMessage.addListener((message) => {
-  if (message === "active-site") return Promise.resolve("youtube");
-});
+import { watchSite } from "./settings";
 
 const links = [
   ["/feed/subscriptions", "M6 3h12M4 6h16M3 9h18v12H3zM10 12l5 3-5 3z"],
@@ -108,7 +103,8 @@ function navigate() {
 }
 
 let events: AbortController | undefined;
-watchSettings(({ enabled, foldComments }) => {
+watchSite(({ enabled, foldComments, counts }) => {
+  document.documentElement.toggleAttribute("data-nd-youtube-counts", enabled && counts);
   if (!enabled) {
     events?.abort();
     events = undefined;
@@ -118,6 +114,7 @@ watchSettings(({ enabled, foldComments }) => {
     delete document.documentElement.dataset.ndYoutube;
     return;
   }
+  if (events && folded === foldComments) return;
   folded = foldComments;
   if (!events) {
     events = new AbortController();
@@ -131,6 +128,4 @@ watchSettings(({ enabled, foldComments }) => {
     watchAutoplay(signal);
   }
   navigate();
-}).catch(() => {
-  /* Keep the native interface if storage is unavailable. */
 });

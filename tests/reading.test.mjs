@@ -211,6 +211,27 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     assert.equal(await visible("launcher"), false);
   });
 
+  await t.test(
+    "a collapsed or unavailable sidebar cannot hide the only Chat shortcut",
+    async () => {
+      await x(`const nav = document.querySelector("[data-app-frame-nav]");
+      nav.style.display = "none"`);
+      await until(() => visible("launcher"), "Collapsed desktop navigation");
+      await x('nav.style.display = ""; nav.inert = true');
+      assert.equal(await visible("launcher"), true);
+      await x('nav.inert = false; document.getElementById("chat").ariaDisabled = "true"');
+      assert.equal(await visible("launcher"), true);
+      await x('document.getElementById("chat").ariaDisabled = "false"');
+      await until(async () => !(await visible("launcher")), "Usable Chat link");
+      await x('nav.style.visibility = "hidden"');
+      await until(() => visible("launcher"), "Hidden desktop navigation");
+      await x('document.getElementById("launcher").focus(); nav.style.visibility = ""');
+      if (await x("document.hasFocus()")) assert.equal(await visible("launcher"), true);
+      await x("document.activeElement.blur()");
+      await until(async () => !(await visible("launcher")), "Closed launcher loses focus");
+    },
+  );
+
   await t.test("a Chat icon inside another panel leaves its window intact", async () => {
     await x(`document.getElementById("broadcast").insertAdjacentHTML("beforebegin",
       '<div id="other" data-slot="xds-dock-window"><button id="trigger" aria-label="More"></button>'+

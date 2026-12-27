@@ -57,7 +57,20 @@ async function instagram(t) {
   await ready();
   const resize = (width) =>
     send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
-  return { ig, panel, openPopup, load, shown, following, navigate, page, origin, press, resize };
+  return {
+    ig,
+    panel,
+    openPopup,
+    load,
+    shown,
+    following,
+    navigate,
+    page,
+    origin,
+    press,
+    resize,
+    send,
+  };
 }
 
 test("Instagram opens Following on signed-in Home and preserves Back", {
@@ -248,12 +261,12 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
   await shown(false, "account", "for-you", "launcher", "avatars");
   await shown(true, "messages", "unrelated", "following", "next");
   await openPopup();
-  const selected = () => panel('document.querySelector("[name=feedWidth]:checked")?.value');
+  const selected = () => panel('document.querySelector("[name=width]:checked")?.value');
   assert.equal(await selected(), "720");
   await panel('browser.storage.local.set({"x.width":960,"instagram.width":999})');
   await layout(720);
   for (const size of [470, 600, 720, 840]) {
-    await panel(`document.querySelector('[name="feedWidth"][value="${size}"]').click()`);
+    await panel(`document.querySelector('[name="width"][value="${size}"]').click()`);
     await layout(size);
     await until(async () => (await selected()) === String(size), "Popup matches the feed");
   }
@@ -286,8 +299,11 @@ test("Desktop Instagram centers the feed and keeps the selected width independen
   await until(() => ig("!document.documentElement.dataset.ndInstagram"), "Instagram off");
   await shown(true, "for-you", "following", "account", "switch", "launcher", "avatars", "messages");
   assert.equal(await width(), 470);
-  await until(() => panel('document.querySelector("#feed").disabled'), "Width disabled");
-  assert.equal(await panel('document.querySelector("input[name=width]:checked").value'), "960");
+  await until(() => panel('document.querySelector("#features").disabled'), "Width disabled");
+  assert.equal(await selected(), "840");
+  await panel('document.querySelector("#x").click()');
+  assert.equal(await selected(), "960");
+  await panel('document.querySelector("#instagram").click()');
   await panel('document.querySelector("#enabled").click()');
   await layout(840);
   await shown(false, "account", "for-you", "launcher", "avatars");
@@ -312,10 +328,12 @@ test("Instagram media fills the inside of wide posts without shifting slides or 
         button.width === 32 && button.right === inner.right - 12;
     };`);
   const check = async (width) => {
+    // The carousel updates the other slide’s inline width in a ResizeObserver.
     await until(
       () =>
         ig(`rect("video-frame").width === ${width} &&
           rect("album-frame").width === ${width} &&
+          rect("album-video").width === ${width - 2} &&
           fits("video-frame", "video", "mute", 5/4) &&
           fits("album-frame", "album-photo", "previous", 2/3)`),
       `Media fills ${width}px posts`,
@@ -324,7 +342,6 @@ test("Instagram media fills the inside of wide posts without shifting slides or 
     assert.equal(await ig('rect("viewport").width'), width - 2);
     assert.ok(await ig('Math.abs(rect("viewport").height - rect("album-photo").height) < 1'));
     assert.equal(await ig('rect("extent").width'), 1);
-    assert.equal(await ig('rect("album-video").width'), width - 2);
     assert.ok(await ig('rect("album-video").right === rect("album-photo").left'));
     assert.equal(await ig('document.querySelector("#viewport").scrollWidth'), 2 * (width - 2));
     assert.equal(await ig('document.querySelector("#viewport").scrollLeft'), width - 2);
@@ -402,4 +419,71 @@ test("Instagram keeps active tabs, conversations and the only Messages link visi
     document.querySelector("#account").insertAdjacentHTML("beforeend",'<a href="/legal/terms/">Terms</a>')`);
   await shown(true, "account", "for-you", "launcher", "avatars");
   assert.equal(await ig('document.querySelector("#posts").offsetWidth'), 470);
+});
+
+test("Instagram keeps actionable counts reachable and leaves unrelated buttons and messages alone", {
+  timeout: 30000,
+}, async (t) => {
+  const { ig, panel, load, openPopup, shown, send, page } = await instagram(t);
+  await load("/?variant=following");
+  await openPopup();
+  await ig(`const actions = document.querySelector("#actions");
+    actions.insertAdjacentHTML("beforeend", \`<div>
+      <span><button aria-pressed="false"><svg aria-label="Me gusta"></svg></button></span>
+      <span role="button" tabindex="0" id="likes">123</span>
+      <span><button><svg aria-label="Comment"></svg></button></span>
+      <span role="button" tabindex="0" id="replies">9.1K</span>
+      <span><button><svg aria-label="Share"></svg></button></span>
+      <span role="button" tabindex="0" id="other">Send</span>
+    </div>\`);
+    const likes = document.querySelector("#likes");
+    const width = likes.offsetWidth;
+    likes.onclick = () => likes.ariaExpanded = "true";
+    const masked = id => getComputedStyle(document.getElementById(id)).color === "rgba(0, 0, 0, 0)"`);
+  await shown(true, "like", "likes", "replies", "other", "caption");
+  assert.ok(await ig('masked("likes") && masked("replies") && !masked("other")'));
+  const move = (x, y) =>
+    send("input.performActions", {
+      context: page,
+      actions: [
+        {
+          type: "pointer",
+          id: "mouse",
+          parameters: { pointerType: "mouse" },
+          actions: [{ type: "pointerMove", x, y }],
+        },
+      ],
+    });
+  const point = await ig(`likes.scrollIntoView({block:"center"});
+    const bounds = likes.getBoundingClientRect();
+    JSON.stringify([Math.round(bounds.left + bounds.width/2), Math.round(bounds.top + bounds.height/2)])`);
+  await move(...JSON.parse(point));
+  await until(() => ig('!masked("likes") && masked("replies")'), "Hover reveals one number");
+  await move(1, 1);
+  await until(() => ig('masked("likes")'), "Pointer left");
+  await ig("likes.focus(); likes.click()");
+  assert.equal(await ig("likes.ariaExpanded"), "true");
+  if (await ig("document.hasFocus()")) assert.ok(await ig('!masked("likes")'));
+  await ig('likes.blur(); likes.previousElementSibling.querySelector("svg").ariaLabel = "Unlike"');
+  assert.ok(await ig('masked("likes")'));
+  await panel('document.querySelector("input[name=counts][value=false]").click()');
+  await until(() => ig('!masked("likes") && !masked("replies")'), "Show Instagram counts");
+  assert.ok(await ig("likes.offsetWidth === width && width > 0"));
+  await shown(false, "ad", "reels");
+  await panel('document.querySelector("input[name=counts][value=true]").click()');
+  await until(() => ig('masked("likes")'), "Hide Instagram counts");
+  for (const path of ["/p/abc/", "/clover/reel/abc/"]) {
+    await ig(`go("${path}")`);
+    assert.ok(await ig('masked("likes") && masked("replies")'));
+  }
+  await ig('go("/direct/t/123/")');
+  assert.ok(await ig('!masked("likes") && !masked("replies")'));
+  await ig(
+    'go("/?variant=following"); document.querySelector("#conversation").hidden = false; document.querySelector("#shared").append(actions)',
+  );
+  assert.ok(await ig('!masked("likes") && !masked("replies")'));
+  await ig('document.querySelector("#first").append(actions)');
+  assert.ok(await ig('masked("likes")'));
+  await panel('document.querySelector("#enabled").click()');
+  await until(() => ig('!masked("likes") && !masked("replies")'), "Disable Instagram");
 });

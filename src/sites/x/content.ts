@@ -1,8 +1,18 @@
+import { navigationLinks } from "../visibility";
 import { label, ui } from "./selectors";
-import { watchSettings } from "./settings";
+import { watchSite } from "./settings";
 import { timeline } from "./timeline";
 
 const home = timeline();
+const shortcuts = navigationLinks(updateChat);
+
+function updateChat() {
+  const root = document.documentElement;
+  const links = root.matches('[data-nd~="navigation"]')
+    ? [...document.querySelectorAll(ui.chat)]
+    : [];
+  root.toggleAttribute("data-nd-chat", !!shortcuts.find(links));
+}
 
 // Text is inspected only on UI labels in newly rendered rows, never on post bodies.
 function classify(node: Element) {
@@ -52,8 +62,20 @@ function inspect(node: Element) {
 const labelAttributes = ["href", "data-testid", "data-icon", "aria-label", "data-index"];
 const observer = new MutationObserver((records) => {
   navigate(records);
+  let navigationChanged = false;
   const changed = new Set<Element>();
   for (const record of records) {
+    // The sidebar lives outside the reading columns. Ignore virtual row updates.
+    if (
+      !navigationChanged &&
+      (record.type === "childList" ||
+        record.attributeName === "href" ||
+        record.attributeName === "data-app-frame-nav")
+    ) {
+      navigationChanged = !(
+        record.target instanceof Element && record.target.closest("main, aside, article")
+      );
+    }
     if (record.attributeName && !labelAttributes.includes(record.attributeName)) continue;
     const parent = record.target instanceof Element ? record.target : record.target.parentElement;
     if (!parent?.isConnected) continue;
@@ -73,6 +95,7 @@ const observer = new MutationObserver((records) => {
       }
     }
   }
+  if (navigationChanged) updateChat();
   for (const node of changed) inspect(node);
 });
 
@@ -82,6 +105,7 @@ let active = "";
 function applyAppearance() {
   const root = document.documentElement;
   if (root.getAttribute("data-nd") !== active) root.setAttribute("data-nd", active);
+  updateChat();
   root.toggleAttribute("data-nd-home", /^\/home\/?$/.test(location.pathname));
   root.toggleAttribute("data-nd-thread", /\/status\/\d+/.test(location.pathname));
 }
@@ -98,16 +122,18 @@ function navigate(event?: Event | MutationRecord[]) {
     home.update(Array.isArray(event) ? event : undefined);
   }
 }
-watchSettings((settings) => {
+watchSite((settings) => {
   const root = document.documentElement;
   if (!settings.enabled) {
     appearance.disconnect();
+    shortcuts.disconnect();
     observer.disconnect();
     document.removeEventListener("visibilitychange", navigate);
     window.removeEventListener("popstate", navigate);
     window.removeEventListener("pageshow", navigate);
     active = "";
     path = "";
+    root.removeAttribute("data-nd-chat");
     root.removeAttribute("data-nd-home");
     root.removeAttribute("data-nd-thread");
     root.removeAttribute("data-nd");
@@ -126,7 +152,9 @@ watchSettings((settings) => {
     .join(" ");
   applyAppearance();
   if (starting) {
-    appearance.observe(root, { attributeFilter: ["data-nd", "data-nd-home", "data-nd-thread"] });
+    appearance.observe(root, {
+      attributeFilter: ["data-nd", "data-nd-home", "data-nd-thread", "data-nd-chat"],
+    });
     document.addEventListener("visibilitychange", navigate);
     window.addEventListener("popstate", navigate);
     window.addEventListener("pageshow", navigate);
@@ -136,6 +164,7 @@ watchSettings((settings) => {
       characterData: true,
       attributeFilter: [
         ...labelAttributes,
+        "data-app-frame-nav",
         "aria-selected",
         "aria-disabled",
         "disabled",
@@ -151,6 +180,4 @@ watchSettings((settings) => {
     inspect(root);
     navigate();
   }
-}).catch(() => {
-  /* Keep the native interface if storage is unavailable. */
 });

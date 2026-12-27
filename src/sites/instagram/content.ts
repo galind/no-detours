@@ -1,16 +1,13 @@
 import { inspect, updateRows } from "./feed";
 import { openHome, preferFollowing } from "./following";
 import { clearLayout, updateLayout } from "./layout";
-import { watchSettings } from "./settings";
-
-browser.runtime.onMessage.addListener((message) => {
-  if (message === "active-site") return Promise.resolve("instagram");
-});
+import { watchSite } from "./settings";
 
 function navigate(event?: Event | MutationRecord[]) {
   const root = document.documentElement;
   const home = location.pathname === "/";
-  const view = home ? "home" : "browse";
+  const post = /^\/(?:[\w.]+\/)?(?:p|reel)\/[\w-]+\/?$/.test(location.pathname);
+  const view = home ? "home" : post ? "post" : "browse";
   if (root.dataset.ndInstagram !== view) {
     root.dataset.ndInstagram = view;
     // Older Firefox releases signal in-page navigation through DOM changes.
@@ -56,7 +53,8 @@ function navigate(event?: Event | MutationRecord[]) {
 const observer = new MutationObserver(navigate);
 
 let events: AbortController | undefined;
-watchSettings(({ enabled, width }) => {
+watchSite(({ enabled, width, counts }) => {
+  document.documentElement.toggleAttribute("data-nd-instagram-counts", enabled && counts);
   if (!enabled) {
     events?.abort();
     events = undefined;
@@ -79,6 +77,4 @@ watchSettings(({ enabled, width }) => {
   window.addEventListener("resize", updateLayout, { signal });
   window.navigation?.addEventListener("currententrychange", navigate, { signal });
   navigate();
-}).catch(() => {
-  /* Keep the native interface if storage is unavailable. */
 });

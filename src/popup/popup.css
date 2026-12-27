@@ -218,6 +218,10 @@ input {
   transform: translateX(16px);
 }
 
+.row[hidden] {
+  display: none;
+}
+
 .options {
   padding: 10px 0;
 }

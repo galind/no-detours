@@ -276,3 +276,22 @@
 [data-nd-youtube="watch"] #nd-comments:not(:has(+ ytd-comments#comments:not([hidden]))) {
   display: none !important;
 }
+
+/* The icon may arrive after the text. Keep the named button and its pressed
+   state, and remove the gap between icon and number in the segmented control. */
+[data-nd-youtube][data-nd-youtube-counts] ytd-watch-flexy {
+  &
+    ytd-watch-metadata
+    like-button-view-model
+    button[aria-label]
+    > div[aria-hidden="true"]:first-child {
+    margin-inline-end: 0 !important;
+    & + div:not([aria-hidden], :has(svg, button, a)) {
+      display: none !important;
+    }
+  }
+
+  & ytd-comments ytd-comment-engagement-bar :is(#vote-count-middle, #vote-count-left) {
+    visibility: hidden !important;
+  }
+}

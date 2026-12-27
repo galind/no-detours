@@ -47,7 +47,7 @@
               title="YouTube"
               aria-label="YouTube"
               aria-pressed="false"
-              aria-controls="watch"
+              aria-controls="features"
             >
               <svg aria-hidden="true" viewBox="0 0 20 20">
                 <path
@@ -64,7 +64,7 @@
               title="Instagram"
               aria-label="Instagram"
               aria-pressed="false"
-              aria-controls="feed"
+              aria-controls="features"
             >
               <svg aria-hidden="true" viewBox="0 0 20 20">
                 <rect x="1.75" y="1.75" width="16.5" height="16.5" rx="4.8" />
@@ -85,16 +85,11 @@
           </label>
         </div>
         <fieldset id="features" class="options" aria-label="X appearance" disabled>
-          <div class="row">
-            <span id="timeline">Timeline (px)</span>
-            <fieldset aria-labelledby="timeline">
-              <label><input type="radio" name="width" value="600"><span>600</span></label>
-              <label><input type="radio" name="width" value="720"><span>720</span></label>
-              <label><input type="radio" name="width" value="840"><span>840</span></label>
-              <label><input type="radio" name="width" value="960"><span>960</span></label>
-            </fieldset>
+          <div id="feed" class="row">
+            <span id="feed-width">Feed width (px)</span>
+            <fieldset id="widths" aria-labelledby="feed-width"></fieldset>
           </div>
-          <div class="row">
+          <div id="nav" class="row">
             <span id="navigation">Navigation</span>
             <fieldset aria-labelledby="navigation">
               <label title="Keep X’s usual navigation"
@@ -108,16 +103,7 @@
               >
             </fieldset>
           </div>
-          <div class="row">
-            <span id="counts">Engagement counts</span>
-            <fieldset aria-labelledby="counts">
-              <label><input type="radio" name="counts" value="false"><span>Show</span></label>
-              <label><input type="radio" name="counts" value="true"><span>Hide</span></label>
-            </fieldset>
-          </div>
-        </fieldset>
-        <fieldset id="watch" class="options" aria-label="YouTube appearance" hidden disabled>
-          <div class="row">
+          <div id="watch" class="row" hidden>
             <span id="comments">Comments</span>
             <fieldset aria-labelledby="comments">
               <label title="Show the thread below the video"
@@ -128,15 +114,11 @@
               >
             </fieldset>
           </div>
-        </fieldset>
-        <fieldset id="feed" class="options" aria-label="Instagram appearance" hidden disabled>
           <div class="row">
-            <span id="feed-width">Feed (px)</span>
-            <fieldset aria-labelledby="feed-width">
-              <label><input type="radio" name="feedWidth" value="470"><span>470</span></label>
-              <label><input type="radio" name="feedWidth" value="600"><span>600</span></label>
-              <label><input type="radio" name="feedWidth" value="720"><span>720</span></label>
-              <label><input type="radio" name="feedWidth" value="840"><span>840</span></label>
+            <span id="counts">Engagement counts</span>
+            <fieldset aria-labelledby="counts">
+              <label><input type="radio" name="counts" value="false"><span>Show</span></label>
+              <label><input type="radio" name="counts" value="true"><span>Hide</span></label>
             </fieldset>
           </div>
         </fieldset>
@@ -145,56 +127,51 @@
       <section id="details" aria-labelledby="heading" hidden>
         <h2 id="heading">What changes on X</h2>
         <div id="x-info">
-          <h3>Timeline</h3>
+          <h3>Home</h3>
           <p>
-            Home opens on Following, with Recent selected when available. Choose 600 px for X’s
-            usual width. Wider columns shrink to fit.
+            Home opens on Following with Recent selected when available. Choose 600 px for X’s usual
+            feed width.
           </p>
+          <h3>Hidden automatically</h3>
+          <p>For You, ads, suggestions, trends, news, Grok and Premium offers.</p>
           <h3>Navigation</h3>
           <p>
-            Simple removes shortcuts like Jobs and Calls. Minimal also hides desktop sidebar labels,
-            legal links and timeline borders.
+            Simple removes extra shortcuts and duplicate Chat buttons. Minimal also hides sidebar
+            labels, legal links and feed borders.
+          </p>
+          <h3>Engagement counts</h3>
+          <p>Hide the numbers beside post actions. You can still reply, repost and like.</p>
+        </div>
+        <div id="youtube-info" hidden>
+          <h3>Home</h3>
+          <p>
+            Search and library shortcuts replace the Home feed. Subscriptions hides “Most relevant”
+            and keeps uploads in order.
           </p>
           <h3>Hidden automatically</h3>
           <p>
-            For You, ads, suggested posts, Who to Follow, trends, news, Grok and Premium offers.
-          </p>
-        </div>
-        <div id="youtube-info" hidden>
-          <h3>Home and search</h3>
-          <p>
-            Search and library shortcuts replace the Home feed. No Detours hides Shorts shelves,
-            sponsored results and related searches.
-          </p>
-          <h3>Subscriptions</h3>
-          <p>No Detours hides “Most relevant” and keeps uploads in YouTube’s order.</p>
-          <h3>Watching</h3>
-          <p>
-            No Detours hides suggested videos and cancels the next suggestion when possible.
-            Playlists, queues and video ads play normally.
+            Shorts shelves, sponsored results, related searches and suggested videos. No Detours
+            cancels the next suggestion when possible. Playlists, queues and ads play normally.
           </p>
           <h3>Comments</h3>
-          <p>
-            Choose Folded to show a Comments button below the video. Direct links still open the
-            thread.
-          </p>
+          <p>Folded adds a Comments button below the video. Direct links open the thread.</p>
+          <h3>Engagement counts</h3>
+          <p>Hide like counts on videos and comments. Views and dates stay visible.</p>
         </div>
         <div id="instagram-info" hidden>
-          <h3>Following</h3>
+          <h3>Home</h3>
           <p>
-            Home opens on Following when available. No Detours hides For you, Stories, recognizable
-            ads and suggestions.
+            Home opens on Following when available. Choose 470 px for Instagram’s usual feed width.
           </p>
-          <h3>Feed width</h3>
+          <h3>Hidden automatically</h3>
           <p>
-            Desktop posts take the center of the page without the account sidebar. Choose 470 px for
-            Instagram’s usual width. Wider columns shrink to fit.
+            For you, the Stories tray, ads, suggestions and the Explore and Reels shortcuts. Shared
+            links still open.
           </p>
-          <h3>Messages and navigation</h3>
-          <p>
-            Messages stays in the navigation. No Detours hides the duplicate floating button and the
-            Explore and Reels shortcuts. Shared links still open.
-          </p>
+          <h3>Messages</h3>
+          <p>Home hides the floating shortcut when Messages is visible in the navigation.</p>
+          <h3>Engagement counts</h3>
+          <p>Hide like and comment counts. Hover over a dash or focus it to see the number.</p>
         </div>
       </section>
       <p role="alert" hidden></p>

@@ -98,7 +98,7 @@ test("Toolbar popup in Firefox", { timeout: 30000 }, async (t) => {
     const xHeight = await height();
     const top = await switchTop();
     await panel('document.querySelector("#youtube").click()');
-    assert.ok((await height()) < xHeight, "YouTube uses only the space needed for Comments");
+    assert.ok((await height()) < xHeight, "YouTube fits its two rows");
     assert.equal(await switchTop(), top);
     assert.equal(await text("state"), "On for YouTube");
     assert.equal(
@@ -123,7 +123,7 @@ test("Toolbar popup in Firefox", { timeout: 30000 }, async (t) => {
     );
     assert.equal(await height(), youtubeHeight);
     await panel('document.querySelector("#enabled").click()');
-    await until(() => panel('document.querySelector("#watch").disabled'), "Disabled");
+    await until(() => panel('document.querySelector("#features").disabled'), "Disabled");
     assert.equal(await text("state"), "Off for YouTube");
     assert.equal(await height(), youtubeHeight);
     await panel('document.querySelector("#x").click()');
@@ -131,6 +131,58 @@ test("Toolbar popup in Firefox", { timeout: 30000 }, async (t) => {
     assert.equal(await panel('document.querySelector("#enabled").checked'), true);
     await panel("browser.storage.local.clear()");
   });
+  await t.test(
+    "shared choices keep each site's values, keyboard focus and desktop presets",
+    async () => {
+      const select = (id) => panel(`document.getElementById("${id}").click()`);
+      const rows = () =>
+        panel(
+          `Array.from(document.querySelectorAll(".row:not([hidden]) > span"), el => el.textContent).join()`,
+        );
+      const widths = () =>
+        panel(`Array.from(document.querySelectorAll("[name=width]"), el => el.value).join()`);
+      await panel('browser.storage.local.set({"instagram.counts":0,"youtube.counts":"show"})');
+      await select("instagram");
+      assert.equal(await rows(), "Feed width (px),Engagement counts");
+      assert.equal(await widths(), "470,600,720,840");
+      assert.equal(await selected(), "720,Hide");
+      await panel('document.querySelector("#enabled").focus()');
+      await press(popup, "\uE004");
+      await press(popup, "\uE012");
+      await until(async () => (await selected()) === "600,Hide", "Instagram feed width");
+      assert.equal(await focus(), "width");
+      await press(popup, "\uE004");
+      assert.equal(await focus(), "counts");
+      await press(popup, "\uE012");
+      await until(
+        () =>
+          panel(
+            'browser.storage.local.get().then(v=>v["instagram.counts"]===false && v["instagram.width"]===600)',
+          ),
+        "Instagram choices saved",
+      );
+      await select("youtube");
+      assert.equal(await rows(), "Comments,Engagement counts");
+      assert.equal(await widths(), "");
+      assert.equal(await selected(), "Folded,Hide");
+      await select("x");
+      assert.equal(await rows(), "Feed width (px),Navigation,Engagement counts");
+      assert.equal(await widths(), "600,720,840,960");
+      assert.equal(await selected(), "720,Simple,Hide");
+      await openPopup();
+      await until(
+        () => panel('document.querySelector("#state")?.textContent === "On for X"'),
+        "Reopened",
+      );
+      await select("instagram");
+      assert.equal(await selected(), "600,Show");
+      await select("enabled");
+      await until(() => panel('document.querySelector("#features").disabled'), "Instagram off");
+      assert.equal(await selected(), "600,Show");
+      await select("x");
+      await panel("browser.storage.local.clear()");
+    },
+  );
   await t.test("old Standard and Wide choices work until a valid width is saved", async () => {
     await panel('browser.storage.local.set({"x.wide":false})');
     await until(async () => (await selected()) === "600,Simple,Hide", "Standard");
@@ -224,6 +276,7 @@ test("Toolbar popup in Firefox", { timeout: 30000 }, async (t) => {
     assert.equal(await panel('document.querySelector("#access").checkVisibility()'), true);
     assert.equal(await text("state"), "Access needed");
     assert.match(await text("access"), /www\.youtube\.com/);
+    assert.equal(await panel('document.querySelector("#features").checkVisibility()'), false);
     assert.equal(await panel('document.querySelector("#enabled").disabled'), true);
     await panel('document.querySelector("#x").click()');
     assert.equal(await panel('document.querySelector("#access").checkVisibility()'), false);
@@ -242,10 +295,22 @@ test("Toolbar popup in Firefox", { timeout: 30000 }, async (t) => {
     assert.equal(await text("state"), "Access needed");
     assert.match(await text("access"), /www\.instagram\.com/);
     assert.equal(await panel('document.querySelector("#enabled").disabled'), true);
-    assert.equal(await panel('document.querySelector("#feed").checkVisibility()'), false);
+    assert.equal(await panel('document.querySelector("#features").checkVisibility()'), false);
     await panel('document.querySelector("#youtube").click()');
     assert.match(await text("access"), /www\.youtube\.com/);
+    assert.equal(await panel('document.querySelector("#features").checkVisibility()'), false);
     await panel('document.querySelector("#x").click()');
     assert.equal(await selected(), "960,Standard,Show");
+  });
+  await t.test("X uses the same access-only panel when its permission is missing", async () => {
+    await panel('browser.permissions.remove({ origins:["https://x.com/*"] })');
+    await openPopup();
+    await until(
+      () => panel('document.querySelector("#state")?.textContent === "Access needed"'),
+      "X access",
+    );
+    assert.match(await text("access"), /allow x\.com/);
+    assert.equal(await panel('document.querySelector("#enabled").disabled'), true);
+    assert.equal(await panel('document.querySelector("#features").checkVisibility()'), false);
   });
 });

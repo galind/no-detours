@@ -602,3 +602,56 @@ test("Independent popup switches, persistence and dark appearance", {
     "youtube.enabled": false,
   });
 });
+
+test("YouTube hides only action counts and preserves an open thread and active editor", {
+  timeout: 30000,
+}, async (t) => {
+  const { yt, load, openPopup, panel, shown } = await youtube(t);
+  await load("/watch?v=one");
+  await openPopup();
+  await until(
+    () => panel('document.querySelector("#state")?.textContent === "On for YouTube"'),
+    "YouTube selected",
+  );
+  await yt(`document.querySelector("#nd-comments").click();
+    document.querySelector("#title").insertAdjacentHTML("afterend", \`
+      <ytd-watch-metadata>
+        <like-button-view-model>
+          <button id="like" aria-label="Like with 123 others" aria-pressed="false">
+            <div aria-hidden="true" id="icon"></div><div id="likes">123</div>
+          </button>
+        </like-button-view-model>
+        <button id="share"><div aria-hidden="true"></div><div id="label">Share</div></button>
+        <span id="views">456 views</span>
+      </ytd-watch-metadata>\`);
+    document.querySelector("#comments").insertAdjacentHTML("beforeend", \`
+      <ytd-comment-engagement-bar>
+        <button id="vote">Like</button><span id="vote-count-middle">42</span>
+      </ytd-comment-engagement-bar>\`);
+    const editor = document.querySelector("#editor");
+    editor.value = "Draft"; editor.focus()`);
+  await shown(false, "likes", "vote-count-middle", "related");
+  await yt(`document.querySelector("#icon").innerHTML = "<svg></svg>";
+    document.querySelector("#like").ariaPressed = "true";
+    document.querySelector("#likes").textContent = "124"`);
+  await shown(true, "icon", "like", "vote", "label", "share", "views", "editor");
+  await shown(false, "likes");
+  const counts = (hide) =>
+    panel(`document.querySelector('input[name="counts"][value="${hide}"]').click()`);
+  await counts(false);
+  await until(() => yt('document.querySelector("#likes").checkVisibility()'), "Show video likes");
+  await shown(true, "vote-count-middle", "editor");
+  await shown(false, "related");
+  await counts(true);
+  await until(() => yt('!document.querySelector("#likes").checkVisibility()'), "Hide video likes");
+  assert.ok(await yt('document.activeElement === editor && editor.value === "Draft"'));
+  assert.ok(await yt('document.querySelector("#nd-comments").ariaExpanded === "true"'));
+  assert.equal(await yt('document.querySelector("#like").ariaLabel'), "Like with 123 others");
+  assert.equal(await yt('document.querySelector("#like").ariaPressed'), "true");
+  await panel('document.querySelector("#enabled").click()');
+  await until(
+    () => yt('!document.documentElement.hasAttribute("data-nd-youtube-counts")'),
+    "Disabled",
+  );
+  await shown(true, "likes", "vote-count-middle", "editor", "related");
+});

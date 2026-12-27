@@ -1,4 +1,5 @@
-import { inbox, visible } from "./following";
+import { navigationLinks } from "../visibility";
+import { inbox } from "./following";
 
 const post = 'article, [role="article"]';
 const excluded = `${post}, dialog, [role="dialog"], [role="alertdialog"], form, [contenteditable="true"]`;
@@ -93,7 +94,7 @@ function floatingLauncher(button: Element) {
 // Icon-only navigation may have no nav landmark. Require a Home link in the
 // same branch, so the floating launcher can never count as its own fallback.
 function inNavigation(link: Element) {
-  if (link.closest(`${excluded}, main, [role="main"], [aria-disabled="true"]`)) return false;
+  if (link.closest(`${excluded}, main, [role="main"]`)) return false;
   for (
     let group = link.parentElement;
     group && group !== document.body;
@@ -106,21 +107,12 @@ function inNavigation(link: Element) {
   return false;
 }
 
-// Instagram can collapse the sidebar without removing its links from the DOM.
-let watched: Element | undefined;
-const size = new ResizeObserver(() => {
-  if (watched) mark("data-nd-ig-launcher", duplicateMessages());
+const shortcuts = navigationLinks(() => {
+  mark("data-nd-ig-launcher", duplicateMessages());
 });
 
 function duplicateMessages() {
-  const links = [...document.querySelectorAll(inbox)].filter(inNavigation);
-  const sidebar = links.find(visible);
-  const next = sidebar ?? links[0];
-  if (watched !== next) {
-    size.disconnect();
-    watched = next;
-    if (watched) size.observe(watched);
-  }
+  const sidebar = shortcuts.find([...document.querySelectorAll(inbox)].filter(inNavigation));
   if (!sidebar) return;
   for (const button of document.querySelectorAll(`button, [role="button"], ${inbox}`)) {
     if (
@@ -161,8 +153,7 @@ export function updateLayout() {
 }
 
 export function clearLayout() {
-  size.disconnect();
-  watched = undefined;
+  shortcuts.disconnect();
   for (const [name, node] of marked) node.removeAttribute(name);
   marked.clear();
 }

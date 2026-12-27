@@ -37,19 +37,17 @@ document.addEventListener("keydown", (event) => {
 });
 
 const features = element<HTMLFieldSetElement>("#features");
-const watch = element<HTMLFieldSetElement>("#watch");
-const feed = element<HTMLFieldSetElement>("#feed");
 const state = element("#state");
 const error = element('[role="alert"]');
 const master = element<HTMLInputElement>("#enabled");
 master.role = "switch";
 
-function sitePanel<T extends { enabled: boolean }>(
+function sitePanel<T extends { enabled: boolean; counts: boolean }>(
   name: string,
   host: string,
   store: {
     defaults: T;
-    save(key: "enabled", value: boolean): Promise<void>;
+    save(key: "enabled" | "counts", value: boolean): Promise<void>;
     watchSettings(apply: (values: T) => void): Promise<void>;
   },
 ) {
@@ -79,8 +77,9 @@ const ids = Object.keys(sites) as Site[];
 let site: Site = "x";
 let ready = false;
 
-function render() {
-  const { name, host, allowed, saved } = sites[site];
+function selectSite(next: Site) {
+  site = next;
+  const { name } = sites[site];
   for (const id of ids) {
     element(`#${id}`).ariaPressed = String(site === id);
     element(`#${id}-info`).hidden = site !== id;
@@ -88,9 +87,30 @@ function render() {
   const topic = `What changes on ${name}`;
   element("#heading").textContent = topic;
   info.ariaLabel = info.title = topic;
-  features.hidden = site !== "x";
-  watch.hidden = site !== "youtube";
-  feed.hidden = site !== "instagram" || !allowed;
+  features.ariaLabel = `${name} appearance`;
+  element("#nav").hidden = site !== "x";
+  element("#watch").hidden = site !== "youtube";
+  element("#feed").hidden = site === "youtube";
+  // Only rebuild the group on site changes. Storage updates must keep keyboard focus.
+  const widths = site === "x" ? x.widths : site === "instagram" ? instagram.widths : [];
+  element("#widths").replaceChildren(
+    ...widths.map((width) => {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "width";
+      input.value = String(width);
+      const text = document.createElement("span");
+      text.textContent = input.value;
+      label.append(input, text);
+      return label;
+    }),
+  );
+  render();
+}
+
+function render() {
+  const { name, host, allowed, saved } = sites[site];
   const access = element("#access");
   access.hidden = allowed;
   access.textContent = `Open about:addons in Firefox. Under No Detours → Permissions, allow ${host} and reload ${name}.`;
@@ -99,15 +119,11 @@ function render() {
   master.checked = enabled && !master.disabled;
   master.ariaLabel = `Enable No Detours on ${name}`;
   state.textContent = allowed ? `${enabled ? "On" : "Off"} for ${name}` : "Access needed";
-  features.disabled = !ready || !sites.x.allowed || !sites.x.saved.enabled;
-  watch.disabled = !ready || !sites.youtube.allowed || !sites.youtube.saved.enabled;
-  feed.disabled = !ready || !sites.instagram.allowed || !sites.instagram.saved.enabled;
-  for (const input of settings.querySelectorAll<HTMLInputElement>("input[type=radio]")) {
-    let value: string | number | boolean;
-    if (input.name === "feedWidth") value = sites.instagram.saved.width;
-    else if (input.name === "foldComments") value = sites.youtube.saved.foldComments;
-    else value = sites.x.saved[input.name as keyof typeof sites.x.saved];
-    input.checked = String(value) === input.value;
+  features.hidden = !allowed;
+  features.disabled = !master.checked;
+  const values: Record<string, unknown> = saved;
+  for (const input of features.querySelectorAll<HTMLInputElement>("input[type=radio]")) {
+    input.checked = String(values[input.name]) === input.value;
   }
 }
 
@@ -117,10 +133,7 @@ function showError(message: string) {
 }
 
 for (const id of ids) {
-  element(`#${id}`).addEventListener("click", () => {
-    site = id;
-    render();
-  });
+  element(`#${id}`).addEventListener("click", () => selectSite(id));
 }
 
 settings.addEventListener("change", async (event) => {
@@ -130,21 +143,18 @@ settings.addEventListener("change", async (event) => {
   try {
     if (input === master) {
       await sites[site].save("enabled", input.checked);
-    } else if (input.name === "foldComments") {
+    } else if (input.name === "counts") {
+      await sites[site].save("counts", input.value === "true");
+    } else if (site === "youtube" && input.name === "foldComments") {
       await youtube.save("foldComments", input.value === "true");
-    } else if (input.name === "feedWidth") {
-      const width = Number(input.value);
-      if (!instagram.isWidth(width)) throw new Error("Invalid feed width");
-      await instagram.save("width", width);
     } else if (input.name === "width") {
       const width = Number(input.value);
-      if (!x.isWidth(width)) throw new Error("Invalid timeline width");
-      await x.save("width", width);
-    } else if (input.name === "navigation") {
+      if (site === "instagram" && instagram.isWidth(width)) await instagram.save("width", width);
+      else if (site === "x" && x.isWidth(width)) await x.save("width", width);
+      else throw new Error("Invalid feed width");
+    } else if (site === "x" && input.name === "navigation") {
       if (!x.isNavigation(input.value)) throw new Error("Invalid navigation mode");
       await x.save("navigation", input.value);
-    } else if (input.name === "counts") {
-      await x.save("counts", input.value === "true");
     }
   } catch {
     render();
@@ -161,9 +171,8 @@ async function activeSite(): Promise<Site> {
 
 Promise.all([activeSite().catch(() => "x" as const), ...ids.map((id) => sites[id].load())])
   .then(([active]) => {
-    site = active;
     ready = true;
-    render();
+    selectSite(active);
   })
   .catch(() => {
     state.textContent = "Unavailable";

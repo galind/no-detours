@@ -31,5 +31,15 @@ export function preferences<T extends object>(
     await load();
   }
 
-  return { defaults, save, watchSettings };
+  // Only content scripts answer the popup, even when the site is switched off.
+  function watchSite(apply: (settings: T) => void) {
+    browser.runtime.onMessage.addListener((message) => {
+      if (message === "active-site") return Promise.resolve(site);
+    });
+    watchSettings(apply).catch(() => {
+      /* Keep the native interface if storage is unavailable. */
+    });
+  }
+
+  return { defaults, save, watchSettings, watchSite };
 }

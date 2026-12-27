@@ -1,6 +1,6 @@
 import { preferences } from "../settings";
 
-const widths = [600, 720, 840, 960] as const;
+export const widths = [600, 720, 840, 960] as const;
 type Width = (typeof widths)[number];
 type Navigation = "standard" | "simple" | "minimal";
 
@@ -13,7 +13,7 @@ export function isNavigation(value: unknown): value is Navigation {
 }
 
 // Only user choices belong here. Older filter keys are deliberately ignored.
-export const { defaults, save, watchSettings } = preferences(
+export const { defaults, save, watchSettings, watchSite } = preferences(
   "x",
   { enabled: true, width: 720 as Width, navigation: "simple" as Navigation, counts: true },
   {

@@ -2,6 +2,16 @@
 
 Start with the [development setup](README.md#development). Keep changes small and include a reproduction for any selector fix. Describe the affected route, language, layout and expected behavior. Use made-up posts and accounts in examples. Omit private screenshots, cookies, account identifiers and network captures.
 
+## Matching behavior across sites
+
+Keep Home and distraction filters automatic. On X and Instagram, use each site’s Following feed when available. YouTube Home keeps search and library links because visitors can search without signing in or subscribing. Keep explicit destinations, native ordering, drafts and keyboard focus intact.
+
+- Reuse the same popup row when a choice has the same effect. Store it separately for each site. Turning a site off keeps the selected options visible and disabled. Missing host access shows the permission instructions instead.
+- Feed width applies to a single reading column. Keep the 720 px default and offer each site’s native width. YouTube needs room for its player, playlists and chat. Let it size those surfaces.
+- The **Engagement counts** setting covers numbers alongside actions. Keep the buttons usable and preserve accessible names. If a number is itself a control, retain its target and reveal it on hover and focus. Leave titles, dates, view metadata and profile statistics alone.
+- Hide a duplicate chat launcher only while an alternative link is usable. Check a collapsed sidebar, an open conversation and a focused launcher.
+- Keep site-specific choices where the interaction differs. X has sidebar modes and YouTube has a comment disclosure. Match the native layout on each site and leave unfamiliar controls alone.
+
 ## Before opening a pull request
 
 Choose the [release decision](#releasing-an-unsigned-preview) for the full change. Give the PR a title that describes the result for a Firefox user. The title appears in release notes.
@@ -29,6 +39,8 @@ The public YouTube checks decline optional cookies when the English consent dial
 ## Optional signed-in checks
 
 Report fixture, public and signed-in checks separately. Use a dedicated test profile for signed-in checks. Leave personal browser sessions and cookies alone.
+
+For each site, change **Engagement counts** in an open tab and verify that the other sites keep their choices. Check the Like button and its accessible name. On Instagram try the count with a pointer and a keyboard. On YouTube check video and comment likes with a thread open.
 
 ### YouTube
 
