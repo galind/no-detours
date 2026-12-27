@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { firefox, until } from "./firefox.mjs";
+import { chooseSetting, firefox, until } from "./firefox.mjs";
 
 const html = await readFile(new URL("fixture.html", import.meta.url), "utf8");
 
 test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
-  const { page, popup, send, evaluate, press } = await firefox(t, html, { dark: true });
+  const { page, popup, openPopup, send, evaluate, press } = await firefox(t, html, { dark: true });
   const x = (expression) => evaluate(page, expression);
   const resize = (width) =>
     send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
@@ -14,8 +14,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
   const dockWidth = () => x('document.getElementById("dock").offsetWidth');
   const frameWidth = () => x('document.getElementById("dock-frame").offsetWidth');
-  const choose = (key, value) =>
-    evaluate(popup, `document.querySelector('input[name="${key}"][value="${value}"]').click()`);
+  const choose = (key, value) => evaluate(popup, chooseSetting(`x-${key}`, value));
   await resize(1440);
   await until(() => x('document.documentElement.dataset.closed==="true"'), "Following ready");
 
@@ -91,6 +90,11 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
   );
 
   await t.test("Simple keeps search, legal links and Post", async () => {
+    await openPopup();
+    await until(
+      () => evaluate(popup, 'document.querySelector("#x")?.ariaExpanded === "true"'),
+      "X settings",
+    );
     await x(`const sidebar = document.querySelector("aside");
       const sticky = document.createElement("div");
       sticky.append(...sidebar.children);
@@ -211,6 +215,27 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     assert.equal(await visible("launcher"), false);
   });
 
+  await t.test(
+    "a collapsed or unavailable sidebar cannot hide the only Chat shortcut",
+    async () => {
+      await x(`const nav = document.querySelector("[data-app-frame-nav]");
+      nav.style.display = "none"`);
+      await until(() => visible("launcher"), "Collapsed desktop navigation");
+      await x('nav.style.display = ""; nav.inert = true');
+      assert.equal(await visible("launcher"), true);
+      await x('nav.inert = false; document.getElementById("chat").ariaDisabled = "true"');
+      assert.equal(await visible("launcher"), true);
+      await x('document.getElementById("chat").ariaDisabled = "false"');
+      await until(async () => !(await visible("launcher")), "Usable Chat link");
+      await x('nav.style.visibility = "hidden"');
+      await until(() => visible("launcher"), "Hidden desktop navigation");
+      await x('document.getElementById("launcher").focus(); nav.style.visibility = ""');
+      if (await x("document.hasFocus()")) assert.equal(await visible("launcher"), true);
+      await x("document.activeElement.blur()");
+      await until(async () => !(await visible("launcher")), "Closed launcher loses focus");
+    },
+  );
+
   await t.test("a Chat icon inside another panel leaves its window intact", async () => {
     await x(`document.getElementById("broadcast").insertAdjacentHTML("beforebegin",
       '<div id="other" data-slot="xds-dock-window"><button id="trigger" aria-label="More"></button>'+
@@ -269,7 +294,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     assert.equal(await dockWidth(), 52);
     for (const id of ["underline", "tools", "launcher"]) assert.equal(await visible(id), true);
     await resize(1440);
-    await evaluate(popup, 'document.querySelector("#enabled").click()');
+    await evaluate(popup, 'document.querySelector("#x-enabled").click()');
     await until(() => visible("for"), "Disabled");
     assert.equal(await dockWidth(), 52);
     for (const id of ["underline", "tools", "launcher"]) assert.equal(await visible(id), true);

@@ -61,8 +61,7 @@
   stroke-linecap: round;
 }
 
-[data-nd-youtube] #nd-shortcuts a:hover,
-[data-nd-youtube] #nd-comments:hover {
+[data-nd-youtube] #nd-shortcuts a:hover {
   background: var(--nd-chip);
 }
 
@@ -250,14 +249,17 @@
   align-items: center;
   gap: 12px;
   margin-block: 20px;
-  padding: 10px 14px;
+  padding: 12px 18px;
   font:
     500 15px / 20px Roboto,
     sans-serif;
-  background: transparent;
-  border: 1px solid var(--yt-sys-color-baseline--outline, var(--yt-spec-10-percent-layer, #8885));
-  border-radius: 20px;
+  background: var(--nd-chip);
+  border: 0;
+  border-radius: 22px;
   cursor: pointer;
+}
+[data-nd-youtube="watch"] #nd-comments:hover {
+  background: color-mix(in srgb, currentColor 9%, var(--nd-chip));
 }
 [data-nd-youtube="watch"] #nd-comments::after {
   content: "";
@@ -275,4 +277,23 @@
   + ytd-comments#comments:not(:focus-within),
 [data-nd-youtube="watch"] #nd-comments:not(:has(+ ytd-comments#comments:not([hidden]))) {
   display: none !important;
+}
+
+/* The icon may arrive after the text. Keep the named button and its pressed
+   state, and remove the gap between icon and number in the segmented control. */
+[data-nd-youtube][data-nd-youtube-counts] ytd-watch-flexy {
+  &
+    ytd-watch-metadata
+    like-button-view-model
+    button[aria-label]
+    > div[aria-hidden="true"]:first-child {
+    margin-inline-end: 0 !important;
+    & + div:not([aria-hidden], :has(svg, button, a)) {
+      display: none !important;
+    }
+  }
+
+  & ytd-comments ytd-comment-engagement-bar :is(#vote-count-middle, #vote-count-left) {
+    visibility: hidden !important;
+  }
 }

@@ -266,15 +266,7 @@
 
   /* Hide the whole closed Chat window only with a sidebar shortcut. Flattening
      the window lets its absolute border stretch across the fixed dock. */
-  [data-nd~="navigation"]:has(
-      [data-app-frame-nav]
-        a:is([href="/i/chat"], [href="/i/chat/"], [href="/messages"]):not(
-          [hidden],
-          [aria-hidden="true"],
-          [hidden] *,
-          [aria-hidden="true"] *
-        )
-    )
+  [data-nd~="navigation"][data-nd-chat]
     :is(
       [data-slot="xds-dock-window"]:not(:has([aria-expanded="true"])):is(
         [data-open="false"],
@@ -288,6 +280,8 @@
       [data-slot="xds-dock-item"] > button,
       [data-slot="xds-dock-window"] > button
     ):not(
+      :focus-within,
+      [data-slot="xds-dock-window"]:focus-within *,
       [aria-expanded="true"],
       [data-open]:not([data-open="false"]),
       [data-slot="xds-dock-window"][data-open]:not([data-open="false"]) *,

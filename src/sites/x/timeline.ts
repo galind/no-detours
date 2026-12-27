@@ -1,16 +1,10 @@
+import { visible } from "../visibility";
 import { guardFocus } from "./focus";
 import { homeTabs, label, popularLabels, recentLabels, ui } from "./selectors";
 
 function press(target: HTMLElement, key: "Escape" | "ArrowDown") {
   target.dispatchEvent(
     new KeyboardEvent("keydown", { key, code: key, bubbles: true, cancelable: true }),
-  );
-}
-
-function visible(node: Element) {
-  return (
-    !node.closest('[inert], [aria-hidden="true"]') &&
-    node.checkVisibility({ visibilityProperty: true })
   );
 }
 

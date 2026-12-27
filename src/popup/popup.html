@@ -10,216 +10,250 @@
   </head>
   <body>
     <header>
-      <img src="road.svg" width="344" height="106" alt="">
-      <h1 id="name">No Detours</h1>
-      <button type="button" id="info" aria-label="What changes on X" aria-controls="details">
-        <svg aria-hidden="true" viewBox="0 0 20 20">
-          <circle cx="10" cy="10" r="7.75" />
-          <path d="M10 13.65v-4.1m0-3.1v.15" stroke-width="1.85" />
+      <h1 id="name">
+        <svg aria-hidden="true" viewBox="0 0 42 36">
+          <clipPath id="landscape"><path d="M1 34V21a20 20 0 1 1 40 0v13Z" /></clipPath>
+          <g clip-path="url(#landscape)">
+            <path fill="#f3cf96" d="M0 0H42V35H0z" />
+            <circle cx="25" cy="12" r="6.8" fill="#d7542f" />
+            <path fill="#ba7748" d="M-1 16 6 13 14 17 21 15 34 21 42 13V36H0Z" />
+            <path fill="#704a34" d="M0 18 21 23 33 17 42 15V37H0Z" />
+            <path fill="#292923" d="M0 20 21 24 31 22 42 18V36H0Z" />
+            <path fill="#fff3ca" d="M20 24h2l9 11H10Z" />
+            <path fill="#292923" d="M21 25l5 11H15z" />
+          </g>
         </svg>
-      </button>
-      <button type="button" id="back" aria-label="Back to settings" title="Back to settings" hidden>
-        <svg aria-hidden="true" viewBox="0 0 20 20">
-          <circle cx="10" cy="10" r="7.75" />
-          <path d="m7.4 7.4 5.2 5.2m0-5.2-5.2 5.2" />
-        </svg>
-      </button>
+        No Detours
+      </h1>
+      <button type="button" id="info" aria-controls="details">Help</button>
+      <button type="button" id="back" hidden>Back</button>
     </header>
     <main>
-      <section id="settings" aria-labelledby="name">
-        <div class="toolbar">
-          <fieldset id="sites" aria-label="Choose a site">
-            <button
-              type="button"
-              id="x"
-              title="X"
-              aria-label="X"
-              aria-pressed="true"
-              aria-controls="features"
-            >
-              <svg aria-hidden="true" viewBox="0 0 20 20">
-                <path d="M2.4 2.4h4.8l10.4 15.2h-4.8zM2.5 17.6 8.8 10.3M11.2 9.7l6.3-7.3" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              id="youtube"
-              title="YouTube"
-              aria-label="YouTube"
-              aria-pressed="false"
-              aria-controls="watch"
-            >
-              <svg aria-hidden="true" viewBox="0 0 20 20">
-                <path
-                  fill="currentColor"
-                  fill-rule="evenodd"
-                  stroke="none"
-                  d="M10 3c-8.8 0-9.5.4-9.5 7s.7 7 9.5 7 9.5-.4 9.5-7S18.8 3 10 3ZM8 7v6l5-3z"
-                />
-              </svg>
-            </button>
-            <button
-              type="button"
-              id="instagram"
-              title="Instagram"
-              aria-label="Instagram"
-              aria-pressed="false"
-              aria-controls="feed"
-            >
-              <svg aria-hidden="true" viewBox="0 0 20 20">
-                <rect x="1.75" y="1.75" width="16.5" height="16.5" rx="4.8" />
-                <circle cx="10" cy="10" r="3.9" />
-                <circle cx="14.95" cy="5.05" r="1.05" fill="currentColor" stroke="none" />
-              </svg>
-            </button>
-          </fieldset>
-          <label id="site">
-            <span id="state">Loading…</span>
-            <input
-              type="checkbox"
-              id="enabled"
-              name="enabled"
-              aria-label="Enable No Detours on X"
-              disabled
-            >
-          </label>
-        </div>
-        <fieldset id="features" class="options" aria-label="X appearance" disabled>
-          <div class="row">
-            <span id="timeline">Timeline (px)</span>
-            <fieldset aria-labelledby="timeline">
-              <label><input type="radio" name="width" value="600"><span>600</span></label>
-              <label><input type="radio" name="width" value="720"><span>720</span></label>
-              <label><input type="radio" name="width" value="840"><span>840</span></label>
-              <label><input type="radio" name="width" value="960"><span>960</span></label>
-            </fieldset>
-          </div>
-          <div class="row">
-            <span id="navigation">Navigation</span>
-            <fieldset aria-labelledby="navigation">
-              <label title="Keep X’s usual navigation"
-                ><input type="radio" name="navigation" value="standard"><span>Standard</span></label
+      <section id="settings" aria-labelledby="name" aria-busy="true">
+        <section class="site" aria-label="X">
+          <div class="top">
+            <h2>
+              <button
+                type="button"
+                id="x"
+                aria-expanded="false"
+                aria-label="X settings"
+                aria-controls="x-panel"
+                aria-describedby="x-summary"
+                disabled
               >
-              <label title="Remove extra shortcuts like Jobs and Calls"
-                ><input type="radio" name="navigation" value="simple"><span>Simple</span></label
-              >
-              <label title="Show only icons in the desktop sidebar"
-                ><input type="radio" name="navigation" value="minimal"><span>Minimal</span></label
-              >
-            </fieldset>
+                <svg aria-hidden="true" viewBox="0 0 20 20">
+                  <path d="M2.4 2.4h4.8l10.4 15.2h-4.8zM2.5 17.6 8.8 10.3M11.2 9.7l6.3-7.3" />
+                </svg>
+                <span
+                  >X<span class="current" hidden>This tab</span>
+                  <small id="x-summary">Following by default</small></span
+                >
+              </button>
+            </h2>
+            <label class="switch">
+              <input id="x-enabled" type="checkbox" aria-label="Enable No Detours on X" disabled>
+            </label>
           </div>
-          <div class="row">
-            <span id="counts">Engagement counts</span>
-            <fieldset aria-labelledby="counts">
-              <label><input type="radio" name="counts" value="false"><span>Show</span></label>
-              <label><input type="radio" name="counts" value="true"><span>Hide</span></label>
-            </fieldset>
+          <div class="panel" id="x-panel" hidden>
+            <fieldset aria-label="X settings" disabled></fieldset>
+            <div class="access" hidden>
+              <p></p>
+              <button type="button">Request access</button>
+            </div>
+            <p role="status" hidden></p>
           </div>
-        </fieldset>
-        <fieldset id="watch" class="options" aria-label="YouTube appearance" hidden disabled>
-          <div class="row">
-            <span id="comments">Comments</span>
-            <fieldset aria-labelledby="comments">
-              <label title="Show the thread below the video"
-                ><input type="radio" name="foldComments" value="false"><span>Open</span></label
+        </section>
+        <section class="site" aria-label="YouTube">
+          <div class="top">
+            <h2>
+              <button
+                type="button"
+                id="youtube"
+                aria-expanded="false"
+                aria-label="YouTube settings"
+                aria-controls="youtube-panel"
+                aria-describedby="youtube-summary"
+                disabled
               >
-              <label title="Show a Comments button below the video"
-                ><input type="radio" name="foldComments" value="true"><span>Folded</span></label
+                <svg aria-hidden="true" viewBox="0 0 20 20">
+                  <path
+                    fill="currentColor"
+                    fill-rule="evenodd"
+                    stroke="none"
+                    d="M10 3c-8.8 0-9.5.4-9.5 7s.7 7 9.5 7 9.5-.4 9.5-7S18.8 3 10 3ZM8 7v6l5-3z"
+                  />
+                </svg>
+                <span
+                  >YouTube<span class="current" hidden>This tab</span>
+                  <small id="youtube-summary">Search instead of a feed</small></span
+                >
+              </button>
+            </h2>
+            <label class="switch">
+              <input
+                id="youtube-enabled"
+                type="checkbox"
+                aria-label="Enable No Detours on YouTube"
+                disabled
               >
-            </fieldset>
+            </label>
           </div>
-        </fieldset>
-        <fieldset id="feed" class="options" aria-label="Instagram appearance" hidden disabled>
-          <div class="row">
-            <span id="feed-width">Feed (px)</span>
-            <fieldset aria-labelledby="feed-width">
-              <label><input type="radio" name="feedWidth" value="470"><span>470</span></label>
-              <label><input type="radio" name="feedWidth" value="600"><span>600</span></label>
-              <label><input type="radio" name="feedWidth" value="720"><span>720</span></label>
-              <label><input type="radio" name="feedWidth" value="840"><span>840</span></label>
-            </fieldset>
+          <div class="panel" id="youtube-panel" hidden>
+            <fieldset aria-label="YouTube settings" disabled></fieldset>
+            <div class="access" hidden>
+              <p></p>
+              <button type="button">Request access</button>
+            </div>
+            <p role="status" hidden></p>
           </div>
-        </fieldset>
-        <p id="access" hidden></p>
+        </section>
+        <section class="site" aria-label="Instagram">
+          <div class="top">
+            <h2>
+              <button
+                type="button"
+                id="instagram"
+                aria-expanded="false"
+                aria-label="Instagram settings"
+                aria-controls="instagram-panel"
+                aria-describedby="instagram-summary"
+                disabled
+              >
+                <svg aria-hidden="true" viewBox="0 0 20 20">
+                  <rect x="1.75" y="1.75" width="16.5" height="16.5" rx="4.8" />
+                  <circle cx="10" cy="10" r="3.9" />
+                  <circle cx="14.95" cy="5.05" r="1.05" fill="currentColor" stroke="none" />
+                </svg>
+                <span
+                  >Instagram<span class="current" hidden>This tab</span>
+                  <small id="instagram-summary">Following, no Stories</small></span
+                >
+              </button>
+            </h2>
+            <label class="switch">
+              <input
+                id="instagram-enabled"
+                type="checkbox"
+                aria-label="Enable No Detours on Instagram"
+                disabled
+              >
+            </label>
+          </div>
+          <div class="panel" id="instagram-panel" hidden>
+            <fieldset aria-label="Instagram settings" disabled></fieldset>
+            <div class="access" hidden>
+              <p></p>
+              <button type="button">Request access</button>
+            </div>
+            <p role="status" hidden></p>
+          </div>
+        </section>
       </section>
-      <section id="details" aria-labelledby="heading" hidden>
-        <h2 id="heading">What changes on X</h2>
-        <div id="x-info">
-          <h3>Timeline</h3>
+      <section id="details" aria-label="Help" hidden>
+        <div class="wrap">
+          <select id="guide" aria-label="Help topic">
+            <option value="overview">How No Detours works</option>
+            <option value="x">What changes on X</option>
+            <option value="youtube">What changes on YouTube</option>
+            <option value="instagram">What changes on Instagram</option>
+          </select>
+        </div>
+        <div id="overview">
           <p>
-            Home opens on Following, with Recent selected when available. Choose 600 px for X’s
-            usual width. Wider columns shrink to fit.
+            Select a site name to open or close its settings. Open two sites to compare them. Each
+            switch works independently and keeps your choices when off.
           </p>
+          <h3>X</h3>
+          <p>
+            Open Following with Recent selected when available. Adjust the feed width and sidebar.
+          </p>
+          <h3>YouTube</h3>
+          <p>
+            Start with search and library shortcuts. Watch without suggested videos and open
+            comments when you want them.
+          </p>
+          <h3>Instagram</h3>
+          <p>
+            Catch up on Following and keep Messages within reach. Choose your feed width
+            independently of X.
+          </p>
+        </div>
+        <div id="x-info" hidden>
+          <h3>Home</h3>
+          <p>
+            Home opens on Following and selects Recent when available. X’s usual feed width is 600
+            px.
+          </p>
+          <h3>Hidden automatically</h3>
+          <p>For You, ads, suggestions, trends, news, Grok and Premium offers.</p>
           <h3>Navigation</h3>
           <p>
-            Simple removes shortcuts like Jobs and Calls. Minimal also hides desktop sidebar labels,
-            legal links and timeline borders.
+            Simple removes shortcuts like Jobs and duplicate Chat buttons. Minimal also hides
+            sidebar labels, legal links and feed borders.
+          </p>
+          <h3>Engagement counts</h3>
+          <p>Hide the numbers beside post actions. You can still reply, repost and like.</p>
+        </div>
+        <div id="youtube-info" hidden>
+          <h3>Home</h3>
+          <p>
+            Search and library links replace the feed. Subscriptions skips “Most relevant” and keeps
+            uploads in order.
           </p>
           <h3>Hidden automatically</h3>
           <p>
-            For You, ads, suggested posts, Who to Follow, trends, news, Grok and Premium offers.
-          </p>
-        </div>
-        <div id="youtube-info" hidden>
-          <h3>Home and search</h3>
-          <p>
-            Search and library shortcuts replace the Home feed. No Detours hides Shorts shelves,
-            sponsored results and related searches.
-          </p>
-          <h3>Subscriptions</h3>
-          <p>No Detours hides “Most relevant” and keeps uploads in YouTube’s order.</p>
-          <h3>Watching</h3>
-          <p>
-            No Detours hides suggested videos and cancels the next suggestion when possible.
-            Playlists, queues and video ads play normally.
+            Shorts shelves, sponsored results, related searches and suggestions. No Detours cancels
+            the next suggestion when possible. Queues, playlists and ads play normally.
           </p>
           <h3>Comments</h3>
           <p>
-            Choose Folded to show a Comments button below the video. Direct links still open the
-            thread.
+            Select <strong>Show comments</strong> to open a collapsed thread. Direct comment links
+            open it automatically.
           </p>
+          <h3>Engagement counts</h3>
+          <p>Hide like counts on videos and comments. Views and dates stay visible.</p>
         </div>
         <div id="instagram-info" hidden>
-          <h3>Following</h3>
+          <h3>Home</h3>
           <p>
-            Home opens on Following when available. No Detours hides For you, Stories, recognizable
-            ads and suggestions.
+            Home opens on Following when available. Choose 470 px for Instagram’s usual feed width.
           </p>
-          <h3>Feed width</h3>
+          <h3>Hidden automatically</h3>
           <p>
-            Desktop posts take the center of the page without the account sidebar. Choose 470 px for
-            Instagram’s usual width. Wider columns shrink to fit.
+            For you, the Stories tray, ads, suggestions and the Explore and Reels shortcuts. Shared
+            links still open.
           </p>
-          <h3>Messages and navigation</h3>
-          <p>
-            Messages stays in the navigation. No Detours hides the duplicate floating button and the
-            Explore and Reels shortcuts. Shared links still open.
-          </p>
+          <h3>Messages</h3>
+          <p>Home hides the floating shortcut when Messages is visible in the navigation.</p>
+          <h3>Engagement counts</h3>
+          <p>Hide like and comment counts. Hover over a dash or focus it to see the number.</p>
         </div>
+        <p>Your settings stay on this device.</p>
+        <footer>
+          <a
+            id="project"
+            href="https://github.com/galind/no-detours"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="View No Detours on GitHub"
+            >Made by <strong id="maker"></strong></a
+          >
+          <a
+            id="releases"
+            href="https://github.com/galind/no-detours/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="View releases on GitHub"
+          >
+            <span id="version">Releases</span>
+            <svg aria-hidden="true" viewBox="0 0 16 16">
+              <path d="M4 12 12 4M5 4h7v7" />
+            </svg>
+          </a>
+        </footer>
       </section>
       <p role="alert" hidden></p>
     </main>
-    <footer>
-      <a
-        id="project"
-        href="https://github.com/galind/no-detours"
-        target="_blank"
-        rel="noopener noreferrer"
-        title="View No Detours on GitHub"
-        >Made by <strong id="maker"></strong></a
-      >
-      <a
-        id="releases"
-        href="https://github.com/galind/no-detours/releases"
-        target="_blank"
-        rel="noopener noreferrer"
-        title="View releases on GitHub"
-      >
-        <span id="version">Releases</span>
-        <svg aria-hidden="true" viewBox="0 0 16 16">
-          <path d="M4 12 12 4M5 4h7v7" />
-        </svg>
-      </a>
-    </footer>
   </body>
 </html>

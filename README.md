@@ -6,30 +6,51 @@ No Detours is a Firefox extension for YouTube, X and Instagram. Search YouTube w
 
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark-youtube.png">
-    <img
-      src="docs/popup-light-youtube.png"
-      width="344"
-      align="top"
-      alt="YouTube settings with comments folded"
-    >
-  </picture>
-  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark.png">
     <img
       src="docs/popup-light.png"
-      width="344"
+      width="32%"
       align="top"
-      alt="X settings with a 720 px timeline, simple navigation and hidden engagement counts"
+      alt="X settings with a 720 px feed, simple navigation and hidden engagement counts"
+    >
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark-youtube.png">
+    <img
+      src="docs/popup-light-youtube.png"
+      width="32%"
+      align="top"
+      alt="YouTube settings with comments collapsed and engagement counts hidden"
+    >
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark-instagram.png">
+    <img
+      src="docs/popup-light-instagram.png"
+      width="32%"
+      align="top"
+      alt="Instagram settings with a 720 px feed and hidden engagement counts"
     >
   </picture>
 </p>
 
 ## Toolbar popup
 
-Select the **X**, **YouTube** or **Instagram** icon to see that site’s settings. The popup opens on the active site when No Detours can run there and defaults to X elsewhere. All three sites start enabled. The switch affects only the selected site and keeps your preferences when you turn it off.
+The popup keeps **X**, **YouTube** and **Instagram** together. All three start enabled. Use the switch on the right to turn No Detours on or off for one site. Turning it off keeps its saved settings visible but dimmed.
 
-The popup follows Firefox’s light or dark theme. Select **ⓘ** to see what changes automatically, then press **Escape** to return. In the footer, select the maker’s name to view the source on GitHub or the installed version to see the release history.
+Select a site name or its arrow to show or hide its settings. Open several sections to compare them. On a supported page, the popup opens that site’s settings and marks it **This tab**. On other pages, it opens with the three switches and a summary for each site. Changing a switch leaves all sections as they were.
+
+Changes apply to open tabs. Each site starts with **Engagement counts** set to **Hide**. Select **Show** to bring back that site’s numbers. The buttons keep their accessible names either way.
+
+| Site      | Home                                  | Hidden engagement counts                                                                                                               |
+| --------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| X         | Following, with Recent when available | Numbers beside post actions such as replies, reposts and likes                                                                         |
+| YouTube   | Search and library shortcuts          | Like counts on videos and comments. Views and upload dates stay visible.                                                               |
+| Instagram | Following when available              | Like and comment counts beside post actions on Home and individual posts or Reels. Hover over a dash or focus it to reveal the number. |
+
+**Feed width** starts at **720 px** on X and Instagram. Each site remembers its own width. YouTube sizes the player around the available space and open panels.
+
+The popup follows Firefox’s light or dark theme. Select **Help** and choose a site or the overview to see what changes automatically. **Back** or **Escape** returns to your choices. The maker and version links in Help open the source and release history.
 
 ## What changes on YouTube
 
@@ -46,7 +67,7 @@ The popup follows Firefox’s light or dark theme. Select **ⓘ** to see what ch
 - **Subscriptions** hides the “Most relevant” shelf once the regular uploads appear. Wider grids fit four to eight videos per row, depending on available space. The upload order, All subscriptions link and narrow layouts stay native.
 - **Search** keeps results, channels, playlists and filters in YouTube’s order. No Detours hides recognized sponsored results, related search shelves and Shorts promotions. You can still open individual Shorts and channel pages directly.
 - **Watching** hides the recommendation rail and suggested video tiles. The player can use the space when no playlist, chat or other panel needs it. Descriptions, chapters, transcripts and playback controls stay available.
-- **Comments** start **Folded**. Select the Comments button below a video to read or reply. Choose **Open** in the popup for the usual layout. Direct comment links open the thread.
+- **Comments** start **Collapsed**. Select **Show comments** below a video to read or reply, then **Hide comments** to close the thread. Choose **Open** in the popup for the usual layout. Direct comment links open the thread.
 - **Autoplay** stays under your control. After a standalone video ends, No Detours looks briefly for YouTube’s [one-time Cancel button](https://support.google.com/youtube/answer/6327615?hl=en) and presses it if available. It leaves the autoplay switch alone, skips playlists and queues, and never pauses, skips or blocks video ads.
 
 ## What changes on X
@@ -55,23 +76,14 @@ X still loads and orders every post. No Detours hides For You, recognizable ads 
 
 On desktop Home, Following aligns to the start when it’s the only tab. Pin a list and X’s tab indicator returns. The empty composer takes one line. Focus it to show the posting tools. They stay visible while you have a draft or attachment.
 
-The toolbar popup has three appearance preferences.
-
-- **Timeline (px)** sets the maximum desktop width. Choose **600** for X’s usual layout, **720** (default), **840** or **960**. The column shrinks to leave room for navigation and search. Wider presets add line spacing and limit single-photo previews to 38% of the window height. Open a photo to see it full size.
-- **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. On desktop it outlines Post, hides the duplicate Chat launcher when the sidebar includes Chat and moves legal links to the bottom of the search column. **Minimal** uses an icon-only sidebar and hides the legal footer and the timeline’s side borders. The timeline stays centered when there’s room for search. Choose **Standard** for X’s usual navigation.
-- **Engagement counts** are hidden by default. Reply, repost, like, bookmark and share controls retain their accessible names. Choose **Show** to see engagement numbers beside the actions.
-
-Changes apply to open X tabs. The site switch restores the original interface and stops automation without losing your preferences. X keeps any tab or sort choice already made.
+- **Feed width** sets the maximum desktop width. Choose **600** for X’s usual layout, **720** (default), **840** or **960**. The column shrinks to leave room for navigation and search. Wider presets add line spacing and limit single-photo previews to 38% of the window height. Open a photo to see it full size.
+- **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. On desktop it outlines Post, hides the duplicate Chat launcher when the sidebar has a visible Chat link and moves legal links to the bottom of the search column. **Minimal** uses an icon-only sidebar and hides the legal footer and the timeline’s side borders. The timeline stays centered when there’s room for search. Choose **Standard** for X’s usual navigation.
+- **Switching off** restores the original interface and stops automation. X keeps any tab or sort choice already made.
 
 ## What changes on Instagram
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark-instagram.png">
-  <img src="docs/popup-light-instagram.png" width="344" alt="Instagram enabled with a 720 px feed">
-</picture>
-
 - **Home** opens [Following](https://www.instagram.com/?variant=following) when No Detours recognizes the signed-in layout. The For you tab disappears when Following is active. Instagram loads and orders the posts. No Detours hides the Stories tray, recognizable sponsored posts and suggestions.
-- **Feed (px)** sets the maximum width of desktop posts. Choose **470** for Instagram’s usual width, **600**, **720** (default) or **840**. Home hides the account and footer panel on the right and centers the feed. Photos, carousels and Reels keep their proportions. Narrow windows keep Instagram’s layout.
+- **Feed width** sets the maximum width of desktop posts. Choose **470** for Instagram’s usual width, **600**, **720** (default) or **840**. Home hides the account and footer panel on the right and centers the feed. Photos, carousels and Reels keep their proportions. Narrow windows keep Instagram’s layout.
 - **Messages** stays in the navigation alongside search, notifications, creation tools and your profile. Home hides the floating Messages button when the inbox link is available. No Detours hides Explore and Reels shortcuts. You can still open shared posts, Stories and Reels, including from a conversation.
 - **Switching off** restores hidden controls and stops automatic navigation. It leaves the feed you’re reading in place. Select Home again for Instagram’s default feed.
 
@@ -79,7 +91,7 @@ Changes apply to open X tabs. The site switch restores the original interface an
 
 No Detours runs on HTTPS pages at `x.com`, `www.youtube.com` and `www.instagram.com`. It excludes embedded YouTube players and Instagram posts and leaves YouTube Music, Studio and other domains alone. Only preferences are stored locally. [Privacy policy](PRIVACY.md)
 
-**Upgrading?** [Updates can leave new site access ungranted](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions#requested_permissions_and_user_prompts). If a panel shows **Access needed**, open `about:addons`, select **No Detours → Permissions**, allow the host shown in the popup and reload that site. You can keep using the other sites independently.
+**Upgrading?** [Updates can leave new site access ungranted](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions#requested_permissions_and_user_prompts). If a site shows **Access needed**, select the site and choose **Request access**. Allow the host in Firefox and reload that site. You can also restore access from `about:addons` under **No Detours → Permissions**. You can keep using the other sites independently.
 
 ## Try it in Firefox
 
@@ -104,7 +116,7 @@ npm run check
 | ------------------------------------ | --------------------------------------------------------------------------- |
 | `npm run dev`                        | Unpacked build with source maps in `dist/`                                  |
 | `npm run watch`                      | Rebuild the development version on source changes                           |
-| `npm run preview`                    | Capture all three sites’ light and dark popups in `artifacts/`              |
+| `npm run preview`                    | Capture the overview and each site in both themes in `artifacts/`           |
 | `npm run preview -- --live`          | Also check a public X profile at five widths and save screenshots           |
 | `npm run preview -- --youtube`       | Also check public YouTube Home, search and watch layouts                    |
 | `npm run preview -- --instagram`     | Also check Instagram sign-in and a public profile                           |

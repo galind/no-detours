@@ -168,3 +168,30 @@
     }
   }
 }
+
+/* The number itself opens the likes or comments list. Keep the target, its
+   accessible name and its size. Reveal it on pointer or keyboard interaction. */
+:is([data-nd-instagram="home"], [data-nd-instagram="post"])[data-nd-instagram-counts]
+  :is(main, [role="main"])
+  section
+  > div
+  > span:has(
+    :is(button, [role="button"])
+      svg:is(
+        [aria-label="Like" i],
+        [aria-label="Unlike" i],
+        [aria-label="Comment" i],
+        [aria-label="Me gusta" i],
+        [aria-label="Ya no me gusta" i],
+        [aria-label="Comentar" i],
+        [aria-label="M'agrada" i],
+        [aria-label="Ja no m'agrada" i],
+        [aria-label="M’agrada" i],
+        [aria-label="Ja no m’agrada" i],
+        [aria-label="Comenta" i]
+      )
+  )
+  + span[role="button"][tabindex="0"]:not(:hover, :focus, :has(*), dialog *, [role="dialog"] *) {
+  color: transparent !important;
+  background: linear-gradient(#8889, #8889) center / 12px 2px no-repeat !important;
+}

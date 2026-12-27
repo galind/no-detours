@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { firefox, until } from "./firefox.mjs";
+import { chooseSetting, firefox, until } from "./firefox.mjs";
 
 const html = await readFile(new URL("fixture.html", import.meta.url), "utf8");
 
@@ -13,7 +13,7 @@ test("A background Home tab selects Following and Recent on activation", {
   assert.equal(await evaluate(page, "document.hidden"), true);
   await send("browsingContext.activate", { context: page });
   await until(
-    () => evaluate(popup, 'document.querySelector("#enabled")?.checked'),
+    () => evaluate(popup, 'document.querySelector("#x-enabled")?.checked'),
     "Popup enabled",
   );
   await until(
@@ -29,9 +29,8 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
   const panel = (expression) => evaluate(popup, expression);
   const visible = (id) =>
     x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
-  const toggleSite = () => panel('document.querySelector("#enabled").click()');
-  const choose = (key, value) =>
-    panel(`document.querySelector('input[name="${key}"][value="${value}"]').click()`);
+  const toggleSite = () => panel('document.querySelector("#x-enabled").click()');
+  const choose = (key, value) => panel(chooseSetting(`x-${key}`, value));
   async function expectVisible(id, expected) {
     await until(
       async () => (await visible(id)) === expected,
@@ -49,6 +48,11 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
 
   await t.test("preserve actions, search, pinned lists and ordinary posts", async () => {
     await until(ordered, "Recent selected");
+    await openPopup();
+    await until(
+      () => panel('document.querySelector("#x")?.ariaExpanded === "true"'),
+      "Active X tab",
+    );
     for (const id of [...hidden, "likes"]) await expectVisible(id, false);
     for (const id of [
       "ordinary",
@@ -74,11 +78,11 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     );
     assert.equal(
       await panel(
-        'Array.from(document.querySelectorAll("#features input[type=radio]:checked"),el=>el.parentElement.textContent.trim()).join()',
+        'Array.from(document.querySelectorAll("#x-panel select"),el=>el.selectedOptions[0].textContent).join()',
       ),
-      "720,Simple,Hide",
+      "720 px,Simple,Hide",
     );
-    assert.equal(await panel('document.querySelectorAll("#features input[type=radio]").length'), 9);
+    assert.equal(await panel('document.querySelectorAll("#x-panel option").length'), 9);
     assert.equal(await panel('matchMedia("(prefers-color-scheme: light)").matches'), true);
   });
 
@@ -155,19 +159,15 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
     assert.equal(await column(), 600);
     await navigate(page, `${origin}/home`);
     await openPopup();
-    await delay(200);
     await until(
-      () => panel('document.querySelector("#enabled")?.disabled===false'),
+      () => panel('document.querySelector("#x")?.ariaExpanded === "true"'),
       "Popup reopened",
     );
-    assert.equal(await panel('document.querySelector("#enabled").checked'), false);
+    assert.equal(await panel('document.querySelector("#x-enabled").checked'), false);
+    assert.equal(await panel('document.querySelector("#x-counts").value'), "false");
+    assert.equal(await panel('document.querySelector("#x-width").value'), "840");
     assert.equal(
-      await panel('document.querySelector("input[name=counts]:checked").value'),
-      "false",
-    );
-    assert.equal(await panel('document.querySelector("input[name=width]:checked").value'), "840");
-    assert.equal(
-      await panel('document.querySelectorAll("#features input[type=radio]:disabled").length'),
+      await panel('document.querySelectorAll("#x-panel select:disabled option").length'),
       9,
     );
     for (const id of hidden) await expectVisible(id, true);

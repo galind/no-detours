@@ -1,4 +1,5 @@
 import * as instagram from "../sites/instagram/settings";
+import type { preferences } from "../sites/settings";
 import * as x from "../sites/x/settings";
 import * as youtube from "../sites/youtube/settings";
 
@@ -19,153 +20,195 @@ const details = element("#details");
 const info = element("#info");
 const back = element("#back");
 
+const guide = element<HTMLSelectElement>("#guide");
+const error = element('[role="alert"]');
+const ids = ["x", "youtube", "instagram"] as const;
+type Site = (typeof ids)[number];
+
+function showTopic() {
+  element("#overview").hidden = guide.value !== "overview";
+  for (const id of ids) element(`#${id}-info`).hidden = id !== guide.value;
+}
+
 function showDetails(open: boolean) {
+  if (open) showTopic();
   settings.hidden = open;
   info.hidden = open;
   details.hidden = !open;
   back.hidden = !open;
   (open ? back : info).focus();
 }
-
+guide.addEventListener("change", showTopic);
 info.addEventListener("click", () => showDetails(true));
 back.addEventListener("click", () => showDetails(false));
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !details.hidden) {
+  if (event.key === "Escape" && !details.hidden && !event.defaultPrevented) {
     event.preventDefault();
     showDetails(false);
   }
 });
-
-const features = element<HTMLFieldSetElement>("#features");
-const watch = element<HTMLFieldSetElement>("#watch");
-const feed = element<HTMLFieldSetElement>("#feed");
-const state = element("#state");
-const error = element('[role="alert"]');
-const master = element<HTMLInputElement>("#enabled");
-master.role = "switch";
-
-function sitePanel<T extends { enabled: boolean }>(
-  name: string,
-  host: string,
-  store: {
-    defaults: T;
-    save(key: "enabled", value: boolean): Promise<void>;
-    watchSettings(apply: (values: T) => void): Promise<void>;
-  },
-) {
-  return {
-    name,
-    host,
-    allowed: false,
-    saved: store.defaults,
-    save: store.save,
-    async load() {
-      this.allowed = await browser.permissions.contains({ origins: [`https://${host}/*`] });
-      await store.watchSettings((values) => {
-        this.saved = values;
-        if (ready) render();
-      });
-    },
-  };
-}
-
-const sites = {
-  x: sitePanel("X", "x.com", x),
-  youtube: sitePanel("YouTube", "www.youtube.com", youtube),
-  instagram: sitePanel("Instagram", "www.instagram.com", instagram),
-};
-type Site = keyof typeof sites;
-const ids = Object.keys(sites) as Site[];
-let site: Site = "x";
-let ready = false;
-
-function render() {
-  const { name, host, allowed, saved } = sites[site];
-  for (const id of ids) {
-    element(`#${id}`).ariaPressed = String(site === id);
-    element(`#${id}-info`).hidden = site !== id;
-  }
-  const topic = `What changes on ${name}`;
-  element("#heading").textContent = topic;
-  info.ariaLabel = info.title = topic;
-  features.hidden = site !== "x";
-  watch.hidden = site !== "youtube";
-  feed.hidden = site !== "instagram" || !allowed;
-  const access = element("#access");
-  access.hidden = allowed;
-  access.textContent = `Open about:addons in Firefox. Under No Detours → Permissions, allow ${host} and reload ${name}.`;
-  const { enabled } = saved;
-  master.disabled = !ready || !allowed;
-  master.checked = enabled && !master.disabled;
-  master.ariaLabel = `Enable No Detours on ${name}`;
-  state.textContent = allowed ? `${enabled ? "On" : "Off"} for ${name}` : "Access needed";
-  features.disabled = !ready || !sites.x.allowed || !sites.x.saved.enabled;
-  watch.disabled = !ready || !sites.youtube.allowed || !sites.youtube.saved.enabled;
-  feed.disabled = !ready || !sites.instagram.allowed || !sites.instagram.saved.enabled;
-  for (const input of settings.querySelectorAll<HTMLInputElement>("input[type=radio]")) {
-    let value: string | number | boolean;
-    if (input.name === "feedWidth") value = sites.instagram.saved.width;
-    else if (input.name === "foldComments") value = sites.youtube.saved.foldComments;
-    else value = sites.x.saved[input.name as keyof typeof sites.x.saved];
-    input.checked = String(value) === input.value;
-  }
-}
 
 function showError(message: string) {
   error.textContent = message;
   error.hidden = false;
 }
 
-for (const id of ids) {
-  element(`#${id}`).addEventListener("click", () => {
-    site = id;
+type Store<T extends object> = ReturnType<typeof preferences<T>>;
+
+function sitePanel<T extends { enabled: boolean; counts: boolean }>(
+  id: Site,
+  name: string,
+  host: string,
+  store: Store<T>,
+) {
+  const button = element<HTMLButtonElement>(`#${id}`);
+  const toggle = element<HTMLInputElement>(`#${id}-enabled`);
+  toggle.role = "switch";
+  const panel = element(`#${id}-panel`);
+  const fields = element<HTMLFieldSetElement>(`#${id}-panel fieldset`);
+  const access = element(`#${id}-panel .access`);
+  const status = element(`#${id}-panel [role=status]`);
+  const caption = element(`#${id}-summary`);
+  const summary = caption.textContent;
+  const permission = { origins: [`https://${host}/*`] };
+  const controls = new Map<keyof T, HTMLSelectElement>();
+  let allowed = false;
+  let saved = store.defaults;
+
+  // Keep the original value types when saving native select options.
+  function choice<K extends keyof T & string>(
+    key: K,
+    title: string,
+    options: readonly (readonly [T[K], string])[],
+  ) {
+    const row = document.createElement("label");
+    const wrap = document.createElement("span");
+    wrap.className = "wrap";
+    const select = document.createElement("select");
+    select.id = `${id}-${key}`;
+    for (const [value, label] of options) select.add(new Option(label, String(value)));
+    select.addEventListener("change", () => {
+      const option = options[select.selectedIndex];
+      if (!option || select.matches(":disabled")) return;
+      guide.value = id;
+      error.hidden = true;
+      store.save(key, option[0]).catch(saveFailed);
+    });
+    controls.set(key, select);
+    wrap.append(select);
+    row.append(title, wrap);
+    fields.append(row);
+  }
+
+  function render() {
+    toggle.disabled = !allowed;
+    toggle.checked = allowed && saved.enabled;
+    fields.disabled = !toggle.checked;
+    fields.hidden = !allowed;
+    access.hidden = allowed;
+    caption.classList.toggle("warning", !allowed);
+    caption.textContent = !allowed
+      ? "Access needed"
+      : saved.enabled
+        ? summary
+        : "Off · Settings saved";
+    for (const [key, select] of controls) select.value = String(saved[key]);
+  }
+
+  function saveFailed() {
     render();
+    showError(`Couldn’t save your ${name} settings. Please try again.`);
+  }
+
+  function expand(open: boolean) {
+    panel.hidden = !open;
+    button.ariaExpanded = String(open);
+    guide.value = open
+      ? id
+      : (ids.find((other) => !element(`#${other}-panel`).hidden) ?? "overview");
+    if (!details.hidden) showTopic();
+  }
+
+  button.addEventListener("click", () => expand(Boolean(panel.hidden)));
+  toggle.addEventListener("change", () => {
+    error.hidden = true;
+    store.save("enabled", toggle.checked).catch(saveFailed);
   });
+  element(`#${id}-panel .access p`).textContent =
+    `Allow ${host} and reload ${name}. You can also use about:addons → No Detours → Permissions.`;
+  element(`#${id}-panel .access button`).addEventListener("click", async () => {
+    error.hidden = true;
+    try {
+      if (await browser.permissions.request(permission)) {
+        allowed = true;
+        render();
+        status.hidden = false;
+        status.textContent = `Access granted. Reload ${name} to apply your settings.`;
+        if (!panel.hidden && !settings.hidden) toggle.focus();
+        return;
+      }
+    } catch {
+      // Firefox also supports restoring access from the add-on's Permissions page.
+    }
+    showError(`Access to ${name} is still off. Try again or use about:addons.`);
+  });
+
+  return {
+    choice,
+    async load() {
+      choice("counts", "Engagement counts", [
+        [false, "Show"],
+        [true, "Hide"],
+      ]);
+      allowed = await browser.permissions.contains(permission);
+      await store.watchSettings((values) => {
+        saved = values;
+        render();
+      });
+      button.disabled = false;
+    },
+    activate() {
+      button.setAttribute("aria-current", "page");
+      element(`#${id} .current`).hidden = false;
+      expand(true);
+    },
+  };
 }
 
-settings.addEventListener("change", async (event) => {
-  const input = event.target;
-  if (!(input instanceof HTMLInputElement)) return;
-  error.hidden = true;
-  try {
-    if (input === master) {
-      await sites[site].save("enabled", input.checked);
-    } else if (input.name === "foldComments") {
-      await youtube.save("foldComments", input.value === "true");
-    } else if (input.name === "feedWidth") {
-      const width = Number(input.value);
-      if (!instagram.isWidth(width)) throw new Error("Invalid feed width");
-      await instagram.save("width", width);
-    } else if (input.name === "width") {
-      const width = Number(input.value);
-      if (!x.isWidth(width)) throw new Error("Invalid timeline width");
-      await x.save("width", width);
-    } else if (input.name === "navigation") {
-      if (!x.isNavigation(input.value)) throw new Error("Invalid navigation mode");
-      await x.save("navigation", input.value);
-    } else if (input.name === "counts") {
-      await x.save("counts", input.value === "true");
-    }
-  } catch {
-    render();
-    showError("Couldn’t save that change. Please try again.");
-  }
-});
+const sites = {
+  x: sitePanel("x", "X", "x.com", x),
+  youtube: sitePanel("youtube", "YouTube", "www.youtube.com", youtube),
+  instagram: sitePanel("instagram", "Instagram", "www.instagram.com", instagram),
+};
+
+function widthOptions<T extends number>(values: readonly T[]) {
+  return values.map((value) => [value, `${value} px`] as const);
+}
+
+sites.x.choice("width", "Feed width", widthOptions(x.widths));
+sites.x.choice("navigation", "Navigation", [
+  ["standard", "Standard"],
+  ["simple", "Simple"],
+  ["minimal", "Minimal"],
+]);
+sites.youtube.choice("foldComments", "Comments", [
+  [false, "Open"],
+  [true, "Collapsed"],
+]);
+sites.instagram.choice("width", "Feed width", widthOptions(instagram.widths));
 
 // Asking the active tab for its site needs neither the tabs permission nor its URL.
-async function activeSite(): Promise<Site> {
+async function activeSite(): Promise<Site | undefined> {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   const active = tab?.id && (await browser.tabs.sendMessage(tab.id, "active-site"));
-  return ids.find((id) => id === active) ?? "x";
+  return ids.find((id) => id === active);
 }
 
-Promise.all([activeSite().catch(() => "x" as const), ...ids.map((id) => sites[id].load())])
+Promise.all([activeSite().catch(() => undefined), ...ids.map((id) => sites[id].load())])
   .then(([active]) => {
-    site = active;
-    ready = true;
-    render();
+    if (active) sites[active].activate();
   })
-  .catch(() => {
-    state.textContent = "Unavailable";
-    showError("Couldn’t load your settings. Reopen No Detours to retry.");
+  .catch(() => showError("Couldn’t load your settings. Reopen No Detours to retry."))
+  .finally(() => {
+    settings.ariaBusy = "false";
   });

@@ -14,7 +14,6 @@ for (const file of [
   "icon.svg",
   "popup/popup.css",
   "popup/popup.html",
-  "popup/road.svg",
   "sites/instagram/instagram.css",
   "sites/x/x.css",
   "sites/youtube/youtube.css",
