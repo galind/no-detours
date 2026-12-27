@@ -298,8 +298,7 @@ p {
   text-wrap: pretty;
 }
 
-#access,
-#feed {
+#access {
   padding-block: 13px;
 }
 

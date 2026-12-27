@@ -3,6 +3,69 @@
   <head>
     <meta charset="utf-8">
     <title>Instagram fixture</title>
+    <style>
+    :root {
+      --feed-width: 470px;
+      --feed-width-story: 630px;
+      --feed-sidebar-width: 319px;
+      --feed-sidebar-padding-familiar: 64px;
+    }
+    body {
+      margin: 0;
+    }
+    #columns {
+      display: flex;
+      max-width: 1100px;
+      margin-inline: auto;
+    }
+    #feed {
+      width: 100%;
+      min-width: 0;
+      max-width: var(--feed-width-story);
+    }
+    #posts {
+      max-width: var(--feed-width);
+      margin-inline: auto;
+    }
+    #account {
+      flex: none;
+      width: var(--feed-sidebar-width);
+      padding-inline-start: var(--feed-sidebar-padding-familiar);
+    }
+    #tabs {
+      display: flex;
+    }
+    #messages:not([hidden]) {
+      display: inline-flex;
+    }
+    #photo {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: lightblue;
+    }
+    #carousel {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: lightgreen;
+    }
+    #dock {
+      position: fixed;
+      inset: auto 10px 10px auto;
+    }
+    @media (max-width: 975px) {
+      #account {
+        display: none;
+      }
+      #columns {
+        justify-content: center;
+      }
+    }
+    @media (max-width: 700px) {
+      #messages:not([hidden]) {
+        display: none;
+      }
+    }
+    </style>
   </head>
   <body>
     <nav>
@@ -29,41 +92,55 @@
         <button type="button" role="menuitem"><canvas></canvas>Rose</button>
       </div>
       <div role="menu" id="options"><button type="button" role="menuitem">Settings</button></div>
-      <aside>
-        <button type="button" id="switch">Switch account</button>
-        <div id="people">
-          <div>Suggested for you<a href="/explore/people/">See all</a></div>
-          <div><a href="/acorn/">Acorn</a><button type="button">Follow</button></div>
-        </div>
-      </aside>
-      <section id="posts">
-        <article id="first">
-          <header>
-            <a href="/sponsored/"><span>Sponsored</span></a><time>1m</time>
-          </header>
-          <a href="/reel/one/" id="clip">A shared Reel</a>
-          <p><span>Suggested for you</span></p>
-          <a href="/stories/clover/1/" id="story">A shared story</a>
-          <button type="button" id="like">Like</button>
-          <textarea id="comment" aria-label="Comment"></textarea>
-        </article>
-        <article id="ad">
-          <header><span>Sponsored</span></header>
-        </article>
-        <article id="suggestion">
-          <div>
-            <div>
-              <span>Suggested for you</span
-              ><button type="button"><svg aria-label="More options"></svg></button>
-            </div>
-            <div>Photo</div>
+      <div id="columns">
+        <div id="feed">
+          <div id="tabs" role="tablist">
+            <div><button type="button" role="tab" id="for-you">For you</button></div>
+            <div><button type="button" role="tab" id="following">Following</button></div>
           </div>
-        </article>
-        <article id="last">
-          <header><a href="/lily/">Lily</a><span>Original audio</span></header>
-          <span>Sponsored</span><a href="/p/two/">Open</a>
-        </article>
-      </section>
+          <section id="posts">
+            <article id="first">
+              <header>
+                <a href="/sponsored/"><span>Sponsored</span></a><time>1m</time>
+              </header>
+              <div id="photo"></div>
+              <a href="/reel/one/" id="clip">A shared Reel</a>
+              <p><span>Suggested for you</span></p>
+              <a href="/stories/clover/1/" id="story">A shared story</a>
+              <button type="button" id="like">Like</button>
+              <textarea id="comment" aria-label="Comment"></textarea>
+            </article>
+            <article id="ad">
+              <header><span>Sponsored</span></header>
+            </article>
+            <article id="suggestion">
+              <div>
+                <div>
+                  <span>Suggested for you</span
+                  ><button type="button"><svg aria-label="More options"></svg></button>
+                </div>
+                <div>Photo</div>
+              </div>
+            </article>
+            <article id="last">
+              <header><a href="/lily/">Lily</a><span>Original audio</span></header>
+              <div id="carousel"><button type="button" id="next">Next</button></div>
+              <span>Sponsored</span><a href="/p/two/">Open</a>
+            </article>
+          </section>
+        </div>
+        <aside id="account">
+          <button type="button" id="switch">Switch account</button>
+          <div id="people">
+            <div>Suggested for you<a href="/explore/people/">See all</a></div>
+            <div><a href="/acorn/">Acorn</a><button type="button">Follow</button></div>
+          </div>
+          <footer>
+            <a href="/legal/privacy/">Privacy</a>
+            <a href="/legal/terms/">Terms</a>
+          </footer>
+        </aside>
+      </div>
       <a id="profile-reels" href="/clover/reels/">Reels</a>
       <div id="conversation" role="dialog" aria-label="Messages" hidden>
         <article id="shared">
@@ -73,6 +150,12 @@
         <textarea id="draft" aria-label="Message"></textarea>
       </div>
     </main>
+    <div id="dock">
+      <button id="launcher" type="button">
+        <svg aria-label="Messages"></svg><span>Messages</span>
+      </button>
+      <button type="button" id="unrelated">Settings</button>
+    </div>
     <script>
     window.signIn = () => {
       document.querySelector("#messages").hidden = false;

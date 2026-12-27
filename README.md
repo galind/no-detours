@@ -67,15 +67,12 @@ Changes apply to open X tabs. The site switch restores the original interface an
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark-instagram.png">
-  <img
-    src="docs/popup-light-instagram.png"
-    width="344"
-    alt="Instagram enabled in the toolbar popup"
-  >
+  <img src="docs/popup-light-instagram.png" width="344" alt="Instagram enabled with a 720 px feed">
 </picture>
 
-- **Home** opens [Following](https://www.instagram.com/?variant=following) when No Detours recognizes the signed-in layout. Instagram loads and orders the posts. Photos, carousels and Reels from accounts you follow stay in the feed. No Detours hides the Stories tray, recognizable sponsored posts and suggestions.
-- **Messages** stays in the navigation alongside search, notifications, creation tools and your profile. No Detours hides Explore and Reels shortcuts. You can still open shared posts, Stories and Reels, including from a conversation.
+- **Home** opens [Following](https://www.instagram.com/?variant=following) when No Detours recognizes the signed-in layout. The For you tab disappears when Following is active. Instagram loads and orders the posts. No Detours hides the Stories tray, recognizable sponsored posts and suggestions.
+- **Feed (px)** sets the maximum width of desktop posts. Choose **470** for Instagram’s usual width, **600**, **720** (default) or **840**. Home hides the account and footer panel on the right and centers the feed. Photos, carousels and Reels keep their proportions. Narrow windows keep Instagram’s layout.
+- **Messages** stays in the navigation alongside search, notifications, creation tools and your profile. Home hides the floating Messages button when the inbox link is available. No Detours hides Explore and Reels shortcuts. You can still open shared posts, Stories and Reels, including from a conversation.
 - **Switching off** restores hidden controls and stops automatic navigation. It leaves the feed you’re reading in place. Select Home again for Instagram’s default feed.
 
 ## Site access and privacy

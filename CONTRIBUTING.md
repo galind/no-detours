@@ -41,7 +41,8 @@ Report fixture, public and signed-in checks separately. Use a dedicated test pro
 ### Instagram
 
 - Compare plain Home with [Following](https://www.instagram.com/?variant=following) in the same account. Verify the feed order, scroll through another batch and open a post. Check that the Stories tray, Explore and Reels shortcuts and recognizable suggestions disappear.
-- Open Messages and a conversation, then use Home and Back. Check the keyboard and a narrow window. Open a shared Reel, a profile and search. Leave the editor focused during a layout update. No need to send anything.
+- On Following, check that For you and the right account panel disappear. Try each feed width and resize the window. Check that the posts are centered and the photos and carousels keep their proportions. Verify that X retains its own width.
+- Open Messages and a conversation, then use Home and Back. Check that the floating button disappears only when the navigation has a visible inbox link. Try the keyboard and a narrow window. Open a shared Reel, a profile and search. Leave the editor focused during a layout update. No need to send anything.
 - Disable Instagram and confirm Home and the hidden controls return to normal. Re-enable it and check the other sites’ preferences. On upgrade, try with Instagram access off and again after granting access and reloading the tab.
 
 ### X

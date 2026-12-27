@@ -129,9 +129,17 @@
             </fieldset>
           </div>
         </fieldset>
-        <p id="feed" hidden>
-          Open Home on Following and keep Messages handy. Hide Stories, Explore and Reels shortcuts.
-        </p>
+        <fieldset id="feed" class="options" aria-label="Instagram appearance" hidden disabled>
+          <div class="row">
+            <span id="feed-width">Feed (px)</span>
+            <fieldset aria-labelledby="feed-width">
+              <label><input type="radio" name="feedWidth" value="470"><span>470</span></label>
+              <label><input type="radio" name="feedWidth" value="600"><span>600</span></label>
+              <label><input type="radio" name="feedWidth" value="720"><span>720</span></label>
+              <label><input type="radio" name="feedWidth" value="840"><span>840</span></label>
+            </fieldset>
+          </div>
+        </fieldset>
         <p id="access" hidden></p>
       </section>
       <section id="details" aria-labelledby="heading" hidden>
@@ -174,13 +182,18 @@
         <div id="instagram-info" hidden>
           <h3>Following</h3>
           <p>
-            Home asks Instagram for posts from accounts you follow. Instagram chooses their order.
-            No Detours hides the Stories tray, recognizable ads and suggestions.
+            Home opens on Following when available. No Detours hides For you, Stories, recognizable
+            ads and suggestions.
+          </p>
+          <h3>Feed width</h3>
+          <p>
+            Desktop posts take the center of the page without the account sidebar. Choose 470 px for
+            Instagram’s usual width. Wider columns shrink to fit.
           </p>
           <h3>Messages and navigation</h3>
           <p>
-            Search, Messages and profiles stay available. Explore and Reels shortcuts are hidden.
-            You can still open posts, Reels and Stories from links.
+            Messages stays in the navigation. No Detours hides the duplicate floating button and the
+            Explore and Reels shortcuts. Shared links still open.
           </p>
         </div>
       </section>

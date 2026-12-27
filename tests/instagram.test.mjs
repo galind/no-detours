@@ -6,9 +6,13 @@ import { firefox, until } from "./firefox.mjs";
 const html = await readFile(new URL("instagram.html", import.meta.url), "utf8");
 
 async function instagram(t) {
-  const { page, popup, openPopup, evaluate, navigate, origin, press } = await firefox(t, html, {
-    site: "instagram",
-  });
+  const { page, popup, openPopup, evaluate, navigate, origin, press, send } = await firefox(
+    t,
+    html,
+    {
+      site: "instagram",
+    },
+  );
   const ig = (expr) => evaluate(page, expr);
   const panel = (expr) => evaluate(popup, expr);
   const ready = () =>
@@ -35,7 +39,9 @@ async function instagram(t) {
     }
   }
   await ready();
-  return { ig, panel, openPopup, load, shown, following, navigate, page, origin, press };
+  const resize = (width) =>
+    send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
+  return { ig, panel, openPopup, load, shown, following, navigate, page, origin, press, resize };
 }
 
 test("Instagram opens Following on signed-in Home and preserves Back", {
@@ -61,10 +67,11 @@ test("Instagram opens Following on signed-in Home and preserves Back", {
     "clip",
     "story",
     "options",
-    "switch",
+    "following",
     "profile-reels",
   );
   await shown(false, "stories", "tray", "people", "explore", "reels", "rail", "ad", "suggestion");
+  await shown(false, "switch", "for-you", "launcher");
   assert.equal(
     await ig(
       '[...document.querySelectorAll("#posts article")].filter(el=>el.checkVisibility()).map(el=>el.id).join()',
@@ -207,4 +214,121 @@ test("Instagram switch persists, restores the page and stays independent", {
       "No script in embedded posts",
     );
   }
+});
+
+test("Desktop Instagram centers the feed and keeps the selected width independent of X", {
+  timeout: 30000,
+}, async (t) => {
+  const { ig, panel, openPopup, load, shown, resize } = await instagram(t);
+  await resize(1440);
+  await load("/?variant=following");
+  const width = () => ig('document.querySelector("#posts").offsetWidth');
+  const layout = async (expected) => {
+    await until(async () => (await width()) === expected, `Feed width ${expected}`);
+    assert.ok(
+      await ig(`(() => {
+      const feed = document.querySelector("#posts").getBoundingClientRect();
+      const main = document.querySelector("main").getBoundingClientRect();
+      const photo = document.querySelector("#photo").getBoundingClientRect();
+      const carousel = document.querySelector("#carousel").getBoundingClientRect();
+      return Math.abs(feed.left + feed.right - main.left - main.right) < 2 &&
+        photo.width === feed.width && carousel.width === feed.width &&
+        Math.abs(photo.height - photo.width * 3 / 4) < 1 &&
+        Math.abs(carousel.height - carousel.width * 5 / 4) < 1 &&
+        document.documentElement.scrollWidth <= innerWidth;
+    })()`),
+      "Centered posts, native aspect ratios and no horizontal overflow",
+    );
+  };
+  await layout(720);
+  await shown(false, "account", "for-you", "launcher");
+  await shown(true, "messages", "unrelated", "following", "next");
+  await openPopup();
+  await until(
+    () => panel('document.querySelector("#instagram")?.ariaPressed === "true"'),
+    "Instagram panel",
+  );
+  const selected = () => panel('document.querySelector("[name=feedWidth]:checked")?.value');
+  assert.equal(await selected(), "720");
+  await panel('browser.storage.local.set({"x.width":960,"instagram.width":999})');
+  await layout(720);
+  for (const size of [470, 600, 720, 840]) {
+    await panel(`document.querySelector('[name="feedWidth"][value="${size}"]').click()`);
+    await layout(size);
+    await until(async () => (await selected()) === String(size), "Popup matches the feed");
+  }
+  await resize(1024);
+  await layout(840);
+  await resize(800);
+  await layout(680);
+  await resize(600);
+  await layout(470);
+  await until(
+    () => ig('document.querySelector("#launcher").checkVisibility()'),
+    "Show the only inbox shortcut",
+  );
+  await shown(false, "messages");
+  await resize(390);
+  await layout(await ig("document.documentElement.clientWidth"));
+  await resize(2560);
+  await layout(840);
+  await until(
+    () => ig('!document.querySelector("#launcher").checkVisibility()'),
+    "Hide the duplicate again",
+  );
+  await openPopup();
+  await until(async () => (await selected()) === "840", "Instagram width persisted");
+  await panel('document.querySelector("#enabled").click()');
+  await until(() => ig("!document.documentElement.dataset.ndInstagram"), "Instagram off");
+  await shown(true, "for-you", "following", "account", "switch", "launcher", "messages");
+  assert.equal(await width(), 470);
+  await until(() => panel('document.querySelector("#feed").disabled'), "Width disabled");
+  assert.equal(await panel('document.querySelector("input[name=width]:checked").value'), "960");
+  await panel('document.querySelector("#enabled").click()');
+  await layout(840);
+  await shown(false, "account", "for-you", "launcher");
+});
+
+test("Instagram keeps active tabs, conversations and the only Messages link visible", {
+  timeout: 30000,
+}, async (t) => {
+  const { ig, load, shown, resize } = await instagram(t);
+  await resize(1280);
+  await load("/?variant=following");
+  await ig(`const forYouTab = document.querySelector("#for-you");
+    const followingTab = document.querySelector("#following");
+    forYouTab.ariaSelected="true"; followingTab.ariaSelected="false"`);
+  await shown(true, "for-you", "following");
+  await ig(`forYouTab.ariaSelected="false"; followingTab.ariaSelected="true";
+    forYouTab.textContent="Para ti"; followingTab.textContent="Siguiendo";`);
+  await shown(false, "for-you");
+  await ig('followingTab.textContent="Unknown"');
+  await shown(true, "for-you");
+  await ig('document.querySelector("nav").style.display = "none"');
+  await until(
+    () => ig('document.querySelector("#launcher").checkVisibility()'),
+    "Sidebar collapsed",
+  );
+  await ig('document.querySelector("nav").style.display = ""');
+  await until(
+    () => ig('!document.querySelector("#launcher").checkVisibility()'),
+    "Sidebar restored",
+  );
+  await ig(`document.querySelector("#messages").hidden=true;
+    document.querySelector("#conversation").hidden=false;
+    document.querySelector("#draft").focus();`);
+  await shown(true, "launcher", "draft");
+  await ig(`document.querySelector("#messages").hidden=false;
+    document.querySelector("#launcher").ariaExpanded="true";`);
+  await shown(true, "launcher", "draft", "messages");
+  await ig('document.querySelector("#launcher").ariaExpanded="false"');
+  await shown(false, "launcher");
+  assert.equal(await ig("document.activeElement.id"), "draft");
+  await ig(`document.querySelector("#account footer").remove();
+    document.querySelector("#account").insertAdjacentHTML("beforeend",'<a href="/legal/privacy/">Privacy</a>')`);
+  await shown(true, "account", "switch");
+  await ig(`go("/clover/");
+    document.querySelector("#account").insertAdjacentHTML("beforeend",'<a href="/legal/terms/">Terms</a>')`);
+  await shown(true, "account", "for-you", "launcher");
+  assert.equal(await ig('document.querySelector("#posts").offsetWidth'), 470);
 });

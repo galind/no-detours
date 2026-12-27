@@ -1,9 +1,9 @@
-const inbox = 'a:is([href="/direct/inbox/"], [href="/direct/inbox"])';
+export const inbox = 'a:is([href="/direct/inbox/"], [href="/direct/inbox"])';
 const following = 'a[href="/?variant=following"]';
 const busy = 'dialog[open], [role="dialog"], [role="alertdialog"], input[type="password"]';
 const homeLink = 'a[href="/"]:is(nav a, [role="navigation"] a, :has(svg[aria-label]))';
 
-function visible(node: Element) {
+export function visible(node: Element) {
   return (
     !node.closest('[inert], [aria-hidden="true"]') &&
     node.checkVisibility({ visibilityProperty: true })

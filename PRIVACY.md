@@ -20,7 +20,7 @@ On HTTPS pages at www.instagram.com, No Detours checks the current page address,
 
 ## Local preferences
 
-The storage permission saves only site switches and appearance preferences, including X’s timeline width, in Firefox’s local extension storage. No Detours does not sync them. Each site switch preserves your individual preferences. The popup asks the active tab whether the YouTube or Instagram script is present so it can select the right settings. It does not store the site or tab address. Removing the extension normally clears its local storage.
+The storage permission saves only site switches and appearance preferences, including separate widths for X and Instagram, in Firefox’s local extension storage. No Detours does not sync them. Each site switch preserves your individual preferences. The popup asks the active tab whether the YouTube or Instagram script is present so it can select the right settings. It does not store the site or tab address. Removing the extension normally clears its local storage.
 
 ## Popup links
 

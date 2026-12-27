@@ -39,8 +39,7 @@
     display: none !important;
   }
 
-  /* Keep the account switcher above suggested people. Only hide a self-contained
-     suggestions group with its own See all link and account controls. */
+  /* When there is no separate account rail, hide just the suggestions group. */
   &
     :is(section, aside, div):has(> :first-child a[href="/explore/people/"]):has(
       > :nth-child(2) :is(button, [role="button"])
@@ -51,5 +50,51 @@
       :has(article, [role="article"], input, nav, [role="navigation"])
     ) {
     display: none !important;
+  }
+}
+
+[data-nd-instagram="home"] :is([data-nd-ig-for-you], [data-nd-ig-launcher]):not(:focus-within) {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  [data-nd-instagram-width="470"] {
+    --nd-ig-width: 470px;
+  }
+  [data-nd-instagram-width="600"] {
+    --nd-ig-width: 600px;
+  }
+  [data-nd-instagram-width="720"] {
+    --nd-ig-width: 720px;
+  }
+  [data-nd-instagram-width="840"] {
+    --nd-ig-width: 840px;
+  }
+
+  /* Let Instagram size each photo, video and carousel inside the same column as its header. */
+  [data-nd-instagram="home"]
+    :is(main, [role="main"]):has(:is(article, [role="article"]):not(dialog *, [role="dialog"] *)) {
+    --feed-width: min(var(--nd-ig-width), calc(100vw - var(--nav-narrow-width, 72px) - 48px));
+    --feed-width-story: var(--feed-width);
+    --feed-width-wide-story: var(--feed-width);
+
+    & [data-nd-ig-rail]:not(:focus-within) {
+      display: none !important;
+    }
+
+    /* Some layouts cap the outer stories column separately from the posts. */
+    &
+      :is(div, section):has(:is(article, [role="article"])):has(
+        + [data-nd-ig-rail]:not(:focus-within)
+      ) {
+      max-width: var(--feed-width) !important;
+      margin-inline: auto !important;
+    }
+
+    & :has(> [data-nd-ig-rail]:not(:focus-within)) {
+      --feed-sidebar-width: 0px;
+      --feed-sidebar-padding-familiar: 0px;
+      justify-content: center !important;
+    }
   }
 }

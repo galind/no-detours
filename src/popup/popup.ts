@@ -38,6 +38,7 @@ document.addEventListener("keydown", (event) => {
 
 const features = element<HTMLFieldSetElement>("#features");
 const watch = element<HTMLFieldSetElement>("#watch");
+const feed = element<HTMLFieldSetElement>("#feed");
 const state = element("#state");
 const error = element('[role="alert"]');
 const master = element<HTMLInputElement>("#enabled");
@@ -89,7 +90,7 @@ function render() {
   info.ariaLabel = info.title = topic;
   features.hidden = site !== "x";
   watch.hidden = site !== "youtube";
-  element("#feed").hidden = site !== "instagram" || !allowed;
+  feed.hidden = site !== "instagram" || !allowed;
   const access = element("#access");
   access.hidden = allowed;
   access.textContent = `Open about:addons in Firefox. Under No Detours → Permissions, allow ${host} and reload ${name}.`;
@@ -100,11 +101,12 @@ function render() {
   state.textContent = allowed ? `${enabled ? "On" : "Off"} for ${name}` : "Access needed";
   features.disabled = !ready || !sites.x.allowed || !sites.x.saved.enabled;
   watch.disabled = !ready || !sites.youtube.allowed || !sites.youtube.saved.enabled;
+  feed.disabled = !ready || !sites.instagram.allowed || !sites.instagram.saved.enabled;
   for (const input of settings.querySelectorAll<HTMLInputElement>("input[type=radio]")) {
-    const value =
-      input.name === "foldComments"
-        ? sites.youtube.saved.foldComments
-        : sites.x.saved[input.name as keyof typeof sites.x.saved];
+    let value: string | number | boolean;
+    if (input.name === "feedWidth") value = sites.instagram.saved.width;
+    else if (input.name === "foldComments") value = sites.youtube.saved.foldComments;
+    else value = sites.x.saved[input.name as keyof typeof sites.x.saved];
     input.checked = String(value) === input.value;
   }
 }
@@ -130,6 +132,10 @@ settings.addEventListener("change", async (event) => {
       await sites[site].save("enabled", input.checked);
     } else if (input.name === "foldComments") {
       await youtube.save("foldComments", input.value === "true");
+    } else if (input.name === "feedWidth") {
+      const width = Number(input.value);
+      if (!instagram.isWidth(width)) throw new Error("Invalid feed width");
+      await instagram.save("width", width);
     } else if (input.name === "width") {
       const width = Number(input.value);
       if (!x.isWidth(width)) throw new Error("Invalid timeline width");
