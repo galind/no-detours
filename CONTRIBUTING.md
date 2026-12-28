@@ -107,6 +107,21 @@ git push origin 66d98e815e89e4811657faa777ec865391c9dfd7:refs/tags/v0.2.0
 
 ## Manual Mozilla signing
 
-Build from a clean checkout of the release tag with the Node version in `.nvmrc`, `npm ci` and `npm run build`. The build checks the Firefox ID and versions in `package.json`, `package-lock.json` and `src/manifest.json`. Compare the ZIP with the release checksum.
+The [Firefox Add-ons listing kit](docs/amo/README.md) contains the submission steps, listing text, artwork and reviewer notes. GitHub Releases publish unsigned previews. Signing and listing on Mozilla are separate steps.
 
-A maintainer can submit the ZIP to the [Mozilla developer hub](https://addons.mozilla.org/developers/) for listing or [unlisted signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/). Provide the matching source archive, for example `git archive --format=zip -o artifacts/source.zip HEAD`, and the build steps above for review. Keep credentials outside the repository. Distribute the signed XPI returned by Mozilla. CI builds unsigned previews only.
+Download the ZIP and its `.zip.sha256` from the same [release](https://github.com/galind/no-detours/releases) into a fresh folder under `artifacts/`. Use the version in the tag name without the leading `v`. A development build can have the same filename but different contents.
+
+From the project root, check the download and create a [source archive](https://extensionworkshop.com/documentation/publish/source-code-submission/) from that tag. The extra `BUILD.md` at the archive root explains how to reproduce the bundle. Check its instructions against the chosen tag.
+
+```sh
+version=0.6.2
+folder="artifacts/amo-$version"
+git fetch origin --tags
+(cd "$folder" && shasum -a 256 -c "no-detours-$version.zip.sha256")
+git archive --format=zip --add-file=docs/amo/BUILD.md \
+  -o "$folder/no-detours-$version-source.zip" "refs/tags/v$version"
+```
+
+Extract the source ZIP into an empty directory. Follow [BUILD.md](docs/amo/BUILD.md) and compare the rebuilt ZIP byte for byte with the verified download. Stop if either comparison fails. Keep credentials out of the repository and both archives.
+
+For private testing, Mozilla also supports [unlisted signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/). Distribute the signed XPI returned by Mozilla.
