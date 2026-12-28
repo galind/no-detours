@@ -142,7 +142,14 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
         x(`Math.abs((document.querySelector('nav a[href="/home"]').getBoundingClientRect().top +
           document.getElementById("post").getBoundingClientRect().bottom - innerHeight) / 2) <= 4`);
       assert.equal(await railLeft(), 0);
-      assert.equal(await centered(), true);
+      assert.equal(await centered(), true, "Direct navigation");
+      // Current X puts both the scrollable list and Post in a growing container.
+      await x(`const shortcuts = document.querySelector("#sidebar nav");
+        const overflow = document.createElement("div");
+        overflow.setAttribute("data-rail-overflow", "");
+        shortcuts.before(overflow);
+        overflow.append(shortcuts, shortcuts.nextElementSibling)`);
+      assert.equal(await centered(), true, "Navigation with overflow container");
       assert.ok(await x('document.getElementById("logo").getBoundingClientRect().top < 50'));
       assert.ok(
         await x(

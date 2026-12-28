@@ -246,8 +246,13 @@
       padding-block: min(2dvh, 24px) min(1dvh, 12px);
     }
 
-    /* Share spare height with the account button's auto margin. When space
-       runs out, X's scrollable nav shrinks and Post stays reachable. */
+    /* X groups the scrollable links and Post between the logo and account.
+       Keep the first shortcut reachable when the window is short. */
+    > div > [data-rail-overflow] {
+      justify-content: safe center;
+    }
+
+    /* Older layouts share spare height with the account button's auto margin. */
     > div > nav {
       margin-block-start: auto;
     }
