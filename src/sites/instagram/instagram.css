@@ -119,6 +119,12 @@
         max-width: var(--nd-ig-column) !important;
       }
 
+      /* The Reel link is a flex item. Once its player uses percentage widths,
+         the link has no intrinsic width and can shrink to zero. */
+      & a:is([href^="/reels/"], [href^="/reel/"]):has(video):not(& ul *, & [role="list"] *) {
+        width: 100% !important;
+      }
+
       /* Photos and videos use a percentage spacer. A carousel measures a
          separate aspect-ratio box beside its scrollport. Widen their parents
          so Instagram recalculates the slide offsets. */
