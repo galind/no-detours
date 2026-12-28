@@ -6,20 +6,9 @@ import { chooseSetting, firefox, until } from "./firefox.mjs";
 const html = await readFile(new URL("instagram.html", import.meta.url), "utf8");
 
 async function instagram(t) {
-  const {
-    page,
-    popup,
-    openPopup: reloadPopup,
-    evaluate,
-    navigate,
-    origin,
-    press,
-    send,
-  } = await firefox(t, html, {
-    site: "instagram",
-  });
-  const ig = (expr) => evaluate(page, expr);
-  const panel = (expr) => evaluate(popup, expr);
+  const browser = await firefox(t, html, { site: "instagram" });
+  const { page, openPopup: reloadPopup, tab, panel, navigate, origin } = browser;
+  const { run: ig, shown, resize } = tab(page);
   const openPopup = async (site = "instagram") => {
     await reloadPopup();
     await until(
@@ -47,28 +36,8 @@ async function instagram(t) {
     await navigate(page, origin + path);
     await ready();
   };
-  async function shown(expected, ...ids) {
-    for (const id of ids) {
-      assert.equal(await ig(`document.getElementById("${id}")?.checkVisibility()`), expected, id);
-    }
-  }
   await ready();
-  const resize = (width) =>
-    send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
-  return {
-    ig,
-    panel,
-    openPopup,
-    load,
-    shown,
-    following,
-    navigate,
-    page,
-    origin,
-    press,
-    resize,
-    send,
-  };
+  return { ...browser, ig, openPopup, load, shown, following, resize };
 }
 
 test("Instagram opens Following on signed-in Home and preserves Back", {
@@ -180,6 +149,13 @@ test("Instagram rechecks post headers without matching captions or comment text"
     'document.querySelector("#first header").insertAdjacentHTML("beforeend", "<button><span>Sponsored</span></button>")',
   );
   await shown(true, "first");
+  await ig(
+    `article.insertAdjacentHTML("afterbegin", '<div role="article" id="nested"><header><span>Sponsored</span></header></div>')`,
+  );
+  await shown(true, "new");
+  await shown(false, "nested");
+  await ig('document.querySelector("#nested span").role = "button"');
+  await shown(true, "nested");
 });
 
 test("Instagram switch persists, restores the page and stays independent", {
@@ -371,6 +347,10 @@ test("Instagram keeps active tabs, conversations and the only Messages link visi
   await load("/?variant=following");
   await shown(false, "launcher", "avatars");
   await shown(true, "messages", "unrelated");
+  await ig('document.querySelector("nav").style.opacity = "0"');
+  await shown(true, "launcher", "avatars");
+  await ig('document.querySelector("nav").style.opacity = ""');
+  await shown(false, "launcher", "avatars");
   await ig(`const forYouTab = document.querySelector("#for-you");
     const followingTab = document.querySelector("#following");
     forYouTab.ariaSelected="true"; followingTab.ariaSelected="false"`);

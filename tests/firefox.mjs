@@ -148,16 +148,30 @@ export async function firefox(
   const session = { page, send, evaluate, navigate, press };
   if (!local) return session;
   let popup;
-  for (let i = 0; i < 80; i++) {
+  await until(async () => {
     const { contexts } = await send("browsingContext.getTree");
     popup = contexts.find((ctx) => ctx.url.endsWith("/popup.html"))?.context;
-    if (popup) break;
-    await delay(50);
-  }
-  if (!popup) throw new Error("Firefox did not open popup");
+    return popup;
+  }, "Firefox did not open popup");
+  const panel = (expression) => evaluate(popup, expression);
   const openPopup = () => send("browsingContext.reload", { context: popup, wait: "complete" });
   await navigate(page, site === "x" ? `${origin}/home` : `${origin}/`);
-  return { ...session, popup, openPopup, origin };
+
+  function tab(context) {
+    const run = (expression) => evaluate(context, expression);
+    const key = (value) => press(context, value);
+    const resize = (width) =>
+      send("browsingContext.setViewport", { context, viewport: { width, height: 900 } });
+    const visible = (id) =>
+      run(
+        `document.getElementById(${JSON.stringify(id)})?.checkVisibility({visibilityProperty:true})`,
+      );
+    async function shown(expected, ...ids) {
+      for (const id of ids) assert.equal(await visible(id), expected, id);
+    }
+    return { run, key, resize, visible, shown };
+  }
+  return { ...session, tab, popup, panel, openPopup, origin };
 }
 
 // A select exposes its value through change. Only interact with usable, visible menus.

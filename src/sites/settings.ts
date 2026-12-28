@@ -2,7 +2,7 @@
 export function preferences<T extends object>(
   site: string,
   defaults: T,
-  options?: { legacyKeys: string[]; normalize(values: Record<string, unknown>): void },
+  options?: { legacyKeys?: string[]; normalize(values: Record<string, unknown>): void },
 ) {
   const keys = Object.keys(defaults) as (keyof T & string)[];
   const names = [...keys, ...(options?.legacyKeys ?? [])].map((key) => `${site}.${key}`);

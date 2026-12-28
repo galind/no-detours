@@ -1,7 +1,7 @@
-import * as instagram from "../sites/instagram/settings";
+import { settings as instagram, widths as instagramWidths } from "../sites/instagram/settings";
 import type { preferences } from "../sites/settings";
-import * as x from "../sites/x/settings";
-import * as youtube from "../sites/youtube/settings";
+import { settings as x, widths as xWidths } from "../sites/x/settings";
+import { settings as youtube } from "../sites/youtube/settings";
 
 function element<T extends HTMLElement = HTMLElement>(selector: string) {
   const match = document.querySelector<T>(selector);
@@ -185,7 +185,7 @@ function widthOptions<T extends number>(values: readonly T[]) {
   return values.map((value) => [value, `${value} px`] as const);
 }
 
-sites.x.choice("width", "Feed width", widthOptions(x.widths));
+sites.x.choice("width", "Feed width", widthOptions(xWidths));
 sites.x.choice("navigation", "Navigation", [
   ["standard", "Standard"],
   ["simple", "Simple"],
@@ -195,7 +195,7 @@ sites.youtube.choice("foldComments", "Comments", [
   [false, "Open"],
   [true, "Collapsed"],
 ]);
-sites.instagram.choice("width", "Feed width", widthOptions(instagram.widths));
+sites.instagram.choice("width", "Feed width", widthOptions(instagramWidths));
 
 // Asking the active tab for its site needs neither the tabs permission nor its URL.
 async function activeSite(): Promise<Site | undefined> {

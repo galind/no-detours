@@ -1,15 +1,12 @@
-import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { basename } from "node:path";
 import { build } from "esbuild";
 import { zipSync } from "fflate";
-import manifest from "../src/manifest.json" with { type: "json" };
 import { versionFiles } from "./version.mjs";
 
 const dev = process.argv.includes("--dev");
-versionFiles();
-
-await rm("dist", { recursive: true, force: true });
-await mkdir("dist");
-for (const file of [
+const { version } = versionFiles();
+const files = [
   "manifest.json",
   "icon.svg",
   "popup/popup.css",
@@ -17,16 +14,21 @@ for (const file of [
   "sites/instagram/instagram.css",
   "sites/x/x.css",
   "sites/youtube/youtube.css",
-]) {
-  await copyFile(`src/${file}`, `dist/${file.split("/").at(-1)}`);
+];
+const entryPoints = {
+  popup: "src/popup/popup.ts",
+  instagram: "src/sites/instagram/content.ts",
+  x: "src/sites/x/content.ts",
+  youtube: "src/sites/youtube/content.ts",
+};
+
+await rm("dist", { recursive: true, force: true });
+await mkdir("dist");
+for (const file of files) {
+  await copyFile(`src/${file}`, `dist/${basename(file)}`);
 }
 await build({
-  entryPoints: {
-    popup: "src/popup/popup.ts",
-    instagram: "src/sites/instagram/content.ts",
-    x: "src/sites/x/content.ts",
-    youtube: "src/sites/youtube/content.ts",
-  },
+  entryPoints,
   outdir: "dist",
   bundle: true,
   target: "firefox140",
@@ -35,13 +37,16 @@ await build({
 });
 
 if (!dev) {
-  // A fixed local calendar date also produces the same ZIP headers across time zones.
+  const outputs = [
+    ...files.map((file) => basename(file)),
+    ...Object.keys(entryPoints).map((name) => `${name}.js`),
+  ];
   const entries = {};
-  for (const name of (await readdir("dist")).sort()) {
-    entries[name] = await readFile(`dist/${name}`);
-  }
+  for (const name of outputs.sort()) entries[name] = await readFile(`dist/${name}`);
+
+  // A fixed local calendar date also produces the same ZIP headers across time zones.
   await mkdir("artifacts", { recursive: true });
-  const path = `artifacts/no-detours-${manifest.version}.zip`;
+  const path = `artifacts/no-detours-${version}.zip`;
   await writeFile(path, zipSync(entries, { mtime: new Date(2000, 0, 1), level: 9 }));
   console.log(path);
 }
