@@ -46,7 +46,7 @@ test("Home automation and real keyboard input", { timeout: 45000 }, async (t) =>
   await t.test("a real Tab key can focus Following immediately after automation", async () => {
     await restart();
     await closed();
-    await x('document.querySelector("nav a:nth-child(8)").focus()');
+    await x('document.getElementById("account").focus()');
     await key("\uE004");
     await delay(450);
     assert.equal(await focused(), "follow");

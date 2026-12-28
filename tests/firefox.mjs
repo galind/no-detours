@@ -160,8 +160,8 @@ export async function firefox(
   function tab(context) {
     const run = (expression) => evaluate(context, expression);
     const key = (value) => press(context, value);
-    const resize = (width) =>
-      send("browsingContext.setViewport", { context, viewport: { width, height: 900 } });
+    const resize = (width, height = 900) =>
+      send("browsingContext.setViewport", { context, viewport: { width, height } });
     const visible = (id) =>
       run(
         `document.getElementById(${JSON.stringify(id)})?.checkVisibility({visibilityProperty:true})`,

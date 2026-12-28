@@ -235,10 +235,22 @@
     margin-inline: auto;
   }
 
-  /* Use X's compact sidebar so the original links and their names survive. */
+  /* Reserve the compact column in X's grid, but pin the controls to the viewport. */
   [data-nd~="minimal"]:not([data-has-theater-mode]) [data-app-frame-nav] {
     --x-sidebar-wide: 0;
-    justify-self: end;
+    width: 72px;
+
+    > div {
+      position: fixed;
+      inset-inline-start: var(--safe-area-start, 0px);
+      padding-block: min(2dvh, 24px) min(1dvh, 12px);
+    }
+
+    /* Share spare height with the account button's auto margin. When space
+       runs out, X's scrollable nav shrinks and Post stays reachable. */
+    > div > nav {
+      margin-block-start: auto;
+    }
   }
 
   [data-nd~="minimal"]:not([data-has-theater-mode])
@@ -313,8 +325,7 @@
     grid-template-columns: minmax(0, var(--x-main-column-width)) minmax(288px, 1fr);
   }
 
-  /* Balance the icon rail against Search on wide screens. Let the empty
-     space beside the icons shrink first when the window narrows. */
+  /* Balance Search with space on the left. Shrink that space first. */
   [data-nd~="minimal"]:not([data-has-theater-mode]) [data-app-frame]:has(main + aside) {
     --nd-search-width: 344px;
     max-width: calc(var(--x-main-column-width) + 2 * var(--nd-search-width));
