@@ -6,15 +6,11 @@ import { chooseSetting, firefox, until } from "./firefox.mjs";
 const html = await readFile(new URL("fixture.html", import.meta.url), "utf8");
 
 test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
-  const { page, popup, openPopup, send, evaluate, press } = await firefox(t, html, { dark: true });
-  const x = (expression) => evaluate(page, expression);
-  const resize = (width) =>
-    send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
-  const visible = (id) =>
-    x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
+  const { page, tab, panel, openPopup } = await firefox(t, html, { dark: true });
+  const { run: x, resize, visible, key } = tab(page);
   const dockWidth = () => x('document.getElementById("dock").offsetWidth');
   const frameWidth = () => x('document.getElementById("dock-frame").offsetWidth');
-  const choose = (key, value) => evaluate(popup, chooseSetting(`x-${key}`, value));
+  const choose = (name, value) => panel(chooseSetting(`x-${name}`, value));
   await resize(1440);
   await until(() => x('document.documentElement.dataset.closed==="true"'), "Following ready");
 
@@ -59,8 +55,8 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
       await x('document.getElementById("draft").focus()');
       // macOS headless Firefox can have an active element in an unfocused window.
       if (await x("document.hasFocus()")) assert.equal(await visible("gif"), true);
-      await press(page, "a");
-      await press(page, "\uE004");
+      await key("a");
+      await key("\uE004");
       assert.equal(await x("document.activeElement.id"), "gif");
       await x("document.activeElement.blur()");
       assert.equal(await visible("tools"), true);
@@ -91,10 +87,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
 
   await t.test("Simple keeps search, legal links and Post", async () => {
     await openPopup();
-    await until(
-      () => evaluate(popup, 'document.querySelector("#x")?.ariaExpanded === "true"'),
-      "X settings",
-    );
+    await until(() => panel('document.querySelector("#x")?.ariaExpanded === "true"'), "X settings");
     await x(`const sidebar = document.querySelector("aside");
       const sticky = document.createElement("div");
       sticky.append(...sidebar.children);
@@ -140,7 +133,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
       assert.equal(await visible("history-link"), false);
       await x('document.getElementById("chat").focus()');
       assert.equal(await x("document.activeElement.ariaLabel"), "Chat");
-      await press(page, "\uE004");
+      await key("\uE004");
       assert.equal(await x('document.activeElement.getAttribute("href")'), "/example");
       for (const width of [600, 720, 840, 960]) {
         await choose("width", width);
@@ -236,6 +229,18 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     },
   );
 
+  await t.test("Chat follows a reused sidebar link into a new wrapper", async () => {
+    await x(`const chat = document.getElementById("chat");
+      const wrapper = document.createElement("div");
+      chat.replaceWith(wrapper);
+      wrapper.append(chat)`);
+    assert.equal(await visible("launcher"), false);
+    await x("wrapper.inert = true");
+    assert.equal(await visible("launcher"), true);
+    await x("wrapper.replaceWith(chat)");
+    assert.equal(await visible("launcher"), false);
+  });
+
   await t.test("a Chat icon inside another panel leaves its window intact", async () => {
     await x(`document.getElementById("broadcast").insertAdjacentHTML("beforebegin",
       '<div id="other" data-slot="xds-dock-window"><button id="trigger" aria-label="More"></button>'+
@@ -294,7 +299,7 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
     assert.equal(await dockWidth(), 52);
     for (const id of ["underline", "tools", "launcher"]) assert.equal(await visible(id), true);
     await resize(1440);
-    await evaluate(popup, 'document.querySelector("#x-enabled").click()');
+    await panel('document.querySelector("#x-enabled").click()');
     await until(() => visible("for"), "Disabled");
     assert.equal(await dockWidth(), 52);
     for (const id of ["underline", "tools", "launcher"]) assert.equal(await visible(id), true);

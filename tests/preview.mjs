@@ -12,11 +12,10 @@ async function capture(send, context, name, clip) {
 for (const dark of [false, true]) {
   const name = dark ? "popup-dark" : "popup-light";
   test(`artifacts/${name}.png`, { timeout: 30000 }, async (t) => {
-    const { popup, send, evaluate } = await firefox(t, "<!doctype html>", {
+    const { popup, send, panel } = await firefox(t, "<!doctype html>", {
       dark,
       background: true,
     });
-    const panel = (expr) => evaluate(popup, expr);
     await until(
       () => panel('document.querySelector("#settings")?.ariaBusy === "false"'),
       "Popup settings loaded",

@@ -9,13 +9,10 @@ const html = await readFile(new URL("fixture.html", import.meta.url), "utf8");
 test("A background Home tab selects Following and Recent on activation", {
   timeout: 30000,
 }, async (t) => {
-  const { evaluate, page, popup, send } = await firefox(t, html, { background: true });
+  const { evaluate, page, panel, send } = await firefox(t, html, { background: true });
   assert.equal(await evaluate(page, "document.hidden"), true);
   await send("browsingContext.activate", { context: page });
-  await until(
-    () => evaluate(popup, 'document.querySelector("#x-enabled")?.checked'),
-    "Popup enabled",
-  );
+  await until(() => panel('document.querySelector("#x-enabled")?.checked'), "Popup enabled");
   await until(
     () => evaluate(page, 'document.documentElement.dataset.order==="Recent"'),
     "Selected Recent",
@@ -24,11 +21,8 @@ test("A background Home tab selects Following and Recent on activation", {
 });
 
 test("Live settings, storage, navigation and virtualized rows", { timeout: 60000 }, async (t) => {
-  const { evaluate, page, popup, openPopup, navigate, origin, send } = await firefox(t, html);
-  const x = (expression) => evaluate(page, expression);
-  const panel = (expression) => evaluate(popup, expression);
-  const visible = (id) =>
-    x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
+  const { tab, page, panel, openPopup, navigate, origin } = await firefox(t, html);
+  const { run: x, visible, resize } = tab(page);
   const toggleSite = () => panel('document.querySelector("#x-enabled").click()');
   const choose = (key, value) => panel(chooseSetting(`x-${key}`, value));
   async function expectVisible(id, expected) {
@@ -40,8 +34,6 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
   const fixed = ["for", "suggested", "ad", "people", "news", "trends", "offer", "ai", "discover"];
   const optional = { navigation: "history-link", counts: "number" };
   const hidden = [...fixed, ...Object.values(optional)];
-  const resize = (width) =>
-    send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
   const column = () => x('document.querySelector("main").offsetWidth');
   await resize(1440);
   const ordered = () => x('document.documentElement.dataset.order==="Recent"');
@@ -295,35 +287,41 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
 });
 
 test("Incremental rendering and recycled timeline labels", { timeout: 30000 }, async (t) => {
-  const { evaluate, page } = await firefox(t, html);
-  const x = (e) => evaluate(page, e);
+  const { tab, page } = await firefox(t, html);
+  const { run: x, visible } = tab(page);
   await until(() => x('document.documentElement.dataset.closed==="true"'), "Home ready");
-  const shown = (id) =>
-    x(`document.getElementById("${id}").checkVisibility({visibilityProperty:true})`);
   await t.test("the disclosure and More button can appear in separate renders", async () => {
     await x(
       `document.getElementById("feed").insertAdjacentHTML("beforeend",'<li data-index="5" id="ad-row"><article><a href="/example">Ad</a><button type="button"></button></article></li>')`,
     );
-    assert.equal(await shown("ad-row"), true);
+    assert.equal(await visible("ad-row"), true);
     await x(
       `document.querySelector("#ad-row button").innerHTML='<svg data-icon="icon-more-dots-hor"></svg>'`,
     );
-    assert.equal(await shown("ad-row"), false);
+    assert.equal(await visible("ad-row"), false);
     await x('document.querySelector("#ad-row a").href="/example/status/1"');
-    assert.equal(await shown("ad-row"), true);
+    assert.equal(await visible("ad-row"), true);
     await x('document.querySelector("#ad-row a").href="/example"');
-    assert.equal(await shown("ad-row"), false);
+    assert.equal(await visible("ad-row"), false);
     await x('document.querySelector("#ad-row button").remove()');
-    assert.equal(await shown("ad-row"), true);
+    assert.equal(await visible("ad-row"), true);
   });
   await t.test("a label reused as post text no longer hides the post", async () => {
-    assert.equal(await shown("suggested"), false);
+    assert.equal(await visible("suggested"), false);
+    await x('delete document.querySelector("#suggested").dataset.index');
+    assert.ok(await x('document.querySelector("#suggested article").checkVisibility()'));
+    await x('document.querySelector("#suggested").dataset.index="2"');
+    assert.equal(await visible("suggested"), false);
+    await x('document.querySelector("#suggested article").dataset.slot="embedded-tweet-frame"');
+    assert.equal(await visible("suggested"), true);
+    await x('delete document.querySelector("#suggested article").dataset.slot');
+    assert.equal(await visible("suggested"), false);
     await x('document.querySelector("#suggested span").dataset.testid="tweetText"');
-    assert.equal(await shown("suggested"), true);
+    assert.equal(await visible("suggested"), true);
     await x(
       'document.querySelector("#discover article").append(document.querySelector("#discover h2"))',
     );
-    assert.equal(await shown("discover"), true);
+    assert.equal(await visible("discover"), true);
   });
   await t.test(
     "one thousand row updates preserve posts, scroll position and sort state",
@@ -358,12 +356,12 @@ test("Incremental rendering and recycled timeline labels", { timeout: 30000 }, a
 test("Dark theme, missing sort control, unrelated menu and legacy tabs", {
   timeout: 30000,
 }, async (t) => {
-  const { page, popup, evaluate } = await firefox(t, html.replace('aria-haspopup="menu"', ""), {
+  const { page, panel, tab } = await firefox(t, html.replace('aria-haspopup="menu"', ""), {
     dark: true,
   });
-  const x = (expression) => evaluate(page, expression);
+  const { run: x } = tab(page);
   await until(() => x('document.querySelector("#follow").ariaSelected==="true"'), "Following tab");
-  assert.equal(await evaluate(popup, 'matchMedia("(prefers-color-scheme: dark)").matches'), true);
+  assert.equal(await panel('matchMedia("(prefers-color-scheme: dark)").matches'), true);
   assert.equal(await x('matchMedia("(prefers-color-scheme: dark)").matches'), true);
   await delay(200);
   assert.equal(await x("document.documentElement.dataset.opens"), "0");

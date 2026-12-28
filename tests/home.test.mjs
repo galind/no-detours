@@ -7,13 +7,9 @@ import { firefox, until } from "./firefox.mjs";
 const html = await readFile(new URL("fixture.html", import.meta.url), "utf8");
 
 test("Home automation and real keyboard input", { timeout: 45000 }, async (t) => {
-  const { evaluate, page, send, navigate, origin, popup, press } = await firefox(t, html);
-  await send("browsingContext.setViewport", {
-    context: page,
-    viewport: { width: 1440, height: 900 },
-  });
-  const x = (e) => evaluate(page, e);
-  const panel = (e) => evaluate(popup, e);
+  const { page, tab, navigate, origin, panel } = await firefox(t, html);
+  const { run: x, resize, key } = tab(page);
+  await resize(1440);
   const focused = () => x("document.activeElement.id || document.activeElement.tagName");
   const closed = () =>
     until(() => x('document.documentElement.dataset.closed==="true"'), "Sort menu dismissed");
@@ -51,10 +47,10 @@ test("Home automation and real keyboard input", { timeout: 45000 }, async (t) =>
     await restart();
     await closed();
     await x('document.querySelector("nav a:nth-child(8)").focus()');
-    await press(page, "\uE004");
+    await key("\uE004");
     await delay(450);
     assert.equal(await focused(), "follow");
-    await press(page, "\uE015");
+    await key("\uE015");
     await until(
       () => x('document.querySelector("[role=menuitemradio]")?.checkVisibility()'),
       "Manual menu opened",
@@ -63,7 +59,7 @@ test("Home automation and real keyboard input", { timeout: 45000 }, async (t) =>
       await x('document.querySelector("[role=menu]").hasAttribute("data-nd-sort-menu")'),
       false,
     );
-    await press(page, "\uE00C");
+    await key("\uE00C");
     await closed();
     assert.equal(await focused(), "follow");
   });
@@ -100,7 +96,7 @@ test("Home automation and real keyboard input", { timeout: 45000 }, async (t) =>
   await t.test("real input takes over a delayed sort menu", async () => {
     await restart(slowMenu);
     await pending();
-    await press(page, "\uE004");
+    await key("\uE004");
     await x(`const option = document.createElement("button");
       option.role = "menuitemradio";
       option.textContent = "Recent";

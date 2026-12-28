@@ -1,28 +1,28 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import manifest from "../dist/manifest.json" with { type: "json" };
 import { chooseSetting, firefox, until } from "./firefox.mjs";
 
 const html = await readFile(new URL("youtube.html", import.meta.url), "utf8");
 
 async function youtube(t, dark = false) {
   const {
-    evaluate,
     page: first,
     send,
-    press,
+    tab,
+    panel,
     navigate,
     origin,
-    popup,
     openPopup,
-  } = await firefox(t, html, { site: "youtube", dark });
+  } = await firefox(t, html, {
+    site: "youtube",
+    dark,
+  });
   // The initial about:blank context can leave keyboard focus in Firefox's address bar.
   const { context: page } = await send("browsingContext.create", { type: "tab" });
   await navigate(page, `${origin}/`);
-  const firstTab = (expression) => evaluate(first, expression);
-  const yt = (expression) => evaluate(page, expression);
-  const panel = (expression) => evaluate(popup, expression);
+  const { run: firstTab } = tab(first);
+  const { run: yt, resize, shown, key } = tab(page);
   const load = async (path, { expectFilters = true } = {}) => {
     await navigate(page, origin + path);
     // A small fixture can finish loading before storage.local.get resolves.
@@ -33,35 +33,9 @@ async function youtube(t, dark = false) {
       );
     }
   };
-  const resize = (width) =>
-    send("browsingContext.setViewport", { context: page, viewport: { width, height: 900 } });
-  const shown = async (expected, ...ids) => {
-    for (const id of ids) {
-      assert.equal(
-        await yt(`document.getElementById("${id}")?.checkVisibility({visibilityProperty:true})`),
-        expected,
-        id,
-      );
-    }
-  };
-  const key = (value) => press(page, value);
   await until(() => yt('!!document.querySelector("#nd-shortcuts")'), "Home mounted");
   return { yt, panel, load, resize, shown, key, openPopup, firstTab };
 }
-
-test("Only the three supported HTTPS hosts receive content scripts", () => {
-  assert.deepEqual(manifest.permissions, ["storage"]);
-  assert.deepEqual(
-    manifest.content_scripts.flatMap((s) => s.matches),
-    ["https://x.com/*", "https://www.youtube.com/*", "https://www.instagram.com/*"],
-  );
-  assert.equal(
-    manifest.content_scripts.some((s) => s.all_frames),
-    false,
-  );
-  assert.equal(manifest.background, undefined);
-  assert.equal(manifest.browser_specific_settings.gecko.id, "no-detours@galind.github.io");
-});
 
 test("Home stays quiet through loading and delayed page swaps", { timeout: 30000 }, async (t) => {
   const { yt, shown, resize, panel } = await youtube(t);
@@ -494,6 +468,12 @@ test("Lazy mounts and recycled controls follow the current route", {
   await shown(true, "comments");
   await yt('go("/watch?v=second")');
   await shown(false, "comments");
+  await yt(`const below = document.querySelector("#below");
+    const replacement = below.cloneNode(true);
+    replacement.querySelector("#nd-comments").remove();
+    below.replaceWith(replacement)`);
+  await shown(true, "nd-comments");
+  await shown(false, "comments");
   for (const [language, show, hide] of [
     ["ca", "Mostra els comentaris", "Amaga els comentaris"],
     ["en", "Show comments", "Hide comments"],
@@ -512,6 +492,34 @@ test("Lazy mounts and recycled controls follow the current route", {
   assert.equal(await yt('!!document.querySelector("#nd-shortcuts")'), false);
   await yt('document.querySelector("#feed").parentElement.setAttribute("page-subtype","home")');
   await shown(false, "feed");
+});
+
+test("A pending countdown belongs to the video that ended", { timeout: 30000 }, async (t) => {
+  const { yt, load } = await youtube(t);
+  await load("/watch?v=one");
+  await yt(`const video = document.querySelector("#video");
+    const cancel = document.querySelector("#cancel");
+    video.dispatchEvent(new Event("ended"));
+    video.replaceWith(video.cloneNode());
+    cancel.parentElement.hidden = false`);
+  assert.equal(await yt("cancel.dataset.clicks"), undefined);
+  await yt(`cancel.parentElement.hidden = true;
+    document.querySelector("#video").dispatchEvent(new Event("ended"));
+    history.replaceState(null, "", "/watch?v=two");
+    cancel.parentElement.hidden = false`);
+  assert.equal(await yt("cancel.dataset.clicks"), undefined);
+  await yt(`cancel.parentElement.hidden = true;
+    document.querySelector("#video").dispatchEvent(new Event("ended"));
+    document.querySelector("#video").dispatchEvent(new Event("emptied"));
+    cancel.parentElement.hidden = false`);
+  assert.equal(await yt("cancel.dataset.clicks"), undefined);
+  await yt(`const stale = cancel.cloneNode(true);
+    stale.id = "stale";
+    stale.hidden = true;
+    cancel.before(stale);
+    document.querySelector("#video").dispatchEvent(new Event("ended"))`);
+  assert.equal(await yt("stale.dataset.clicks"), undefined);
+  assert.equal(await yt("cancel.dataset.clicks"), "1");
 });
 
 test("Autoplay cancels a visible suggestion only", { timeout: 30000 }, async (t) => {

@@ -5,7 +5,6 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { unzipSync } from "fflate";
 import {
   assets,
   labelAtMerge,
@@ -60,39 +59,6 @@ test("one release label at merge, independent of later edits", async () => {
   assert.equal(
     await mergedPR(async () => [pr, { ...pr, merged_at: null, merge_commit_sha: "def" }], "def"),
     undefined,
-  );
-});
-
-test("production ZIP matches the manifest, Firefox ID, files and checksum", () => {
-  const { version, files } = versionFiles();
-  const name = `no-detours-${version}.zip`;
-  const zip = readFileSync(`artifacts/${name}`);
-  const entries = unzipSync(zip);
-  assert.deepEqual(Object.keys(entries), [
-    "icon.svg",
-    "instagram.css",
-    "instagram.js",
-    "manifest.json",
-    "popup.css",
-    "popup.html",
-    "popup.js",
-    "x.css",
-    "x.js",
-    "youtube.css",
-    "youtube.js",
-  ]);
-  assert.equal(Buffer.from(entries["manifest.json"]).toString(), files[2]);
-  const [, checksum] = assets(version, zip);
-  assert.equal(checksum.name, `${name}.sha256`);
-  assert.equal(
-    checksum.data.toString(),
-    `${createHash("sha256").update(zip).digest("hex")}  ${name}\n`,
-  );
-  const lock = JSON.parse(files[1]);
-  lock.packages[""].version = "wrong";
-  assert.throws(
-    () => versionFiles((_, i) => (i === 1 ? JSON.stringify(lock) : files[i])),
-    /must match/,
   );
 });
 

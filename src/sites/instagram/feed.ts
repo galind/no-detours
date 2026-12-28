@@ -18,7 +18,9 @@ function classify(post: Element) {
     post.closest('main, [role="main"]') &&
     !post.closest(excluded) &&
     [...header.querySelectorAll("span, [aria-label]")].some((node) => {
-      if (node.closest("a, time, button, [role=link], [contenteditable=true]")) return false;
+      if (node.closest(article) !== post) return false;
+      if (node.closest("a, time, button, [role=button], [role=link], [contenteditable=true]"))
+        return false;
       const label = node.ariaLabel ?? (node.childElementCount === 0 ? node.textContent : "");
       return disclosure.test(label?.trim() ?? "");
     });

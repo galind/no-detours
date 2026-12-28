@@ -1,7 +1,7 @@
 import { inspect, updateRows } from "./feed";
 import { openHome, preferFollowing } from "./following";
 import { clearLayout, updateLayout } from "./layout";
-import { watchSite } from "./settings";
+import { settings } from "./settings";
 
 function navigate(event?: Event | MutationRecord[]) {
   const root = document.documentElement;
@@ -53,7 +53,7 @@ function navigate(event?: Event | MutationRecord[]) {
 const observer = new MutationObserver(navigate);
 
 let events: AbortController | undefined;
-watchSite(({ enabled, width, counts }) => {
+settings.watchSite(({ enabled, width, counts }) => {
   document.documentElement.toggleAttribute("data-nd-instagram-counts", enabled && counts);
   if (!enabled) {
     events?.abort();

@@ -1,5 +1,5 @@
 import { watchAutoplay } from "./autoplay";
-import { watchSite } from "./settings";
+import { settings } from "./settings";
 
 const links = [
   ["/feed/subscriptions", "M6 3h12M4 6h16M3 9h18v12H3zM10 12l5 3-5 3z"],
@@ -114,10 +114,13 @@ function navigate() {
     control ??= shortcuts();
     if (control.parentElement !== page) page.prepend(control);
   } else {
-    const below = document.querySelector("ytd-watch-flexy:not([hidden]) #below");
-    if (!below) return control?.remove();
-    mounts.observe(below, { childList: true });
-    const section = below.querySelector("ytd-comments#comments");
+    const page = document.querySelector("ytd-watch-flexy:not([hidden])");
+    if (!page) return control?.remove();
+    // YouTube can replace the whole area below the player between route events.
+    for (const mount of page.querySelectorAll("#columns, #primary, #primary-inner, #below")) {
+      mounts.observe(mount, { childList: true });
+    }
+    const section = page.querySelector("#below ytd-comments#comments");
     if (!section) return control?.remove();
     if (section.contains(document.activeElement)) return;
     control ??= disclosure();
@@ -126,7 +129,7 @@ function navigate() {
 }
 
 let events: AbortController | undefined;
-watchSite(({ enabled, foldComments, counts }) => {
+settings.watchSite(({ enabled, foldComments, counts }) => {
   document.documentElement.toggleAttribute("data-nd-youtube-counts", enabled && counts);
   if (!enabled) {
     events?.abort();

@@ -4,8 +4,7 @@ import manifest from "../dist/manifest.json" with { type: "json" };
 import { chooseSetting, firefox, until } from "./firefox.mjs";
 
 test("Firefox sizes the toolbar popup to the open sections", { timeout: 30000 }, async (t) => {
-  const { evaluate, popup, press } = await firefox(t, "<!doctype html>", { background: true });
-  const panel = (expr) => evaluate(popup, expr);
+  const { panel, popup, press } = await firefox(t, "<!doctype html>", { background: true });
   // Open the actual toolbar action with a user gesture from the extension's test tab.
   await panel(
     `document.addEventListener("keydown", () => browser.action.openPopup(), { once: true })`,
@@ -64,11 +63,10 @@ for (const dark of [false, true])
   test(`Collapsible popup in Firefox (${dark ? "dark" : "light"})`, {
     timeout: 30000,
   }, async (t) => {
-    const { evaluate, popup, press, openPopup } = await firefox(t, "<!doctype html>", {
+    const { panel, popup, press, openPopup } = await firefox(t, "<!doctype html>", {
       background: true,
       dark,
     });
-    const panel = (expr) => evaluate(popup, expr);
     const ready = () =>
       until(() => panel('document.querySelector("#settings")?.ariaBusy==="false"'), "Popup ready");
     const click = (id) => panel(`document.getElementById("${id}").click()`);
