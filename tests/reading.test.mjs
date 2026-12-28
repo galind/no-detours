@@ -11,8 +11,10 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
   const dockWidth = () => x('document.getElementById("dock").offsetWidth');
   const frameWidth = () => x('document.getElementById("dock-frame").offsetWidth');
   const choose = (name, value) => panel(chooseSetting(`x-${name}`, value));
+  const followingReady = () =>
+    until(() => x('document.documentElement.dataset.closed==="true"'), "Sort menu dismissed");
   await resize(1440);
-  await until(() => x('document.documentElement.dataset.closed==="true"'), "Following ready");
+  await followingReady();
 
   await t.test(
     "only a lone Following tab drops the underline and aligns to the start",
@@ -80,8 +82,11 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
       await x('history.pushState(null,"","/example");document.querySelector("main").append(" ")');
       await until(() => visible("tools"), "Leaving Home restores the form");
       assert.equal(await visible("underline"), true);
-      await x("history.back()");
+      // Returning to Home opens another sort menu. Its focused item scrolls the
+      // fixture until dismissal, shifting the footer in the next layout check.
+      await x("delete document.documentElement.dataset.closed; history.back()");
       await until(async () => !(await visible("tools")), "Home restores compact form");
+      await followingReady();
     },
   );
 
