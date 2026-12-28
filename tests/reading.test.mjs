@@ -113,13 +113,15 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
   });
 
   await t.test(
-    "Minimal centers the timeline and keeps keyboard access to the icon sidebar",
+    "Minimal centers the shortcuts at the left edge independently of the timeline",
     async () => {
-      const rail = () => x('document.querySelector("[data-app-frame-nav]").offsetWidth');
+      const rail = () => x('document.getElementById("sidebar").offsetWidth');
+      const railLeft = () => x('document.getElementById("sidebar").getBoundingClientRect().left');
       const labelWidth = () => x('document.getElementById("chat-label").offsetWidth');
       const borders = () => x('getComputedStyle(document.querySelector("main")).borderWidth');
-      await resize(1920);
+      await resize(2560, 1328);
       assert.equal(await rail(), 256);
+      assert.ok((await railLeft()) > 0);
       assert.ok((await labelWidth()) > 0);
       assert.equal(await borders(), "0px 1px 1px");
       await choose("navigation", "minimal");
@@ -131,6 +133,17 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
       for (const id of ["chat", "chat-icon", "search", "post", "other-links", "reply"])
         assert.equal(await visible(id), true);
       assert.equal(await visible("history-link"), false);
+      const centered = () =>
+        x(`Math.abs((document.querySelector('nav a[href="/home"]').getBoundingClientRect().top +
+          document.getElementById("post").getBoundingClientRect().bottom - innerHeight) / 2) <= 4`);
+      assert.equal(await railLeft(), 0);
+      assert.equal(await centered(), true);
+      assert.ok(await x('document.getElementById("logo").getBoundingClientRect().top < 50'));
+      assert.ok(
+        await x(
+          'document.getElementById("account").getBoundingClientRect().bottom > innerHeight - 50',
+        ),
+      );
       await x('document.getElementById("chat").focus()');
       assert.equal(await x("document.activeElement.ariaLabel"), "Chat");
       await key("\uE004");
@@ -144,22 +157,52 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
         const left = await x('document.querySelector("main").getBoundingClientRect().left');
         assert.equal(left, ((await x("document.documentElement.clientWidth")) - width) / 2);
       }
-      for (const width of [1440, 1280, 1024, 840, 390]) {
+      for (const width of [1440, 1280, 1024, 840, 720, 390]) {
         await resize(width);
         assert.equal(await x("document.documentElement.scrollWidth <= innerWidth"), true);
+        if (width >= 720) {
+          assert.equal(await railLeft(), 0);
+          assert.ok(await x('document.querySelector("main").getBoundingClientRect().left >= 72'));
+        }
         if (width >= 1024) assert.ok(await x('document.querySelector("aside").offsetWidth>=288'));
       }
       assert.equal(await borders(), "0px 1px 1px");
       assert.equal(await visible("launcher"), true);
       await resize(1440);
+      assert.equal(await centered(), true);
       await choose("width", 720);
       await choose("navigation", "simple");
       await until(async () => (await rail()) === 256, "Simple restores label space");
+      assert.ok((await railLeft()) > 0);
+      assert.equal(await centered(), false);
       assert.equal(await visible("legal"), true);
       assert.ok((await labelWidth()) > 0);
       assert.equal(await borders(), "0px 1px 1px");
     },
   );
+
+  await t.test("Minimal keeps the menu reachable in a short, scrolled window", async (t) => {
+    t.after(async () => {
+      await x('document.querySelector("main").style.minHeight = ""');
+      await resize(1440);
+      await choose("navigation", "simple");
+      await until(() => visible("legal"), "Simple navigation");
+    });
+    await resize(1440, 360);
+    await choose("navigation", "minimal");
+    await until(() => x('document.getElementById("sidebar").offsetWidth === 72'), "Icon sidebar");
+    await x('document.querySelector("main").style.minHeight = "200vh"; window.scrollTo(0, 200)');
+    assert.ok(await x("scrollY > 0"));
+    assert.equal(await x('document.getElementById("sidebar").getBoundingClientRect().top'), 0);
+    await x(`document.getElementById("logo").focus();
+      document.querySelector('nav a[href="/example"]').focus()`);
+    assert.ok(await x('document.querySelector("#sidebar nav").scrollTop > 0'));
+    await key("\uE004");
+    assert.equal(await x("document.activeElement.id"), "post");
+    await key("\uE004");
+    assert.equal(await x("document.activeElement.id"), "account");
+    assert.ok(await x("document.activeElement.getBoundingClientRect().bottom <= innerHeight"));
+  });
 
   await t.test("a mounted Chat panel can close without leaving a circle or hit area", async () => {
     assert.equal(await visible("chat"), true);

@@ -60,9 +60,9 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       await expectVisible(id, true);
     assert.equal(
       await x(
-        'Array.from(document.querySelectorAll("nav a")).filter(a=>a.checkVisibility()).map(a=>a.textContent).join()',
+        'Array.from(document.querySelectorAll("[data-app-frame-nav] a")).filter(a=>a.checkVisibility()).map(a=>a.textContent).join()',
       ),
-      "Home,Explore,Bookmarks,Lists,Notifications,Chat,Profile,Post",
+      "X,Home,Explore,Bookmarks,Lists,Notifications,Chat,Profile,Post",
     );
     assert.equal(
       await x('document.querySelector("#reply").click();document.documentElement.dataset.reply'),

@@ -77,7 +77,7 @@ X still loads and orders every post. No Detours hides For You, recognizable ads 
 On desktop Home, Following aligns to the start when it’s the only tab. Pin a list and X’s tab indicator returns. The empty composer takes one line. Focus it to show the posting tools. They stay visible while you have a draft or attachment.
 
 - **Feed width** sets the maximum desktop width. Choose **600** for X’s usual layout, **720** (default), **840** or **960**. The column shrinks to leave room for navigation and search. Wider presets add line spacing and limit single-photo previews to 38% of the window height. Open a photo to see it full size.
-- **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. On desktop it outlines Post, hides the duplicate Chat launcher when the sidebar has a visible Chat link and moves legal links to the bottom of the search column. **Minimal** uses an icon-only sidebar and hides the legal footer and the timeline’s side borders. The timeline stays centered when there’s room for search. Choose **Standard** for X’s usual navigation.
+- **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. On desktop it outlines Post, hides the duplicate Chat launcher when the sidebar has a visible Chat link and moves legal links to the bottom of the search column. **Minimal** centers the shortcut icons vertically along the left edge and hides the legal footer and the timeline’s side borders. The timeline stays centered when there’s room for search. Choose **Standard** for X’s usual navigation.
 - **Switching off** restores the original interface and stops automation. X keeps any tab or sort choice already made.
 
 ## What changes on Instagram
