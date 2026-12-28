@@ -55,7 +55,9 @@ Some features need you to sign in to the site. Sites change their layouts and co
 
 ## Artwork and captions
 
-Use the [64 px icon](icon-64.png) or [32 px icon](icon-32.png) rendered from the landscape in the popup. The screenshots are 1280 × 800 PNGs. The paired views show real popup states side by side for comparison.
+Use the [64 px icon](icon-64.png) or [32 px icon](icon-32.png). Both PNGs use the dark theme version of the popup’s [Canyon Road icon](../../src/icon.svg) so the gold outline stays visible on dark backgrounds. The [16 px toolbar icon](../../src/icon-16.svg) has narrower road edges and omits the centerline.
+
+The screenshots are 1280 × 800 PNGs. The paired views show real popup states side by side for comparison.
 
 1. [Settings](settings.png) — Choose feed widths, navigation, comments and engagement counts independently. The popup follows Firefox’s light or dark theme.
 2. [YouTube](youtube.png) — Search YouTube or jump to your library from Home, shown here signed out.

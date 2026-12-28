@@ -22,12 +22,19 @@ test("Only the three supported HTTPS hosts receive content scripts", () => {
   }
 });
 
+test("the toolbar and extension use the simplified icon only at 16 px", () => {
+  const icons = { 16: "icon-16.svg", 32: "icon.svg" };
+  assert.deepEqual(manifest.action.default_icon, icons);
+  assert.deepEqual(manifest.icons, { ...icons, 48: "icon.svg", 96: "icon.svg" });
+});
+
 test("production ZIP matches the manifest, Firefox ID, files and checksum", () => {
   const { version, files } = versionFiles();
   const name = `no-detours-${version}.zip`;
   const zip = readFileSync(`artifacts/${name}`);
   const entries = unzipSync(zip);
   assert.deepEqual(Object.keys(entries), [
+    "icon-16.svg",
     "icon.svg",
     "instagram.css",
     "instagram.js",

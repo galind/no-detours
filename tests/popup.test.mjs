@@ -86,6 +86,12 @@ for (const dark of [false, true])
     const choose = (id, value) => panel(chooseSetting(id, value));
     await ready();
     const closed = await height();
+    await t.test("The header loads the detailed toolbar icon", async () => {
+      const icon = 'document.querySelector("h1 img")';
+      await panel(`${icon}.decode()`);
+      assert.equal(await panel(`${icon}.getAttribute("src")`), manifest.action.default_icon[32]);
+      assert.equal(await panel(`${icon}.getAttribute("alt")`), "");
+    });
     await t.test("Other pages show three independent switches and no settings", async () => {
       assert.equal(await expanded(), "");
       assert.equal(await panel("location.pathname"), `/${manifest.action.default_popup}`);

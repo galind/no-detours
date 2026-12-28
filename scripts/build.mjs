@@ -8,6 +8,7 @@ const dev = process.argv.includes("--dev");
 const { version } = versionFiles();
 const files = [
   "manifest.json",
+  "icon-16.svg",
   "icon.svg",
   "popup/popup.css",
   "popup/popup.html",

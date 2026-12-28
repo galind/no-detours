@@ -1,4 +1,4 @@
-# <img src="src/icon.svg" width="30" height="30" alt=""> No Detours
+# <img src="src/icon.svg" width="32" height="32" alt=""> No Detours
 
 **Browse what you came for.**
 
