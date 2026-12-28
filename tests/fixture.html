@@ -127,6 +127,13 @@
       #logo {
         flex: 0 0 50px;
       }
+      [data-rail-overflow] {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        container-type: size;
+      }
       #sidebar nav {
         display: flex;
         flex-direction: column;
@@ -137,7 +144,7 @@
       #sidebar nav a {
         flex: 0 0 48px;
       }
-      #sidebar > div {
+      #sidebar nav + div {
         padding: 0 12px 12px;
       }
       #account {
