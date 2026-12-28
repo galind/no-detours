@@ -69,6 +69,10 @@
       background: black;
       overflow: hidden;
     }
+    #reel-frame {
+      display: flex;
+      justify-content: center;
+    }
     .media {
       position: relative;
       margin-inline: auto;
@@ -259,6 +263,17 @@
               <button type="button" id="mute">Mute</button>
             </div>
           </div>
+        </div>
+      </article>
+      <article>
+        <div class="frame" id="reel-frame">
+          <a href="/reels/one/" id="reel-link">
+            <div class="media" style="width: calc(-2px + min(470px, 100vw));">
+              <div class="ratio" style="padding-bottom: 125%;">
+                <video id="reel-video" muted playsinline>Watch Reel</video>
+              </div>
+            </div>
+          </a>
         </div>
       </article>
       <article>

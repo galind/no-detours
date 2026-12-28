@@ -316,6 +316,9 @@ test("Instagram media fills the inside of wide posts without shifting slides or 
           fits("album-frame", "album-photo", "previous", 2/3)`),
       `Media fills ${width}px posts`,
     );
+    assert.equal(await ig('rect("reel-link").width'), width - 2);
+    assert.equal(await ig('rect("reel-video").width'), width - 2);
+    assert.equal(await ig('rect("reel-video").height'), ((width - 2) * 5) / 4);
     assert.equal(await ig('rect("avatar").width'), 32);
     assert.equal(await ig('rect("viewport").width'), width - 2);
     assert.ok(await ig('Math.abs(rect("viewport").height - rect("album-photo").height) < 1'));
