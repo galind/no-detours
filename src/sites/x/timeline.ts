@@ -1,4 +1,4 @@
-import { visible } from "../visibility";
+import { usable, visibilityAttributes, visible } from "../visibility";
 import { guardFocus } from "./focus";
 import { homeTabs, label, popularLabels, recentLabels, ui } from "./selectors";
 
@@ -28,6 +28,26 @@ export function timeline() {
   let opening = 0;
   let ownedMenu: HTMLElement | undefined;
   let stopGuard: (() => void) | undefined;
+  const headers = new MutationObserver(() => update());
+
+  // X may mount a hidden Home header before revealing it. Keep style and
+  // visibility observation local to candidate lists and their wrappers.
+  function currentTabs() {
+    const cached = list?.matches(ui.tabs) && usable(list) && homeTabs(list);
+    if (cached) return cached;
+
+    reset();
+    for (const candidate of document.querySelectorAll(ui.tabs)) {
+      for (let node: Element | null = candidate; node; node = node.parentElement) {
+        headers.observe(node, { attributeFilter: visibilityAttributes });
+      }
+      const tabs = usable(candidate) && homeTabs(candidate);
+      if (tabs) {
+        list = candidate;
+        return tabs;
+      }
+    }
+  }
 
   function selectFollowing(tab: HTMLElement) {
     stopGuard?.();
@@ -66,6 +86,7 @@ export function timeline() {
   }
 
   function reset() {
+    headers.disconnect();
     window.clearTimeout(retrySelection);
     stopGuard?.();
     finishSort();
@@ -102,7 +123,9 @@ export function timeline() {
 
   function canAct(tab: HTMLElement) {
     return (
-      tab.isConnected &&
+      list?.contains(tab) &&
+      list.matches(ui.tabs) &&
+      usable(list) &&
       !document.hidden &&
       /^\/home\/?$/.test(location.pathname) &&
       !tab.matches(ui.unavailable) &&
@@ -135,23 +158,22 @@ export function timeline() {
 
   function update(records?: MutationRecord[]) {
     if (!/^\/home\/?$/.test(location.pathname)) {
-      if (list) reset();
+      if (list || !records) reset();
       return;
     }
     if (document.readyState === "loading" || document.hidden) return;
-    if (!list?.isConnected) {
-      reset();
-      list = openControls(ui.tabs).find((node) => homeTabs(node));
-      if (!list) return;
-    } else if (records && !waiting && !records.some((record) => list?.contains(record.target))) {
+    const current = list;
+    if (
+      current?.isConnected &&
+      records &&
+      !waiting &&
+      !records.some(({ target }) => current.contains(target) || target.contains(current))
+    ) {
       // Ignore scrolling and post updates while the header is stable.
       return;
     }
-    const tabs = homeTabs(list);
-    if (!tabs) {
-      reset();
-      return;
-    }
+    const tabs = currentTabs();
+    if (!list || !tabs) return;
     const { following, forYou } = tabs;
     if (sortTrigger && sortTrigger !== following) {
       finishSort();
@@ -161,15 +183,21 @@ export function timeline() {
     // Never leave an active For You feed behind a hidden tab if selection fails.
     const target =
       wrapper?.parentElement === list && wrapper.childElementCount === 1 ? wrapper : forYou;
+    if (forYou.matches(ui.selected)) target.removeAttribute("data-nd-for-you");
     markTab(forYou.matches(ui.selected) ? null : target);
     list.toggleAttribute(
       "data-nd-single-tab",
       !!hidden && !tabs.hasLists && following.matches(ui.selected),
     );
 
-    if (!following.matches(ui.selected)) {
+    if (tabs.pinnedSelected || !following.matches(ui.selected)) {
       finishSort();
       sortTrigger = undefined;
+      if (tabs.pinnedSelected) {
+        window.clearTimeout(retrySelection);
+        requested = undefined;
+        return;
+      }
       if (forYou.matches(ui.selected) && requested !== following && canAct(following)) {
         requested = following;
         selectFollowing(following);

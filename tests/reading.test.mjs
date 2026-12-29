@@ -278,8 +278,9 @@ test("Desktop X reading layout", { timeout: 45000 }, async (t) => {
       await x('nav.style.visibility = "hidden"');
       await until(() => visible("launcher"), "Hidden desktop navigation");
       await x('document.getElementById("launcher").focus(); nav.style.visibility = ""');
-      if (await x("document.hasFocus()")) assert.equal(await visible("launcher"), true);
-      await x("document.activeElement.blur()");
+      assert.equal(await visible("launcher"), true);
+      await x(`document.activeElement.blur();
+        if (!document.hasFocus()) window.dispatchEvent(new Event("focus"))`);
       await until(async () => !(await visible("launcher")), "Closed launcher loses focus");
     },
   );

@@ -322,7 +322,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
 
 test("Incremental rendering and recycled timeline labels", { timeout: 30000 }, async (t) => {
   const { tab, page } = await firefox(t, html);
-  const { run: x, visible } = tab(page);
+  const { run: x, visible, shown } = tab(page);
   await until(() => x('document.documentElement.dataset.closed==="true"'), "Home ready");
   await t.test("the disclosure and More button can appear in separate renders", async () => {
     await x(
@@ -383,6 +383,43 @@ test("Incremental rendering and recycled timeline labels", { timeout: 30000 }, a
       assert.equal(await x("scrollY"), scroll);
       assert.equal(await x("document.documentElement.dataset.opens"), "1");
       assert.equal(await x('document.querySelector("#batch li:last-child").dataset.index'), "999");
+    },
+  );
+  await t.test(
+    "legacy suggestions stop at the next section and follow recycled headings",
+    async () => {
+      await x(`history.pushState(null, "", "/example/status/1");
+      const thread = document.createElement("section");
+      thread.innerHTML = [
+        '<h2 id="more">Discover more</h2>',
+        '<article id="suggestion1">Related</article>',
+        '<article id="suggestion2">Also related</article>',
+        '<h2 id="replies">Replies</h2>',
+        '<article id="normal-reply"><button id="respond">Reply</button></article>',
+        '<h2 id="who">Who to follow</h2>',
+        '<div data-testid="UserCell" id="suggestion3">Suggested account</div>',
+        '<div role="heading">People</div>',
+        '<div data-testid="UserCell" id="result">Search result</div>',
+      ].map(content => '<div data-testid="cellInnerDiv">'+content+'</div>').join("");
+      document.querySelector("main").append(thread)`);
+      await shown(false, "suggestion1", "suggestion2", "suggestion3");
+      await shown(true, "replies", "normal-reply", "result");
+      await x(`const more = thread.querySelector("#more");
+      const who = thread.querySelector("#who");
+      more.firstChild.data = "Conversation"; who.ariaLabel = "People"`);
+      await shown(true, "suggestion1", "suggestion2", "suggestion3", "normal-reply", "result");
+      await x(`document.querySelector("#respond").focus();
+      more.textContent = "Discover more"; who.removeAttribute("aria-label");
+      thread.querySelector("#replies").parentElement.remove()`);
+      await shown(false, "suggestion1", "suggestion2", "suggestion3");
+      await shown(true, "normal-reply", "respond", "result");
+      assert.equal(await x("document.activeElement.id"), "respond");
+      await x(`thread.children[1].after(document.createElement("hr"))`);
+      await shown(true, "suggestion2");
+      await x('thread.querySelector("hr").remove()');
+      await shown(false, "suggestion2");
+      await shown(true, "normal-reply", "result");
+      await x("thread.remove()");
     },
   );
 });

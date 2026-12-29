@@ -29,7 +29,11 @@
     },
     {
       "matches": ["https://www.youtube.com/*"],
-      "exclude_matches": ["https://www.youtube.com/embed/*", "https://www.youtube.com/embed"],
+      "exclude_matches": [
+        "https://www.youtube.com/embed",
+        "https://www.youtube.com/embed?*",
+        "https://www.youtube.com/embed/*"
+      ],
       "run_at": "document_start",
       "css": ["youtube.css"],
       "js": ["youtube.js"]
@@ -38,6 +42,7 @@
       "matches": ["https://www.instagram.com/*"],
       "exclude_matches": [
         "https://www.instagram.com/*/embed",
+        "https://www.instagram.com/*/embed?*",
         "https://www.instagram.com/*/embed/*"
       ],
       "run_at": "document_start",

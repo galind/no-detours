@@ -19,10 +19,12 @@ export function guardFocus(trigger: HTMLElement, closingMenu?: HTMLElement) {
   window.addEventListener("pointerdown", onInput, options);
   trigger.addEventListener("focus", () => queueMicrotask(release), options);
   queueMicrotask(release);
-  // Firefox can change activeElement without a focus event in an unfocused window.
-  const timeout = window.setTimeout(() => {
+  // Firefox can change activeElement without a focus event in an unfocused
+  // window. Release it even if a replacement header cuts the guard short.
+  function finish() {
     release();
     stop();
-  }, 450);
-  return stop;
+  }
+  const timeout = window.setTimeout(finish, 450);
+  return finish;
 }
