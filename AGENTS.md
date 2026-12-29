@@ -1,22 +1,29 @@
 # Working on No Detours
 
-No Detours is a Firefox Manifest V3 extension. Keep X and desktop YouTube independent. Preserve native navigation, reading, search and interactions.
+No Detours is a Firefox Manifest V3 extension for X, desktop YouTube and Instagram. Preserve native navigation, reading, search and interactions. Each site must work even when the others are disabled or lack access.
 
 ## Architecture
 
 - `src/manifest.json` declares a document-start content script per supported HTTPS host and the toolbar action. Keep permissions narrow. No background service, remote code, analytics or browsing logs.
-- Each site defines defaults in its own `settings.ts`. Shared preference handling in `src/sites/settings.ts` uses separate `x.` and `youtube.` keys. `src/popup/` renders the site switch and appearance preferences. Keep timeline behavior and distraction filters automatic. Cover changes with fixtures.
+- Each site defines defaults in its own `settings.ts`. `src/sites/settings.ts` stores separate `x.`, `youtube.` and `instagram.` keys. Write only the changed preference so a stale popup cannot overwrite other choices. `src/popup/` renders site switches and appearance preferences. Keep timeline behavior and distraction filters automatic.
 - `src/sites/x/x.css` owns visual selectors. Scope core filters to `[data-nd]` and use tokens for width, navigation and counts. Keep native controls and the timeline structure intact. Prefer X's layout variables over JavaScript measurements.
 - `src/sites/x/selectors.ts` owns behavioral selectors and localized tab and menu labels. `content.ts` observes new content and routes. `timeline.ts` selects native controls on Home. Avoid polling, generated classes, network interception, post-text matching and manual reordering.
 - `src/sites/youtube/youtube.css` scopes visual changes to `[data-nd-youtube]`. Keep native search and panels intact. `content.ts` manages Home links and folded comments. `autoplay.ts` may only cancel a visible suggestion after a standalone video ends. Leave the autoplay switch, queues, playlists, video ads and network requests alone.
+- `src/sites/instagram/following.ts` can request Following once on a plain signed-in Home load. Respect explicit feed choices, Back and drafts even after focus leaves the editor. Scope visual changes to `[data-nd-instagram]`. Keep Messages and shared Reels reachable.
 - Keep new integrations under their own site directories. Add a shared abstraction only after two sites need it.
 - `scripts/build.mjs` bundles TypeScript and copies an explicit file list. Never edit generated output. `tests/` drives headless Firefox with disposable profiles.
 
 ## Workflow
 
-Use Node from `.nvmrc`, then `npm ci`, `npm run format` and `npm run check`. Review the diff and run Firefox validation as described in CONTRIBUTING.md.
+Read the [README](README.md) and check Git status. Preserve unrelated work. Delegate only on request. For behavior changes, state the expected result and any assumption that could change it. Make the smallest fix and cover it with a fixture.
 
-Keep development and testing headless unless the user explicitly requests interactive testing. Never attach to a personal browser session or copy its profile or cookies. Use `npm run preview` for popup screenshots, `npm run preview -- --live` for a signed-out X layout check and `npm run preview -- --youtube` for signed-out YouTube layouts. Distinguish fixtures, public pages and authenticated checks in reports.
+For selectors, reproduce the route, language and layout. Pair the element to hide with a similar control that must stay. In the [Instagram test](tests/instagram.test.mjs), Search and Explore can both point to `/explore/`. Hide only the recognized Explore shortcut.
+
+Use Node from `.nvmrc`, then `npm ci`, `npm run format` and `npm run check`. The check runs local Firefox fixtures. Follow [Contributing](CONTRIBUTING.md) for additional Firefox validation.
+
+Keep development and testing headless unless the user explicitly requests interactive testing. Never attach to a personal browser session or copy its profile or cookies. Use `npm run preview` for popup screenshots. For signed-out checks, append `-- --live` for X, `-- --youtube` for YouTube or `-- --instagram` for Instagram login and a public profile. Checking Following and Messages on Instagram requires a separate signed-in test.
+
+Review the diff and untracked files. Report fixture, public and signed-in results separately, including gaps. If work pauses, name the checkout or branch, uncommitted changes, last verified result and next step.
 
 Use local Git and the configured SSH remote for branches, staging, commits and pushes. Use the connected GitHub app for all GitHub API actions, including PRs and checks. Never use the GitHub CLI or request its authentication. If SSH push or app access fails, report the exact blocker. Leave pull requests open for review unless the user specifically asks to merge.
 
