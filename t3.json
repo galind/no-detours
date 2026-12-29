@@ -1,0 +1,16 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "defaultThreadEnvMode": "worktree",
+  "scripts": [
+    {
+      "name": "Setup",
+      "command": "npm ci",
+      "icon": "configure",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
+    { "name": "Watch", "command": "npm run watch", "stopOnSettle": true },
+    { "name": "Check", "command": "npm run check", "icon": "test" },
+    { "name": "Popup screenshots", "command": "npm run preview", "icon": "debug" }
+  ]
+}
