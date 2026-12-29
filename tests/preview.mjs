@@ -171,6 +171,24 @@ if (process.argv.includes("--reddit")) {
     const visit = (path) => navigate(page, `https://www.reddit.com${path}`);
     const visible = (selector) =>
       reddit(`document.querySelector('${selector}')?.checkVisibility()`);
+    async function checkColumn() {
+      assert.equal(await reddit("document.querySelector('main').offsetWidth"), 720);
+      assert.ok(!(await visible("#right-sidebar-container")));
+      assert.ok(
+        await reddit(
+          'Math.abs(document.querySelector("main").getBoundingClientRect().x + 360 - innerWidth / 2) <= 1',
+        ),
+        "Reading column centered under Search",
+      );
+    }
+    async function checkCommunity() {
+      await until(() => visible("#nd-reddit-community"), "Community information button");
+      await checkColumn();
+      await reddit('document.querySelector("#nd-reddit-community").click()');
+      assert.ok(await visible("#right-sidebar-container"));
+      assert.ok(await visible("#right-sidebar-contents shreddit-subreddit-header"));
+      await reddit('document.querySelector("#nd-reddit-community").click()');
+    }
     const filtered = () =>
       reddit(`![...document.querySelectorAll(
       'shreddit-ad-post, shreddit-sidebar-ad, shreddit-comments-page-ad, #popular-communities-list, #answers-suggested-queries-pdp, reddit-pdp-right-rail-post'
@@ -199,26 +217,18 @@ if (process.argv.includes("--reddit")) {
       assert.ok(await visible("shreddit-sort-dropdown"));
       assert.ok(await filtered());
       assert.equal(await reddit('new URLSearchParams(location.search).has("feed")'), false);
-      if (path !== "/") {
-        await until(() => visible("#nd-reddit-community"), "Community information button");
+      if (path === "/") {
+        await checkColumn();
+      } else {
+        await checkCommunity();
         assert.ok(!(await visible("#subreddit-banner-img")));
         assert.ok(await visible(".subreddit-feed-masthead h1"));
       }
-      assert.equal(await reddit("document.querySelector('main').offsetWidth"), 720);
-      assert.ok(!(await visible("#right-sidebar-container")));
-      assert.ok(
-        await reddit(
-          'Math.abs(document.querySelector("main").getBoundingClientRect().x + 360 - innerWidth / 2) <= 1',
-        ),
-        `Feed centered under search on ${path}`,
-      );
-      if (path !== "/") {
-        await reddit('document.querySelector("#nd-reddit-community").click()');
-        assert.ok(await visible("#right-sidebar-container"));
-        assert.ok(await visible(".subreddit-right-rail-community-info"));
-      }
     }
     await visit("/r/firefox/comments/1xsnvnd/firefox_free_vpn_is_unlimited_for_the_holiday/");
+    await checkCommunity();
+    assert.ok(await visible("#pdp-credit-bar pdp-back-button"));
+    assert.ok(await visible("#pdp-credit-bar shreddit-post-overflow-menu"));
     // Reddit loads the action rows on scroll and may reset scroll during startup.
     await until(async () => {
       await reddit("document.querySelector('shreddit-comment-tree')?.scrollIntoView()");

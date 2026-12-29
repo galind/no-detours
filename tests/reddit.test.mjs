@@ -331,6 +331,86 @@ test("Community highlights fold once, respect focus and keep pinned controls and
   assert.equal(await run("document.activeElement.id"), "calendar");
 });
 
+test("A post and its comments share one column without losing a draft or the community sidebar", {
+  timeout: 30000,
+}, async (t) => {
+  const { run, load, shown, resize, panel } = await reddit(t);
+  await resize(1920);
+  await load("/r/garden/comments/test/sunrise/");
+  await run(`document.querySelector("shreddit-app").setAttribute("routename", "post_page");
+    document.querySelector("shreddit-feed").replaceWith(document.querySelector("#thread").content.cloneNode(true));
+    const draft = document.getElementById("draft");
+    draft.value = "Keep this reply"; draft.focus();
+    const info = () => document.getElementById("nd-reddit-community");
+    const rules = document.getElementById("rules");
+    rules.ariaLabel = "Información de la comunidad"`);
+  // An unrelated labelled sidebar is not enough to identify a community.
+  await shown(true, "wiki", "rules", "post-menu");
+  assert.ok(await run("!info()"));
+  await run('rules.prepend(document.createElement("shreddit-subreddit-header"))');
+  await until(() => run('info()?.ariaExpanded === "false"'), "Late community header");
+  assert.equal(await run("info().textContent"), "Información de la comunidad");
+  await shown(false, "right-sidebar-container", "rules");
+  await shown(
+    true,
+    "back",
+    "sub",
+    "author",
+    "post-menu",
+    "title",
+    "next",
+    "sort",
+    "search-comments",
+    "more",
+    "draft",
+  );
+  for (const width of [720, 600, 840]) {
+    await panel(`browser.storage.local.set({"reddit.width":${width}})`);
+    await until(
+      () =>
+        run(`["#gallery", "shreddit-comment-tree"].every(selector => {
+      const box = document.querySelector(selector).getBoundingClientRect();
+      return box.width === ${width} && Math.abs(box.x + box.width/2 - innerWidth/2) < 1;
+    })`),
+      `Post and comments at ${width}`,
+    );
+  }
+  assert.ok(await run('document.activeElement === draft && draft.value === "Keep this reply"'));
+  await resize(1480);
+  assert.ok(
+    await run(`document.querySelector("pdp-back-button").getBoundingClientRect().left >=
+    document.querySelector("main").getBoundingClientRect().left`),
+  );
+  await resize(1920);
+  await run("info().click()");
+  await shown(true, "rules", "members", "wiki", "post-menu", "next");
+  await shown(false, "related", "answers-suggested-queries-pdp", "inline-ad");
+  await run("info().click()");
+  await resize(900);
+  await until(() => run("!info()"), "Narrow post");
+  await resize(1920);
+  await until(() => run("!!info()"), "Desktop post");
+  await panel('browser.storage.local.set({"reddit.width":0})');
+  await until(
+    () => run('!info() && document.querySelector("main").offsetWidth === 732'),
+    "Native thread",
+  );
+  await shown(true, "rules", "wiki");
+  assert.equal(
+    await run('getComputedStyle(document.querySelector("pdp-back-button")).position'),
+    "absolute",
+  );
+  await panel('browser.storage.local.set({"reddit.width":720})');
+  await until(() => run("!!info()"), "Custom width");
+  await run(`history.pushState({}, "", "/r/garden/comments/test/comment/abc/?context=3");
+    document.querySelector("shreddit-app").setAttribute("routename","comments_page")`);
+  await shown(true, "nd-reddit-community", "search-comments", "more");
+  await shown(false, "right-sidebar-container");
+  await run('document.querySelector("shreddit-app").setAttribute("routename","search")');
+  assert.ok(await run('!info() && draft.value === "Keep this reply"'));
+  await shown(true, "rules", "wiki");
+});
+
 test("Reddit hides promotions and action counts without disturbing native controls", {
   timeout: 30000,
 }, async (t) => {

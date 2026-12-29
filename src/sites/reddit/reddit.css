@@ -104,13 +104,16 @@
   display: none !important;
 }
 
-/* Keep threads, search, profiles and narrow layouts in Reddit's own grid. */
+/* Keep search, profiles and narrow layouts in Reddit's own grid. */
 @media (min-width: 768px) {
   [data-nd-reddit]:not([data-nd-reddit="native"])
     shreddit-app:is([routename="subreddit"], [routename="popular"])
     #subgrid-container:has(> .main-container.fixed-sidebar > main shreddit-feed):not(
       :has(#nd-reddit-community[aria-expanded="false"])
-    ) {
+    ),
+  [data-nd-reddit]
+    shreddit-app:is([routename="post_page"], [routename="comments_page"])
+    #subgrid-container:has(#nd-reddit-community[aria-expanded="true"]) {
     & > .main-container > main {
       max-width: var(--nd-reddit-width);
       margin-inline: auto;
@@ -130,7 +133,7 @@
     shreddit-app[routename="frontpage"]
     #subgrid-container:has(> .main-container > main :is(shreddit-feed, #feed-tab-group)),
   [data-nd-reddit]
-    shreddit-app[routename="subreddit"]
+    shreddit-app:is([routename="subreddit"], [routename="post_page"], [routename="comments_page"])
     #subgrid-container:has(#nd-reddit-community[aria-expanded="false"]) {
     width: 100% !important;
     max-width: 100% !important;
@@ -189,37 +192,53 @@
       overflow-wrap: anywhere;
     }
   }
+}
 
+/* Let long bylines and flair use the full row before wrapping the actions. */
+[data-nd-reddit] #pdp-credit-bar:has(#nd-reddit-community) {
+  flex-wrap: wrap;
+  /* Reddit's floating Back button can overlap the left navigation at 840px. */
+  & pdp-back-button {
+    position: static !important;
+  }
+  & > :has(> #nd-reddit-community) {
+    margin-inline-start: auto;
+  }
   & #nd-reddit-community {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.625rem;
-    margin-inline-end: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    border: 0;
-    border-radius: 2rem;
-    color: var(--color-secondary-plain-weak, inherit);
-    background: transparent;
-    font: inherit;
-    font-size: 0.8125rem;
-    cursor: pointer;
-    &:is(:hover, :focus-visible, [aria-expanded="true"]) {
-      color: inherit;
-      background: var(
-        --color-neutral-background-hover,
-        color-mix(in srgb, currentColor 8%, transparent)
-      );
-    }
-    &::after {
-      content: "";
-      width: 0.375rem;
-      height: 0.375rem;
-      border: solid currentColor;
-      border-width: 0 1.5px 1.5px 0;
-      transform: rotate(45deg) translate(-1px, -1px);
-    }
-    &[aria-expanded="true"]::after {
-      transform: rotate(225deg) translate(-1px, -1px);
-    }
+    margin-inline-end: 0;
+    padding-inline: 0.5rem;
+  }
+}
+
+[data-nd-reddit] #nd-reddit-community {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-inline-end: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 2rem;
+  color: var(--color-secondary-plain-weak, inherit);
+  background: transparent;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  &:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    color: inherit;
+    background: var(
+      --color-neutral-background-hover,
+      color-mix(in srgb, currentColor 8%, transparent)
+    );
+  }
+  &::after {
+    content: "";
+    width: 0.375rem;
+    height: 0.375rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+  &[aria-expanded="true"]::after {
+    transform: rotate(225deg) translate(-1px, -1px);
   }
 }

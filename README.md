@@ -103,7 +103,8 @@ On desktop Home, Following aligns to the start when it’s the only tab. Pin a l
 - **Navigation** keeps Home, custom feeds, communities, search, chat and the Create button. The signed-in sidebar hides Popular, News, Explore, Start a community, games, recent communities and Resources. On desktop, the sidebar uses a lighter Home highlight and simpler section headings without divider lines.
 - **Subreddits** use a compact header on desktop. Select **Community information** beside the sort controls to open the original sidebar with rules, bookmarks and community details. **Community highlights** starts folded when Reddit offers its toggle. Open it to see pinned posts and interactive cards. Your choice stays in place while you read.
 - **Reading** hides Recent Posts, recognizable ads, popular community suggestions, related posts and suggested questions. Voting, replies and comment navigation stay available. Hiding engagement counts also hides vote and comment totals on pinned cards.
-- **Feed width** limits the desktop column on Home, Popular and community feeds. With **600**, **720** (default) or **840**, Home and subreddit feeds center under Search when there’s room and the right sidebar is closed. Choose **Native** for Reddit’s usual width, banner and sidebar. Individual threads, search results and narrow windows keep their usual layout.
+- **Posts** keep the title, media and comments together in one column. Use **Community information** beside the post menu to reopen the sidebar without leaving the thread.
+- **Feed width** limits the desktop column on Home, Popular, subreddit feeds and individual posts. With **600**, **720** (default) or **840**, Home, subreddits and posts center under Search when there’s room and the right sidebar is closed. Choose **Native** for Reddit’s usual width, banner and sidebar. Search results and narrow windows keep their usual layout.
 
 ## Site access and privacy
 

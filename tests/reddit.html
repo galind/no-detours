@@ -57,8 +57,19 @@
   #subreddit-banner-img {
     height: 64px;
   }
+  #pdp-credit-bar {
+    position: relative;
+  }
+  @media (min-width: 1480px) {
+    pdp-back-button {
+      position: absolute;
+      inset-inline-start: -40px;
+    }
+  }
   .subreddit-feed-masthead section > div,
   .subreddit-feed-masthead section > div > div,
+  #pdp-credit-bar,
+  #pdp-credit-bar > span,
   #community-tools {
     display: flex;
     justify-content: space-between;
@@ -70,6 +81,7 @@
   }
   shreddit-post,
   shreddit-feed,
+  shreddit-comment-tree,
   shreddit-comment-action-row,
   faceplate-tabgroup {
     display: block;
@@ -194,6 +206,29 @@
       </div>
     </div>
   </shreddit-app>
+  <template id="thread">
+    <shreddit-post view-context="CommentsPage" post-type="gallery">
+      <div id="pdp-credit-bar" slot="credit-bar">
+        <span>
+          <pdp-back-button><button type="button" id="back">Back</button></pdp-back-button>
+          <a id="sub" href="/r/garden/">r/garden</a>
+          <a id="author" href="/user/fern/">u/fern</a>
+        </span>
+        <span>
+          <shreddit-post-overflow-menu>
+            <button type="button" id="post-menu">More</button>
+          </shreddit-post-overflow-menu>
+        </span>
+      </div>
+      <h1 id="title">Gardens at sunrise</h1>
+      <div id="gallery">
+        <button type="button" id="next">Next photo</button>
+      </div>
+    </shreddit-post>
+    <comment-body-header>
+      <input type="search" id="search-comments" aria-label="Search comments">
+    </comment-body-header>
+  </template>
   <template id="community-header">
     <reddit-skip-to-sidebar></reddit-skip-to-sidebar>
     <div class="subreddit-feed-masthead">
@@ -288,7 +323,7 @@
           const native = new CSSStyleSheet();
           native.replaceSync("button { min-width: 32px }");
           root.adoptedStyleSheets = [native];
-          root.innerHTML = `<slot></slot><slot name="repost-button"></slot><slot name="share-button"></slot>
+          root.innerHTML = `<slot name="credit-bar"></slot><slot></slot><slot name="repost-button"></slot><slot name="share-button"></slot>
             <shreddit-vote-animations>
               <button upvote aria-pressed="false">Upvote</button>
               <span><faceplate-number>27</faceplate-number></span>

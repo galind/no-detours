@@ -52,32 +52,44 @@ function removeToggle() {
   toggle = undefined;
 }
 
+function communityToolbar(main: HTMLElement, post: boolean) {
+  if (post) {
+    // Only the post's own menu, never a crosspost or a menu in the comment tree.
+    const credit = main.querySelector(":scope > shreddit-post > #pdp-credit-bar");
+    return credit?.querySelector(":scope > :has(> shreddit-post-overflow-menu)");
+  }
+  // Don't search through the growing list of posts on each update.
+  for (const child of main.children) {
+    if (child.localName === highlights) foldHighlights(child);
+  }
+  return Array.from(main.children).find((child) =>
+    child.matches('div:has(> shreddit-async-loader[bundlename="shreddit_sort_dropdown"])'),
+  );
+}
+
 // Reuse the community's localized label and keep the original rail in place,
 // including its rules, flair controls and the keyboard skip link.
 export function updateCommunity() {
   const width = document.documentElement.dataset.ndReddit;
   const main =
     width && width !== "native" && desktop.matches ? document.getElementById("main-content") : null;
-  if (
-    !main?.matches(
-      'shreddit-app[routename="subreddit"] #subgrid-container > .main-container.fixed-sidebar > main',
-    )
-  )
+  if (!main?.matches("#subgrid-container > .main-container.fixed-sidebar > main"))
     return removeToggle();
-  // Don't search through the growing list of posts on each update.
-  for (const child of main.children) {
-    if (child.localName === highlights) foldHighlights(child);
-  }
+  const route = main.closest("shreddit-app")?.getAttribute("routename");
+  const post = route === "post_page" || route === "comments_page";
+  if (!post && route !== "subreddit") return removeToggle();
+  const toolbar = communityToolbar(main, post);
+  if (!toolbar) return removeToggle();
   const rail = document.getElementById("right-sidebar-container");
   if (!rail || rail.parentElement !== main.parentElement) return removeToggle();
-  const label = rail.querySelector(".subreddit-right-rail-community-info")?.ariaLabel?.trim();
-  if (!label) return removeToggle();
-  if (toggle && main.contains(toggle) && toggle.textContent === label) return;
-  removeToggle();
-  const toolbar = Array.from(main.children).find((child) =>
-    child.matches('div:has(> shreddit-async-loader[bundlename="shreddit_sort_dropdown"])'),
+  const info = rail.querySelector(
+    ".subreddit-right-rail-community-info, aside[aria-label]:has(shreddit-subreddit-header)",
   );
-  if (!toolbar || !usable(toolbar)) return;
+  const label = info?.ariaLabel?.trim();
+  if (!label) return removeToggle();
+  if (toggle?.parentElement === toolbar && toggle.textContent === label) return;
+  removeToggle();
+  if (!usable(toolbar)) return;
   const button = document.createElement("button");
   button.type = "button";
   button.id = "nd-reddit-community";
@@ -91,7 +103,8 @@ export function updateCommunity() {
   followFragment();
   window.addEventListener("hashchange", followFragment);
   document.addEventListener("click", skipToSidebar, true);
-  toolbar.append(button);
+  if (post) toolbar.prepend(button);
+  else toolbar.append(button);
 }
 
 desktop.addEventListener("change", updateCommunity);
