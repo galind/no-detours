@@ -174,10 +174,18 @@
   container: nd-subscriptions / inline-size;
 
   & > ytd-rich-section-renderer:not(:focus-within, :has(a[href="/feed/channels"])) {
-    /* A hidden Shorts shelf still breaks the row if its full-width
-       section remains in the flex layout. Keep mixed sections intact. */
+    /* The Shorts "View all" link points to a feed. Count it with the clips
+       so the full-width section can collapse without hiding mixed shelves. */
     &:has(ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts], a[href^="/shorts/"]):not(
-      :has(a[href]:not([href^="/shorts/"]), ytd-channel-renderer, ytd-playlist-renderer)
+      :has(
+        a[href]:not(
+          [href^="/shorts/"],
+          [href="/feed/subscriptions/shorts"],
+          [href^="/feed/subscriptions/shorts?"]
+        ),
+        ytd-channel-renderer,
+        ytd-playlist-renderer
+      )
     ),
     /* "Most relevant" can interrupt any row. The grid variant has paired
        Show more / Show less controls outside its cards, one always hidden. */

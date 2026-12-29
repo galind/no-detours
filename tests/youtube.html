@@ -197,6 +197,22 @@
         </div>
       </ytd-rich-section-renderer>
     </template>
+    <template id="shorts-shelf">
+      <ytd-rich-section-renderer id="shorts-section">
+        <grid-shelf-view-model>
+          <yt-section-header-view-model>
+            <h2>Shorts</h2>
+            <a id="view-shorts" href="/feed/subscriptions/shorts">View all</a>
+          </yt-section-header-view-model>
+          <ytm-shorts-lockup-view-model>
+            <a id="clip" href="/shorts/example">Clip</a>
+          </ytm-shorts-lockup-view-model>
+          <button-view-model
+            ><button type="button" id="more-shorts">Show more</button></button-view-model
+          >
+        </grid-shelf-view-model>
+      </ytd-rich-section-renderer>
+    </template>
     <template id="other-shelves">
       <ytd-rich-item-renderer><a href="/shorts/demo">Clip</a></ytd-rich-item-renderer>
       <ytd-rich-section-renderer id="events">
