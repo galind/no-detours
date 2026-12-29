@@ -393,6 +393,36 @@ test("Subscriptions fills the first row across a ranked shelf after four uploads
   await checkGrid();
 });
 
+test("Subscriptions fills the row across a Shorts shelf with a View all link", {
+  timeout: 30000,
+}, async (t) => {
+  const { yt, shown, resize, key, panel, rows } = await subscriptions(t, true);
+  await resize(2560);
+  await yt(`document.documentElement.lang = "en";
+    list.style.marginInlineStart = "72px";
+    list.append(...uploads);
+    uploads[7].after(document.querySelector("#shorts-shelf").content.cloneNode(true));
+    const viewAll = document.querySelector("#view-shorts")`);
+  assert.equal(await rows(), "7,7,7");
+  await shown(false, "shorts-section", "view-shorts", "clip", "more-shorts");
+  await shown(true, "latest", "all");
+  await yt("uploads[7].firstChild.focus()");
+  await key("\uE004");
+  assert.ok(await yt("document.activeElement === uploads[8].firstChild"));
+
+  // The same header can lead to something other than Shorts.
+  await yt('viewAll.href = "/feed/subscriptions"');
+  await shown(true, "shorts-section", "view-shorts", "more-shorts");
+  await shown(false, "clip");
+  await yt('viewAll.focus(); viewAll.href = "/feed/subscriptions/shorts?feature=feed"');
+  assert.ok(await yt("document.activeElement === viewAll"));
+  await yt("viewAll.blur()");
+  assert.equal(await rows(), "7,7,7");
+  await panel('browser.storage.local.set({"youtube.enabled":false})');
+  await until(() => yt("!document.documentElement.dataset.ndYoutube"), "Disabled");
+  await shown(true, "shorts-section", "view-shorts", "clip", "more-shorts");
+});
+
 test("Subscriptions keeps unfamiliar shelves and waits for a regular upload", {
   timeout: 30000,
 }, async (t) => {
