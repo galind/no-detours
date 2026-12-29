@@ -116,40 +116,54 @@
     ytd-promoted-sparkles-web-renderer,
     ytd-search-pyv-renderer,
     ytd-display-ad-renderer,
-    ytd-reel-shelf-renderer,
     ytd-horizontal-card-list-renderer:has(ytd-search-refinement-card-renderer),
     ytd-search-refinement-card-renderer,
-    ytd-exploratory-results-renderer,
-    ytd-reel-item-renderer,
-    ytm-shorts-lockup-view-model,
-    yt-shorts-lockup-view-model
+    ytd-exploratory-results-renderer
   ),
 [data-nd-youtube]
   ytd-search
   :is(ytd-shelf-renderer, grid-shelf-view-model):not(
-    :has(ytd-channel-renderer, ytd-playlist-renderer)
-  ):has(
-    ytd-vertical-list-renderer,
-    ytd-reel-shelf-renderer,
-    a[href^="/shorts/"],
-    ytm-shorts-lockup-view-model
-  ),
+    :has(ytd-channel-renderer, ytd-playlist-renderer, a[href^="/shorts/"])
+  ):has(ytd-vertical-list-renderer),
 [data-nd-youtube]
   ytd-search
   :is(ytd-video-renderer, yt-lockup-view-model):has(
-    > a[href^="/shorts/"],
-    :is(ytd-thumbnail, yt-thumbnail-view-model) a[href^="/shorts/"],
-    a#video-title[href^="/shorts/"],
     ytd-ad-slot-renderer,
     ytd-promoted-sparkles-web-renderer
-  ),
-[data-nd-youtube]
-  ytd-browse:is([page-subtype="subscriptions"], [page-subtype="history"])
-  :is(ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts]),
-[data-nd-youtube]
-  ytd-browse:is([page-subtype="subscriptions"], [page-subtype="history"])
-  :is(ytd-rich-item-renderer, grid-shelf-view-model, ytd-video-renderer):has(a[href^="/shorts/"]) {
+  ) {
   display: none !important;
+}
+
+/* A grid may mix Shorts with uploads, channels or playlists. Hide the cards
+   individually and only collapse their shelf when no other destination remains. */
+[data-nd-youtube]
+  :is(ytd-search, ytd-browse[page-subtype="subscriptions"], ytd-browse[page-subtype="history"]) {
+  & :is(ytd-reel-item-renderer, ytm-shorts-lockup-view-model, yt-shorts-lockup-view-model),
+  &
+    :is(
+      ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+      :is(ytd-video-renderer, yt-lockup-view-model):has(
+        > a[href^="/shorts/"],
+        :is(ytd-thumbnail, yt-thumbnail-view-model) a[href^="/shorts/"],
+        a#video-title[href^="/shorts/"]
+      )
+    ):not(:has(a[href^="/watch?"], a[href^="/playlist?"], a[href^="/live/"])),
+  &
+    :is(grid-shelf-view-model, ytd-shelf-renderer, ytd-rich-shelf-renderer, ytd-reel-shelf-renderer)
+    a[href^="/shorts/"],
+  &
+    :is(
+      ytd-reel-shelf-renderer,
+      ytd-rich-shelf-renderer[is-shorts],
+      :is(ytd-shelf-renderer, grid-shelf-view-model):has(
+        a[href^="/shorts/"],
+        ytd-reel-shelf-renderer,
+        ytm-shorts-lockup-view-model,
+        yt-shorts-lockup-view-model
+      )
+    ):not(:has(a[href]:not([href^="/shorts/"]), ytd-channel-renderer, ytd-playlist-renderer)) {
+    display: none !important;
+  }
 }
 
 /* Keep shelf-only layouts intact until the regular uploads mount. */
@@ -163,7 +177,7 @@
     /* A hidden Shorts shelf still breaks the row if its full-width
        section remains in the flex layout. Keep mixed sections intact. */
     &:has(ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts], a[href^="/shorts/"]):not(
-      :has(a[href^="/watch?"])
+      :has(a[href]:not([href^="/shorts/"]), ytd-channel-renderer, ytd-playlist-renderer)
     ),
     /* "Most relevant" can interrupt any row. The grid variant has paired
        Show more / Show less controls outside its cards, one always hidden. */

@@ -2,6 +2,16 @@ import { label, ui } from "./selectors";
 
 // Text is inspected only on UI labels in newly rendered rows, never on post bodies.
 function classify(node: Element) {
+  // Legacy actions mix text labels and counts in otherwise identical spans.
+  if (node.matches("span")) {
+    node.toggleAttribute(
+      "data-nd-count",
+      node.childElementCount === 0 &&
+        node.matches(ui.legacyCount) &&
+        !node.closest(ui.text) &&
+        /^\p{Nd}[\p{Nd}\s.,]*[KMB]?$/iu.test(node.textContent?.trim() ?? ""),
+    );
+  }
   const inRow = !!node.closest(ui.row) && !node.closest(ui.text);
   if (node.matches("a")) {
     // A disclosure links to the advertiser just before the post's More menu.
@@ -48,6 +58,7 @@ export function inspect(node: Element) {
 
 export const labelAttributes = [
   "href",
+  "role",
   "data-testid",
   "data-slot",
   "data-icon",
@@ -71,8 +82,8 @@ export function updateRows(records: MutationRecord[]) {
     const row = parent.closest(ui.row);
     if (row) {
       changed.add(row);
-    } else if (record.attributeName === "data-index" || record.attributeName === "data-testid") {
-      // Recycled rows can lose the attribute that made them match ui.row.
+    } else if (record.attributeName || parent.matches("span")) {
+      // Recycled rows and action labels can also change outside a timeline.
       changed.add(parent);
     } else {
       for (const node of record.addedNodes) {

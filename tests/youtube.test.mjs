@@ -325,6 +325,38 @@ async function subscriptions(t, dark = false) {
   return { ...browser, rows };
 }
 
+test("Mixed Shorts shelves keep regular results and keyboard order", async (t) => {
+  const { yt, shown, key, panel } = await youtube(t);
+  await yt(`go("/results?search_query=demo");
+    const grid=document.querySelector("#grid");
+    grid.firstElementChild.id="short";
+    grid.insertAdjacentHTML("beforeend",
+      '<a id="full" href="/watch?v=regular">Full video</a>'+
+      '<yt-lockup-view-model id="short-card"><a href="/shorts/one">Short</a></yt-lockup-view-model>'+
+      '<ytd-rich-item-renderer id="nested-short"><div><a href="/shorts/clip">Clip</a></div></ytd-rich-item-renderer>'+
+      '<a id="set" href="/playlist?list=demo">Playlist</a>');
+    const fullLink=document.querySelector("#full");
+    const section=document.createElement("ytd-rich-section-renderer");
+    document.querySelector("#contents").append(section);
+    section.insertAdjacentHTML("afterend",'<ytd-rich-item-renderer><a href="/watch?v=upload">Upload</a></ytd-rich-item-renderer>')`);
+  for (const route of ["search", "subscriptions", "history"]) {
+    if (route === "subscriptions") await yt('go("/feed/subscriptions");section.append(grid)');
+    if (route === "history")
+      await yt('grid.closest("ytd-browse").setAttribute("page-subtype","history")');
+    await shown(true, "grid", "full", "set");
+    await shown(false, "short", "short-card", "nested-short");
+    await yt("fullLink.focus()");
+    await key("\uE004");
+    assert.equal(await yt("document.activeElement.id"), "set");
+    await yt("document.activeElement.blur();fullLink.remove()");
+    await shown(true, "set");
+    await yt('document.querySelector("#short-card").before(fullLink)');
+  }
+  await panel('browser.storage.local.set({"youtube.enabled":false})');
+  await until(() => yt("!document.documentElement.dataset.ndYoutube"), "Disabled");
+  await shown(true, "short", "short-card", "nested-short", "full", "set");
+});
+
 test("Subscriptions fills the first row across a ranked shelf after four uploads", {
   timeout: 30000,
 }, async (t) => {

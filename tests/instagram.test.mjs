@@ -89,6 +89,72 @@ test("Instagram opens Following on signed-in Home and preserves Back", {
   await shown(true, "messages", "first", "ad");
 });
 
+test("Instagram keeps a blurred draft through late navigation and re-enabling", {
+  timeout: 30000,
+}, async (t) => {
+  const { ig, panel, page, press, load, following } = await instagram(t);
+  const disable = async () => {
+    await panel('browser.storage.local.set({"instagram.enabled":false})');
+    await until(() => ig("!document.documentElement.dataset.ndInstagram"), "Disabled");
+  };
+  const sidebar = () =>
+    until(() => ig('!!document.querySelector("[data-nd-ig-launcher]")'), "Sidebar ready");
+  for (const editWhileDisabled of [false, true]) {
+    if (editWhileDisabled) {
+      await load("/");
+      await disable();
+    }
+    await ig(
+      'document.querySelector("#login").hidden=true; document.querySelector("#comment").focus()',
+    );
+    await press(page, "a");
+    await ig('document.activeElement.blur(); document.querySelector("#messages").hidden=false');
+    if (!editWhileDisabled) {
+      await sidebar();
+      await disable();
+    }
+    await panel('browser.storage.local.set({"instagram.enabled":true})');
+    await sidebar();
+    assert.equal(await ig("location.search"), "");
+    assert.equal(await ig('document.querySelector("#comment").value'), "a");
+  }
+
+  // Instagram must get the Home click so its own draft handling can run.
+  await load("/direct/t/123/");
+  await ig(`const editor=document.createElement("div");
+    editor.contentEditable="true";document.querySelector("main").append(editor);
+    editor.focus();getSelection().collapse(editor,0);
+    const home=document.querySelector("#home");
+    home.onclick=event=>{event.preventDefault();home.dataset.handled="true"}`);
+  await press(page, "b");
+  assert.equal(await ig("editor.textContent"), "b");
+  await ig("home.focus()");
+  await press(page, "\uE007");
+  assert.equal(await ig('document.querySelector("#home").dataset.handled'), "true");
+  assert.equal(await ig("editor.textContent"), "b");
+  await ig("editor.remove();home.focus()");
+  await press(page, "\uE007");
+  await following();
+});
+
+test("Instagram keeps Search and ambiguous Explore links in narrow navigation", async (t) => {
+  const { ig, shown, resize } = await instagram(t);
+  await resize(390);
+  await ig(`document.documentElement.lang="fr";
+    const search = document.querySelector("#mobile-search");
+    search.querySelector("svg").ariaLabel="Rechercher";search.lastChild.data="Rechercher";
+    document.querySelector("#search").remove();
+    document.querySelector("nav").insertAdjacentHTML("beforeend",
+      '<a href="/explore" id="unknown" aria-label="Unknown"><svg></svg></a>'+
+      '<a href="/explore/" id="plain">Rechercher</a>'+
+      '<a href="/explore/" id="icon-only"><svg></svg></a>'+
+      '<a href="/explore" id="explorar"><svg aria-label="Explorar"></svg></a>')`);
+  await shown(true, "mobile-search", "unknown", "icon-only", "plain");
+  await shown(false, "explorar", "explore", "reels");
+  await ig('document.querySelector("#explorar svg").ariaLabel="Buscar"');
+  await shown(true, "explorar");
+});
+
 test("Instagram leaves other routes, dialogs, in-progress edits and chosen variants alone", {
   timeout: 30000,
 }, async (t) => {
@@ -156,6 +222,22 @@ test("Instagram rechecks post headers without matching captions or comment text"
   await shown(false, "nested");
   await ig('document.querySelector("#nested span").role = "button"');
   await shown(true, "nested");
+
+  // A More menu can share a wrapper with the photo and caption.
+  await ig(`article.innerHTML='<div><div><button><svg aria-label="More options"></svg></button>'+
+    '<img alt="photo"><p><span>Sponsored</span></p></div><div>Likes</div></div>'`);
+  await shown(true, "new");
+  await ig(
+    'article.querySelector("img").remove();article.querySelector("span").textContent="Publicidad"',
+  );
+  await shown(true, "new");
+  await ig('article.querySelector("p").outerHTML="<div><span>Suggested for you</span></div>"');
+  await shown(true, "new");
+  await ig(`article.querySelector("div > div").innerHTML=
+    '<span>Publicidad</span><button><svg aria-label="Más opciones"></svg></button>'`);
+  await shown(false, "new");
+  await ig('article.querySelector("span").after(document.createElement("img"))');
+  await shown(true, "new");
 });
 
 test("Instagram switch persists, restores the page and stays independent", {

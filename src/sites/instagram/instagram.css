@@ -1,19 +1,22 @@
-/* Target the global navigation, never the profile tabs, shared links or individual clips.
-   Some narrow layouts use the Explore address for Search. */
+/* Search can share Explore's address. Require an explicit Explore label on
+   the link or, if the link has no label of its own, on its icon. */
 [data-nd-instagram]
-  a:is([href="/reels/"], [href="/reels"], [href="/explore/"], [href="/explore"]):is(
-    nav a,
-    [role="navigation"] a,
-    :has(svg[aria-label]):not(main *, [role="main"] *)
-  ):not(
+  a:is(
+    [href="/reels/"],
+    [href="/reels"],
+    :is([href="/explore/"], [href="/explore"]):is(
+      [aria-label="Explore" i],
+      [aria-label="Explorar" i],
+      [aria-label="Explora" i],
+      :not([aria-label]):has(
+        svg:is([aria-label="Explore" i], [aria-label="Explorar" i], [aria-label="Explora" i])
+      )
+    )
+  ):is(nav a, [role="navigation"] a, :has(svg[aria-label]):not(main *, [role="main"] *)):not(
     article *,
     [role="article"] *,
     dialog *,
-    [role="dialog"] *,
-    [aria-label="Search" i],
-    [aria-label="Buscar" i],
-    [aria-label="Cerca" i],
-    :has(svg:is([aria-label="Search" i], [aria-label="Buscar" i], [aria-label="Cerca" i]))
+    [role="dialog"] *
   ) {
   display: none !important;
 }

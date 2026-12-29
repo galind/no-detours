@@ -20,6 +20,40 @@ test("A background Home tab selects Following and Recent on activation", {
   assert.equal(await evaluate(page, 'document.querySelector("#follow").ariaSelected'), "true");
 });
 
+test("X count filtering preserves text-derived action names", async (t) => {
+  const { page, send, panel, tab } = await firefox(t, html);
+  const { run: x, shown, visible } = tab(page);
+  const named = async (id, name) => {
+    const { nodes } = await send("browsingContext.locateNodes", {
+      context: page,
+      locator: { type: "accessibility", value: { role: "button", name } },
+    });
+    assert.ok(
+      nodes.some((node) => node.value.attributes.id === id),
+      name,
+    );
+  };
+  await until(() => x("!!document.documentElement.dataset.closed"), "Home ready");
+  await x(`document.querySelector("#like").insertAdjacentHTML("afterend",
+    '<button data-testid="like" id="text-action"><svg aria-hidden="true"></svg><span id="verb">Like</span></button>')`);
+  for (const hide of [true, false, true]) {
+    await panel(`browser.storage.local.set({"x.counts":${hide}})`);
+    await until(async () => (await visible("number")) === !hide, "Count setting applied");
+    await shown(!hide, "likes");
+    await named("like", "42");
+    await named("reply", "3 Replies. Reply");
+    await x('document.querySelector("#verb").textContent="1.2K"');
+    await shown(!hide, "verb");
+    await named("text-action", "1.2K");
+    for (const action of ["Like", "Unlike"]) {
+      await x(`document.querySelector("#text-action").dataset.testid="${action.toLowerCase()}";
+        document.querySelector("#verb").textContent="${action}"`);
+      await shown(true, "text-action", "verb");
+      await named("text-action", action);
+    }
+  }
+});
+
 test("Live settings, storage, navigation and virtualized rows", { timeout: 60000 }, async (t) => {
   const { tab, page, panel, openPopup, navigate, origin } = await firefox(t, html);
   const { run: x, visible, resize } = tab(page);
