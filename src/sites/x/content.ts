@@ -12,7 +12,9 @@ function updateChat() {
   const links = root.matches('[data-nd~="navigation"]')
     ? [...document.querySelectorAll(ui.chat)]
     : [];
-  root.toggleAttribute("data-nd-chat", !!shortcuts.find(links));
+  // An inactive Firefox window can retain focus without matching :focus-within.
+  const focused = !document.hasFocus() && document.activeElement?.closest(ui.dock);
+  root.toggleAttribute("data-nd-chat", !!shortcuts.find(links) && !focused);
 }
 
 function sidebarChanged({ type, attributeName, target }: MutationRecord) {
@@ -86,6 +88,7 @@ settings.watchSite(({ enabled, width, navigation, counts }) => {
   document.addEventListener("visibilitychange", navigate, { signal });
   window.addEventListener("popstate", navigate, { signal });
   window.addEventListener("pageshow", navigate, { signal });
+  window.addEventListener("focus", updateChat, { signal });
   appearance.observe(root, {
     attributeFilter: ["data-nd", "data-nd-home", "data-nd-thread", "data-nd-chat"],
   });
@@ -96,6 +99,7 @@ settings.watchSite(({ enabled, width, navigation, counts }) => {
     attributeFilter: [
       ...labelAttributes,
       "data-app-frame-nav",
+      "data-page-header",
       "aria-selected",
       "aria-disabled",
       "disabled",

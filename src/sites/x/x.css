@@ -90,14 +90,10 @@
   :is([data-testid="cellInnerDiv"], li[data-index]):has(a[href^="/i/connect_people"]):not(
     :has(article)
   ),
-[data-nd]
-  [data-testid="cellInnerDiv"]:has([data-nd-people])
-  ~ [data-testid="cellInnerDiv"]:has([data-testid="UserCell"]):not(:has(article)),
+[data-nd] [data-nd-section="people"]:not(:focus-within),
 [data-nd]
   :is([data-testid="cellInnerDiv"], li[data-index]):has([data-nd-suggested], [data-nd-discover]),
-[data-nd][data-nd-thread]
-  [data-testid="cellInnerDiv"]:has([data-nd-discover])
-  ~ [data-testid="cellInnerDiv"]:has(article) {
+[data-nd][data-nd-thread] [data-nd-section="discover"]:not(:focus-within) {
   height: 1px !important;
   min-height: 1px !important;
   overflow: hidden !important;

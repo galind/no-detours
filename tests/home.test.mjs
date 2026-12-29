@@ -119,6 +119,83 @@ test("Home automation and real keyboard input", { timeout: 45000 }, async (t) =>
     },
   );
 
+  await t.test(
+    "Home notices a mounted header becoming visible or gaining its tablist role",
+    async () => {
+      for (const [hide, reveal] of [
+        ["header.hidden = true", "header.hidden = false"],
+        ['header.style.display = "none"', 'header.style.display = ""'],
+        ['header.firstElementChild.role = "group"', 'header.firstElementChild.role = "tablist"'],
+      ]) {
+        await restart(`const header = document.querySelector("header"); ${hide};`);
+        assert.equal(await x('document.querySelector("#for").ariaSelected'), "true");
+        await x(reveal);
+        await closed();
+        assert.equal(await x('document.querySelector("#follow").ariaSelected'), "true");
+        assert.equal(await x("document.documentElement.dataset.opens"), "1");
+      }
+    },
+  );
+
+  const replaceHeader = `const old = document.querySelector("header");
+    const replacement = old.cloneNode(true);
+    replacement.querySelector("#for").ariaSelected = "true";
+    replacement.querySelector("#follow").ariaSelected = "false";
+    old.hidden = true; old.after(replacement);`;
+  await t.test("a visible replacement takes over from a connected Home header", async () => {
+    await restart();
+    await closed();
+    await x(`delete document.documentElement.dataset.closed; ${replaceHeader}`);
+    await closed();
+    assert.equal(await x('replacement.querySelector("#follow").ariaSelected'), "true");
+    assert.equal(await x("old.isConnected && !old.querySelector('[data-nd-for-you]')"), true);
+    assert.equal(await x("document.documentElement.dataset.opens"), "2");
+  });
+
+  await t.test("a replacement header never takes focus from an editor", async () => {
+    await restart();
+    await closed();
+    await x(`document.querySelector("#draft").focus(); ${replaceHeader}`);
+    await delay(250);
+    assert.equal(await focused(), "draft");
+    assert.equal(await x('replacement.querySelector("#for").checkVisibility()'), true);
+    assert.equal(await x('replacement.querySelector("#for").ariaSelected'), "true");
+    assert.equal(await x("document.documentElement.dataset.opens"), "1");
+  });
+
+  await t.test("a replacement waits for the old sort menu to close", async () => {
+    await restart(slowMenu);
+    await pending();
+    await x(replaceHeader);
+    await until(
+      () => x('document.documentElement.dataset.order === "Recent"'),
+      "New Following tab owns the sort",
+    );
+    assert.equal(await x('replacement.querySelector("#follow").ariaSelected'), "true");
+    assert.equal(await x("document.documentElement.dataset.opens"), "1");
+  });
+
+  await t.test(
+    "replacing Home with a pinned list cancels stale selection and sort retries",
+    async () => {
+      for (const event of ["click", "keydown"]) {
+        await restart(`let attempts = 0;
+        document.querySelector("#follow").addEventListener("${event}", e => {
+          attempts++; e.stopPropagation();
+        });`);
+        await until(() => x("attempts === 1"), `Initial ${event} attempt`);
+        // The pinned selection can arrive before X clears a stale For you flag.
+        await x(`${replaceHeader}
+        replacement.querySelector("#list").ariaSelected = "true"`);
+        await x("old.hidden = false");
+        await delay(1650);
+        assert.equal(await x("attempts"), 1);
+        assert.equal(await x('replacement.querySelector("#list").ariaSelected'), "true");
+        assert.equal(await x("document.documentElement.dataset.opens"), "0");
+      }
+    },
+  );
+
   await t.test("switching the site off cancels an unhydrated sort menu", async () => {
     await restart(slowMenu);
     await pending();

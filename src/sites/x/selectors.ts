@@ -2,6 +2,7 @@
 const disclosure =
   'article a[href]:has(+ button :is(use[href="#icon-more-dots-hor"], [data-icon="icon-more-dots-hor"]))';
 const social = '[data-testid="socialContext"]';
+const cell = '[data-testid="cellInnerDiv"]';
 const legacyCount = `[role="group"] :is(
   [data-testid="reply"], [data-testid="like"], [data-testid="unlike"],
   [data-testid="retweet"], [data-testid="unretweet"], [data-testid="bookmark"],
@@ -10,6 +11,7 @@ const legacyCount = `[role="group"] :is(
 
 export const ui = {
   chat: '[data-app-frame-nav] a:is([href="/i/chat"], [href="/i/chat/"], [href="/messages"])',
+  dock: '[data-slot="xds-dock-window"], [data-slot="xds-dock-item"], [data-slot="xds-dock-launcher"]',
   tabs: 'main header[data-page-header] [role="tablist"], :is([data-testid="primaryColumn"], [data-testid="TopNavBar"]) nav [role="tablist"]',
   tab: '[role="tab"]',
   selected: '[aria-selected="true"], [data-active]:not([aria-selected], [data-active="false"])',
@@ -26,7 +28,11 @@ export const ui = {
   social,
   disclosure,
   heading: "h2",
-  row: 'li[data-index], [data-testid="cellInnerDiv"]',
+  row: `li[data-index], ${cell}`,
+  cell,
+  sectionRow: `${cell}, [data-nd-section]`,
+  sectionHeading: 'h1, h2, h3, h4, h5, h6, [role="heading"]',
+  user: '[data-testid="UserCell"]',
   post: 'article, [data-testid="tweet"]',
   text: '[data-testid="tweetText"], [data-slot="embedded-tweet-frame"]',
 };
@@ -96,5 +102,8 @@ export function homeTabs(list: Element) {
       (tab) => !tab.hasAttribute("data-pinned-timeline") && forYouLabels.includes(label(tab)),
     );
   if (!following || !forYou) return;
-  return { following, forYou, hasLists: tabs.length > 2 };
+  const pinnedSelected = tabs.some(
+    (tab) => tab !== following && tab !== forYou && tab.matches(ui.selected),
+  );
+  return { following, forYou, hasLists: tabs.length > 2, pinnedSelected };
 }
