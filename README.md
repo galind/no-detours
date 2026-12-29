@@ -56,7 +56,7 @@ Changes apply to open tabs. Each site starts with **Engagement counts** set to *
 | X         | Following, with Recent when available | Numbers beside post actions such as replies, reposts and likes                                                                         |
 | YouTube   | Search and library shortcuts          | Like counts on videos and comments. Views and upload dates stay visible.                                                               |
 | Instagram | Following when available              | Like and comment counts beside post actions on Home and individual posts or Reels. Hover over a dash or focus it to reveal the number. |
-| Reddit    | Following when available              | Post and comment scores and the number beside the comments button. Search metadata and community statistics stay visible.              |
+| Reddit    | Following when available              | Post and comment scores, comment counts, reposts and awards. Search metadata and community statistics stay visible.                    |
 
 **Feed width** starts at **720 px** on X, Instagram and Reddit. Each site remembers its own width. YouTube sizes the player around the available space and open panels.
 
@@ -99,9 +99,10 @@ On desktop Home, Following aligns to the start when it’s the only tab. Pin a l
 
 ## What changes on Reddit
 
-- **Home** selects [Following](https://support.reddithelp.com/hc/en-us/articles/4402284777364-What-are-feed-recommendations) once on a plain Home visit when Reddit shows a recognized feed picker. Reddit chooses the order and can remember the tab. You can still change tabs or sort the feed yourself. Direct links, Back and signed-out Home keep Reddit’s feed.
-- **Reading** hides recognizable promoted posts, sidebar ads, popular community suggestions, related posts and suggested questions. Search, community highlights and rules, voting, replies and comment navigation stay available.
-- **Feed width** limits the desktop column on Home, Popular and community feeds. Choose **Native** for Reddit’s responsive grid, **600**, **720** (default) or **840**. Individual threads, search results and narrow windows keep their usual layout.
+- **Home** selects [Following](https://support.reddithelp.com/hc/en-us/articles/4402284777364-What-are-feed-recommendations) once on a plain Home visit when Reddit shows a recognized feed picker. For You disappears only while Following is active. Direct links, Back, sorting and signed-out Home keep Reddit’s feed.
+- **Navigation** keeps Home, custom feeds, communities, search, chat and creation tools. The signed-in sidebar hides Popular, News, Explore, games, recent communities and Resources. You can still visit pages directly.
+- **Reading** hides Recent Posts, recognizable ads, popular community suggestions, related posts and suggested questions. Community highlights and rules, voting, replies and comment navigation stay available.
+- **Feed width** limits the desktop column on Home, Popular and community feeds. Home centers the feed under Search when there’s room. Choose **Native** for Reddit’s usual feed size, **600**, **720** (default) or **840**. Individual threads, search results and narrow windows keep their usual layout.
 
 ## Site access and privacy
 

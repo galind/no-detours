@@ -10,6 +10,16 @@
     max-width: 1072px;
     margin: auto;
   }
+  @media (min-width: 1200px) {
+    .grid-container {
+      display: grid;
+      --flex-nav-width: 272px;
+      grid-template-columns: var(--flex-nav-width) minmax(0, 1fr);
+    }
+    #subgrid-container {
+      grid-column: 2;
+    }
+  }
   .main-container {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 316px;
@@ -38,46 +48,89 @@
   }
   </style>
   <shreddit-app routename="frontpage">
-    <header>
+    <reddit-header-large>
+      <advertise-button id="advertise">Advertise</advertise-button>
       <input id="search" type="search">
       <a id="login-button" href="/login/" hidden>Log in</a>
       <a id="inbox" href="/message/inbox/">Inbox</a>
-    </header>
-    <div id="subgrid-container">
-      <div class="main-container fixed-sidebar">
-        <main id="main-content">
-          <div id="interest-feed-header"></div>
-          <button type="button" id="sort">New</button>
-          <shreddit-feed>
-            <article><shreddit-post id="first">Promoted plant varieties</shreddit-post></article>
-            <hr id="divider">
-            <shreddit-ad-post id="promotion">An ad</shreddit-ad-post>
-            <hr id="ad-divider">
-            <article><shreddit-post id="last">Local gardens</shreddit-post></article>
-          </shreddit-feed>
-          <shreddit-comments-page-ad id="inline-ad">An ad</shreddit-comments-page-ad>
-          <shreddit-comment-tree>
-            <shreddit-comment-action-row id="reply"></shreddit-comment-action-row>
-            <button type="button" id="more">
-              <faceplate-number>12</faceplate-number> more replies
-            </button>
-            <textarea id="draft"></textarea>
-          </shreddit-comment-tree>
-        </main>
-        <div id="right-sidebar-contents">
-          <aside class="right-rail-popular-communities" id="popular">Popular communities</aside>
-          <aside id="answers-suggested-queries-pdp">People also ask</aside>
-          <aside id="related">
-            <pdp-right-rail
-              ><reddit-pdp-right-rail-post>Related post</reddit-pdp-right-rail-post></pdp-right-rail
-            >
-          </aside>
-          <aside id="rules">
-            Rules
-            <faceplate-number id="members">123</faceplate-number> members
-            <shreddit-sidebar-ad id="sidebar-ad">An ad</shreddit-sidebar-ad>
-            <a id="wiki" href="/r/garden/wiki/">Community wiki</a>
-          </aside>
+      <button id="create" type="button">Create</button>
+    </reddit-header-large>
+    <div id="left-sidebar-container">
+      <faceplate-tracker noun="static_left_rail_banner" id="signup">Sign up</faceplate-tracker>
+    </div>
+    <div class="grid-container">
+      <reddit-sidebar-nav id="left-sidebar">
+        <nav>
+          <left-nav-top-section home popular news explore></left-nav-top-section>
+          <faceplate-tracker noun="games_drawer" id="games-drawer"
+            >Games on Reddit</faceplate-tracker
+          >
+          <hr id="games-divider">
+          <a id="custom" href="/user/example/m/gardens/">Custom feeds</a>
+          <div id="recent-communities-section">Recent</div>
+          <a id="communities" href="/r/garden/">Communities</a>
+          <nav>
+            <faceplate-expandable-section-helper id="resources">
+              <details open>
+                <summary aria-controls="RESOURCES">Resources</summary>
+                <div id="RESOURCES">Advertise</div>
+              </details>
+            </faceplate-expandable-section-helper>
+          </nav>
+        </nav>
+      </reddit-sidebar-nav>
+      <div id="subgrid-container">
+        <div class="main-container fixed-sidebar">
+          <main id="main-content">
+            <div id="interest-feed-header"></div>
+            <button type="button" id="sort">New</button>
+            <shreddit-feed>
+              <article>
+                <shreddit-post id="first"
+                  >Promoted plant varieties
+                  <button type="button" slot="repost-button" aria-label="Repost" id="repost">
+                    <svg width="16" height="16" aria-hidden="true"></svg>
+                    <span class="rpl-cab--content" id="reposts">1</span>
+                  </button>
+                  <button type="button" slot="share-button" id="share">
+                    <span class="rpl-cab--content" id="share-label">Share</span>
+                  </button>
+                </shreddit-post>
+              </article>
+              <hr id="divider">
+              <shreddit-ad-post id="promotion">An ad</shreddit-ad-post>
+              <hr id="ad-divider">
+              <article><shreddit-post id="last">Local gardens</shreddit-post></article>
+            </shreddit-feed>
+            <shreddit-comments-page-ad id="inline-ad">An ad</shreddit-comments-page-ad>
+            <shreddit-comment-tree>
+              <shreddit-comment-action-row id="reply"></shreddit-comment-action-row>
+              <button type="button" id="more">
+                <faceplate-number>12</faceplate-number> more replies
+              </button>
+              <textarea id="draft"></textarea>
+            </shreddit-comment-tree>
+          </main>
+          <div id="right-sidebar-container">
+            <div id="right-sidebar-contents">
+              <recent-posts id="recent-posts">Recent posts</recent-posts>
+              <aside class="right-rail-popular-communities" id="popular">Popular communities</aside>
+              <aside id="answers-suggested-queries-pdp">People also ask</aside>
+              <aside id="related">
+                <pdp-right-rail
+                  ><reddit-pdp-right-rail-post
+                    >Related post</reddit-pdp-right-rail-post
+                  ></pdp-right-rail
+                >
+              </aside>
+              <aside id="rules">
+                Rules
+                <faceplate-number id="members">123</faceplate-number> members
+                <shreddit-sidebar-ad id="sidebar-ad">An ad</shreddit-sidebar-ad>
+                <a id="wiki" href="/r/garden/wiki/">Community wiki</a>
+              </aside>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -93,7 +146,7 @@
           const native = new CSSStyleSheet();
           native.replaceSync("button { min-width: 32px }");
           root.adoptedStyleSheets = [native];
-          root.innerHTML = `<slot></slot>
+          root.innerHTML = `<slot></slot><slot name="repost-button"></slot><slot name="share-button"></slot>
             <shreddit-vote-animations>
               <button upvote aria-pressed="false">Upvote</button>
               <span><faceplate-number>27</faceplate-number></span>
@@ -109,6 +162,21 @@
     );
   }
   defineRow("shreddit-post");
+  customElements.define(
+    "left-nav-top-section",
+    class extends HTMLElement {
+      connectedCallback() {
+        if (this.shadowRoot) return;
+        this.attachShadow({ mode: "open" }).innerHTML = `
+        <a id="home-posts" href="/?feed=home">Home</a>
+        <a id="popular-posts" href="/r/popular/">Popular</a>
+        <a id="news-posts" href="/news/">News</a>
+        <a id="explore-communities" href="/explore/">Explore</a>
+        <a id="games" href="/games/">Games</a>
+        <a id="chat" href="/chat/">Chat</a>`;
+      }
+    },
+  );
   customElements.define("faceplate-tabgroup", class extends HTMLElement {});
   window.switches = 0;
   window.tabs = (current = "For You", next = "Following") => {

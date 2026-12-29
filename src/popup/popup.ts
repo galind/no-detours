@@ -135,6 +135,10 @@ function sitePanel<T extends { enabled: boolean; counts: boolean }>(
   function expand(open: boolean) {
     panel.hidden = !open;
     button.ariaExpanded = String(open);
+    settings.classList.toggle(
+      "compact",
+      settings.querySelectorAll(".panel:not([hidden])").length >= 3,
+    );
     guide.value = open
       ? id
       : (ids.find((other) => !element(`#${other}-panel`).hidden) ?? "overview");

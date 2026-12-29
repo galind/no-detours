@@ -200,6 +200,17 @@ if (process.argv.includes("--reddit")) {
       assert.ok(await filtered());
       assert.equal(await reddit('new URLSearchParams(location.search).has("feed")'), false);
       assert.equal(await reddit("document.querySelector('main').offsetWidth"), 720);
+      if (path === "/") {
+        assert.ok(!(await visible("#right-sidebar-container")));
+        assert.ok(
+          await reddit(
+            'Math.abs(document.querySelector("main").getBoundingClientRect().x + 360 - innerWidth / 2) <= 1',
+          ),
+          "Home feed centered under search",
+        );
+      } else {
+        assert.ok(await visible("#right-sidebar-container"));
+      }
     }
     await visit("/r/firefox/comments/1xsnvnd/firefox_free_vpn_is_unlimited_for_the_holiday/");
     // Reddit loads the action rows on scroll and may reset scroll during startup.

@@ -1,4 +1,4 @@
-import { hideCounts } from "./counts";
+import { filterControls } from "./controls";
 import { preferFollowing } from "./following";
 import { settings } from "./settings";
 
@@ -9,6 +9,7 @@ settings.watchSite(({ enabled, width, counts }) => {
   } else {
     delete root.dataset.ndReddit;
   }
-  hideCounts(enabled && counts);
+  root.toggleAttribute("data-nd-reddit-counts", enabled && counts);
+  filterControls(enabled, counts);
   preferFollowing(enabled);
 });

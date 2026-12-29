@@ -16,11 +16,36 @@ let pending =
   !entry?.redirectCount &&
   entry?.type !== "back_forward";
 let events: AbortController | undefined;
-const observer = new MutationObserver(selectFollowing);
+let picker: HTMLElement | null = null;
+let hiddenTab: HTMLButtonElement | undefined;
+const observer = new MutationObserver(findPicker);
+const tabChanges = new MutationObserver(updateTabs);
+
+function findPicker() {
+  const group = document.getElementById("feed-tab-group");
+  if (picker === group) return;
+  tabChanges.disconnect();
+  picker = group;
+  if (picker) {
+    tabChanges.observe(picker, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributeFilter: [
+        "aria-selected",
+        "aria-label",
+        "class",
+        "hidden",
+        "disabled",
+        "aria-disabled",
+      ],
+    });
+  }
+  updateTabs();
+}
 
 function stop() {
   pending = false;
-  observer.disconnect();
   events?.abort();
 }
 
@@ -28,41 +53,58 @@ function label(tab: Element) {
   return (tab.ariaLabel || tab.textContent).trim();
 }
 
-function selectFollowing() {
+function updateTabs() {
+  const tabs = picker?.matches("faceplate-tabgroup:defined") ? picker : null;
+  const buttons = [...(tabs?.querySelectorAll<HTMLButtonElement>(":scope > button") ?? [])];
+  const selected = buttons.find((button) =>
+    button.matches('[aria-selected="true"], .tab-selected'),
+  );
+  const following = buttons.find((button) => subscriptions.test(label(button)));
+  // Keep the active feed visible even if Reddit ignores the click or restores another tab.
+  const forYou =
+    following && selected === following && usable(following)
+      ? buttons.find((button) => recommendations.test(label(button)))
+      : undefined;
+  if (hiddenTab !== forYou) {
+    hiddenTab?.removeAttribute("data-nd-reddit-for-you");
+    forYou?.setAttribute("data-nd-reddit-for-you", "");
+    hiddenTab = forYou;
+  }
   if (!pending) return;
   if (location.href !== start || navigator.userActivation.hasBeenActive) return stop();
   if (document.readyState === "loading" || document.hidden) return;
   if (document.activeElement && !document.activeElement.matches("body, html")) return stop();
   const login = document.getElementById("login-button");
   if (login && visible(login)) return stop();
-  const tabs = document.getElementById("feed-tab-group");
-  if (!tabs?.matches("faceplate-tabgroup:defined")) return;
+  if (!tabs) return;
   if ([...document.querySelectorAll(dialogs)].some(visible)) return stop();
-  const selected = tabs.querySelector(':scope > button:is([aria-selected="true"], .tab-selected)');
-  const following = [...tabs.querySelectorAll<HTMLButtonElement>(":scope > button")].find(
-    (button) => subscriptions.test(label(button)),
-  );
   if (!selected || !following || !visible(selected) || !usable(following)) return;
   stop();
   if (recommendations.test(label(selected))) following.click();
 }
 
 export function preferFollowing(enabled: boolean) {
-  if (!enabled) return stop();
-  if (!pending || events) return;
+  if (!enabled) {
+    observer.disconnect();
+    tabChanges.disconnect();
+    picker = null;
+    stop();
+    events = undefined;
+    updateTabs();
+    return;
+  }
+  if (events) return;
   events = new AbortController();
+  observer.observe(document, { childList: true, subtree: true });
+  findPicker();
+  void customElements.whenDefined("faceplate-tabgroup").then(updateTabs);
+  if (!pending) return;
   const { signal } = events;
-  document.addEventListener("DOMContentLoaded", selectFollowing, { signal });
-  document.addEventListener("visibilitychange", selectFollowing, { signal });
+  document.addEventListener("DOMContentLoaded", updateTabs, { signal });
+  document.addEventListener("visibilitychange", updateTabs, { signal });
   window.addEventListener("pagehide", stop, { signal });
   window.addEventListener("popstate", stop, { signal });
   window.addEventListener("wheel", stop, { passive: true, signal });
   window.addEventListener("input", stop, { capture: true, signal });
-  observer.observe(document, {
-    childList: true,
-    subtree: true,
-    attributeFilter: ["aria-selected", "hidden", "disabled"],
-  });
-  void customElements.whenDefined("faceplate-tabgroup").then(selectFollowing);
-  selectFollowing();
+  updateTabs();
 }

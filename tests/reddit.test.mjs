@@ -22,7 +22,7 @@ async function reddit(t) {
 test("Reddit selects a recognized Following tab once on plain Home", {
   timeout: 30000,
 }, async (t) => {
-  const { run, load, panel, key } = await reddit(t);
+  const { run, load, panel, key, shown } = await reddit(t);
   for (const [lang, from, to] of [
     ["en", "For You", "Following"],
     ["es", "Para ti", "Siguiendo"],
@@ -31,7 +31,14 @@ test("Reddit selects a recognized Following tab once on plain Home", {
     await load("/");
     await run(`document.documentElement.lang="${lang}"; tabs("${from}", "${to}")`);
     await until(() => run("switches === 1"), lang);
+    // The automatic click can fail. Don't hide the tab until Reddit confirms the change.
+    await shown(true, "feed-tab-1", "feed-tab-2");
+    await run(`document.getElementById("feed-tab-1").className="";
+      document.getElementById("feed-tab-2").className="tab-selected"`);
+    await shown(false, "feed-tab-1");
+    await shown(true, "feed-tab-2", "sort");
     await run("tabs()");
+    await shown(true, "feed-tab-1", "feed-tab-2");
     assert.equal(await run("switches"), 1);
     assert.ok(await run("document.activeElement === document.body"));
   }
@@ -82,6 +89,74 @@ test("Reddit selects a recognized Following tab once on plain Home", {
   assert.equal(await run("switches"), 0);
 });
 
+test("Reddit Home centers Following and keeps personal navigation and post controls", {
+  timeout: 30000,
+}, async (t) => {
+  const { run, shown, resize, panel } = await reddit(t);
+  await resize(1920);
+  await run(`tabs("Following", "For You");
+    const nav = document.querySelector("left-nav-top-section");
+    const link = id => nav.shadowRoot.getElementById(id).checkVisibility()`);
+  const links = async (expected) => {
+    for (const id of ["popular-posts", "news-posts", "explore-communities", "games"])
+      assert.equal(await run(`link("${id}")`), expected, id);
+    assert.ok(await run('link("home-posts") && link("chat")'));
+  };
+  const distractions = [
+    "advertise",
+    "recent-posts",
+    "games-drawer",
+    "games-divider",
+    "recent-communities-section",
+    "resources",
+  ];
+  await links(false);
+  await shown(false, ...distractions, "feed-tab-2", "reposts");
+  await shown(
+    true,
+    "feed-tab-1",
+    "sort",
+    "custom",
+    "communities",
+    "search",
+    "inbox",
+    "create",
+    "repost",
+    "share-label",
+  );
+  assert.equal(await run('document.querySelector("#repost").ariaLabel'), "Repost");
+  const centered =
+    'Math.abs(document.querySelector("main").getBoundingClientRect().x + 360 - innerWidth/2) < 1';
+  assert.ok(await run(centered));
+  await shown(true, "signup");
+  await run('nav.removeAttribute("home"); document.getElementById("login-button").hidden=false');
+  await links(true);
+  await shown(true, "resources", "login-button");
+  await shown(false, "signup");
+  await run('nav.setAttribute("home",""); document.getElementById("login-button").hidden=true');
+  await panel('browser.storage.local.set({"reddit.counts":false})');
+  await until(
+    () => run('getComputedStyle(document.getElementById("reposts")).opacity === "1"'),
+    "Reposts shown",
+  );
+  await links(false);
+  await shown(true, "reposts", "share-label");
+  await panel('browser.storage.local.set({"reddit.enabled":false})');
+  await until(() => run("!document.documentElement.dataset.ndReddit"), "Off");
+  await links(true);
+  await shown(true, ...distractions, "feed-tab-2");
+  await panel('browser.storage.local.set({"reddit.enabled":true})');
+  await until(() => run("!!document.documentElement.dataset.ndReddit"), "On");
+  await links(false);
+  await shown(false, ...distractions, "feed-tab-2");
+  await shown(true, "reposts");
+  await run('document.getElementById("feed-tab-2").textContent="Saved"');
+  await shown(true, "feed-tab-2");
+  await run('tabs("For You", "Following")');
+  await shown(true, "feed-tab-1", "feed-tab-2");
+  assert.equal(await run("switches"), 0);
+});
+
 test("Reddit hides promotions and action counts without disturbing native controls", {
   timeout: 30000,
 }, async (t) => {
@@ -110,20 +185,7 @@ test("Reddit hides promotions and action counts without disturbing native contro
     "answers-suggested-queries-pdp",
   ];
   await shown(false, ...hidden);
-  await shown(
-    true,
-    "first",
-    "last",
-    "divider",
-    "rules",
-    "wiki",
-    "members",
-    "search",
-    "inbox",
-    "sort",
-    "draft",
-    "more",
-  );
+  await shown(true, "first", "last", "divider", "search", "inbox", "sort", "draft", "more");
   await width(720);
   const counts = (id, value) =>
     until(
@@ -172,6 +234,8 @@ test("Reddit hides promotions and action counts without disturbing native contro
   await run(`document.querySelector("shreddit-app").setAttribute("routename","post_page");
     history.pushState({}, "", "/r/garden/comments/test/")`);
   await width(732);
+  await shown(false, ...hidden);
+  await shown(true, "rules", "wiki", "members");
   await counts("reply", 0);
   await toggle();
   await counts("first", 1);
@@ -183,7 +247,10 @@ test("Reddit hides promotions and action counts without disturbing native contro
   await shown(false, ...hidden);
   await run(`document.querySelector("shreddit-app").setAttribute("routename","subreddit");
     history.pushState({}, "", "/r/garden/")`);
+  await width(828);
+  await resize(1600);
   await width(840);
+  await shown(true, "rules", "wiki", "members");
   await panel('browser.storage.local.set({"reddit.width":900,"reddit.counts":"show"})');
   await width(720);
   await counts("late", 0);

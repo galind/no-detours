@@ -78,23 +78,28 @@ test("Firefox sizes the toolbar popup to the open sections", { timeout: 30000 },
 });
 
 // Evaluated inside the popup. Firefox cannot resize a privileged tab via WebDriver.
-function fitsInFrame(width) {
+function frameProblem(width) {
   const doc = frames[0].document;
-  if (doc.documentElement.scrollWidth > width || doc.body.offsetHeight > 600) return false;
+  const { scrollWidth } = doc.documentElement;
+  const { offsetHeight } = doc.body;
+  if (scrollWidth > width || offsetHeight > 600) return `Popup is ${scrollWidth} × ${offsetHeight}`;
   for (const control of doc.querySelectorAll("button, label, select")) {
     if (!control.checkVisibility()) continue;
     const box = control.getBoundingClientRect();
-    if (box.left < 0 || box.right > width || box.width < 32 || box.height < 32) return false;
+    if (box.left < 0 || box.right > width || box.width < 32 || box.height < 32) {
+      return `${control.id || control.textContent} at ${box.left}, ${box.width} × ${box.height}`;
+    }
   }
   for (const row of doc.querySelectorAll(".top")) {
     const toggle = row.querySelector("input");
     const rect = toggle.getBoundingClientRect();
     const y = rect.top + rect.height / 2;
-    if (doc.elementFromPoint(rect.left + 4, y) !== toggle) return false;
+    if (doc.elementFromPoint(rect.left + 4, y) !== toggle) return toggle.id;
     const arrow = doc.elementFromPoint(rect.left - 24, y);
-    if (arrow?.closest("button") !== row.querySelector("button")) return false;
+    if (arrow?.closest("button") !== row.querySelector("button"))
+      return `Arrow beside ${toggle.id}`;
   }
-  return true;
+  return "";
 }
 
 for (const dark of [false, true])
@@ -337,8 +342,22 @@ for (const dark of [false, true])
           "reddit",
         ]) {
           await panel(`frames[0].document.getElementById("${id}").click()`);
-          assert.ok(await panel(`(${fitsInFrame})(${width})`), `${width} px toggling ${id}`);
+          assert.equal(
+            await panel(`(${frameProblem})(${width})`),
+            "",
+            `${width} px toggling ${id}`,
+          );
         }
+      }
+      // Reproduce two-line summaries even on systems with a narrower UI font.
+      await panel(`document.querySelector("iframe").width=280;
+        const doc = frames[0].document;
+        for (const summary of doc.querySelectorAll("small")) {
+          summary.firstChild.splitText(summary.textContent.indexOf(" ")).before(doc.createElement("br"));
+        }`);
+      for (const id of ["x", "instagram", "youtube", "reddit"]) {
+        await panel(`frames[0].document.getElementById("${id}").click()`);
+        assert.equal(await panel(`(${frameProblem})(280)`), "", `Wrapped summaries with ${id}`);
       }
     });
     await t.test("Missing access stays visible, with independent recovery", async () => {

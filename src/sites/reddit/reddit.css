@@ -4,10 +4,50 @@
   & shreddit-feed > shreddit-ad-post + hr,
   & shreddit-sidebar-ad,
   & shreddit-comments-page-ad,
+  & #right-sidebar-container :is(recent-posts, [data-testid="recent-history"]),
   & #right-sidebar-contents .right-rail-popular-communities,
   & #right-sidebar-contents #answers-suggested-queries-pdp,
   & #right-sidebar-contents aside:has(> pdp-right-rail reddit-pdp-right-rail-post) {
     display: none !important;
+  }
+
+  /* Keep the native Home, custom feeds, communities and account actions. */
+  & reddit-header-large :is(advertise-button, #advertise-button),
+  &
+    :is(reddit-sidebar-nav, #left-sidebar-container)
+    :is([noun="games_drawer"], [noun="games_drawer"] + hr),
+  &
+    :is(reddit-sidebar-nav, #left-sidebar-container):has(left-nav-top-section[home])
+    :is(
+      #recent-communities-section,
+      #recent-communities-section + hr,
+      faceplate-expandable-section-helper:has(> details > summary[aria-controls="RESOURCES"])
+    ),
+  &
+    shreddit-app:has(reddit-header-large #login-button:not([hidden]))
+    #left-sidebar-container
+    > faceplate-tracker[noun="static_left_rail_banner"],
+  &
+    shreddit-app[routename="frontpage"]
+    #feed-tab-group
+    > [data-nd-reddit-for-you]:not(:focus-within) {
+    display: none !important;
+  }
+}
+
+/* Repost and award buttons are slotted into the action bar from the light DOM. */
+[data-nd-reddit-counts] shreddit-post :is([slot="repost-button"], [slot="award-button"]) {
+  --ab-repost-gap: 0px;
+  --ab-award-gap: 0px;
+  & :is(faceplate-number, rpl-number, .rpl-cab--content) {
+    position: absolute !important;
+    width: 1px !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  & .rpl-cab--leading-icon > span:has(> svg) {
+    margin-inline-end: 0 !important;
   }
 }
 
@@ -21,10 +61,37 @@
   --nd-reddit-width: 840px;
 }
 
+/* Home has no community sidebar. Drop Recent Posts and reclaim its grid track. */
+[data-nd-reddit] shreddit-app[routename="frontpage"] #right-sidebar-container {
+  display: none !important;
+}
+
 /* Keep threads, search, profiles and narrow layouts in Reddit's own grid. */
 @media (min-width: 768px) {
   [data-nd-reddit]:not([data-nd-reddit="native"])
-    shreddit-app:is([routename="frontpage"], [routename="subreddit"], [routename="popular"])
+    shreddit-app[routename="frontpage"]
+    #subgrid-container:has(> .main-container > main :is(shreddit-feed, #feed-tab-group)) {
+    width: 100% !important;
+    max-width: 100% !important;
+    & > .main-container {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    & > .main-container > main {
+      max-width: var(--nd-reddit-width);
+      margin-inline: auto;
+      /* Align with Search when there's room on both sides of the feed. */
+      @media (min-width: 1200px) {
+        margin-inline-start: max(
+          0px,
+          (100% - var(--nd-reddit-width) - var(--flex-nav-width, 0px)) /
+          2
+        );
+      }
+    }
+  }
+
+  [data-nd-reddit]:not([data-nd-reddit="native"])
+    shreddit-app:is([routename="subreddit"], [routename="popular"])
     #subgrid-container:has(> .main-container.fixed-sidebar > main shreddit-feed) {
     & > .main-container > main {
       max-width: var(--nd-reddit-width);

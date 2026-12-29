@@ -59,7 +59,8 @@ For each site, change **Engagement counts** in an open tab and verify that the o
 
 ### Reddit
 
-- Visit plain Home with For You selected. Check that Following opens once if offered. Manually change feeds, choose a sort and use Back from a thread. Try a direct feed URL, a custom feed and search. Leave a draft in the reply editor while changing settings.
+- Visit plain Home with For You selected. Check that Following opens once if offered and For You disappears only when Following is active. Check for a centered feed without Recent Posts. Expand and collapse the sidebar, open a custom feed or community and try chat. Check sorting, Back from a thread, a direct feed URL and search. Leave a draft in the reply editor while changing settings.
+- Choose **Show** for counts and check scores, comments, reposts and awards. The navigation should stay simplified. Turn Reddit off to restore For You, Recent Posts and the full navigation.
 - Check card and compact views, narrow and wide layouts, and another batch of posts and comments. Keep community rules, highlights, vote buttons, reply controls and links to more comments accessible. Check that the site switch restores promoted cards, related posts and the native grid. Test an upgrade with Reddit access off, then grant access and reload.
 
 ### X
