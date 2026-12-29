@@ -12,6 +12,23 @@ function standaloneVideo() {
   return query.get("v");
 }
 
+function rendered(node: Element) {
+  if (!usable(node)) return false;
+  const { width, height } = node.getBoundingClientRect();
+  return width > 0 && height > 0;
+}
+
+function activeEnd(player: Element, video: HTMLVideoElement, id: string) {
+  const page = player.closest("ytd-watch-flexy");
+  if (!video.ended || !page?.isConnected || player.id !== "movie_player" || player.matches(ad))
+    return false;
+  const current = page.getAttribute("video-id");
+  if (current && current !== id) return false;
+  // A second stream can finish under the same player. Leave ambiguous players alone.
+  const main = [...player.querySelectorAll("video.html5-main-video")].filter(rendered);
+  return main.length === 1 && main[0] === video;
+}
+
 // Use the one-off Cancel action. The player's autoplay switch persists across visits.
 export function watchAutoplay(signal: AbortSignal) {
   let pending: AbortController | undefined;
@@ -20,12 +37,12 @@ export function watchAutoplay(signal: AbortSignal) {
     "ended",
     (event) => {
       const video = event.target;
-      if (!(video instanceof HTMLVideoElement)) return;
+      if (!event.isTrusted || !(video instanceof HTMLVideoElement)) return;
       const player = video.closest("ytd-watch-flexy #movie_player");
       if (!player) return;
-      pending?.abort();
       const id = standaloneVideo();
-      if (!id || player.matches(ad)) return;
+      if (!id || !activeEnd(player, video, id)) return;
+      pending?.abort();
 
       const countdown = new AbortController();
       pending = countdown;
@@ -34,8 +51,10 @@ export function watchAutoplay(signal: AbortSignal) {
 
       // The player can survive a video change, as can old hidden countdowns.
       const cancel = () => {
-        if (!player.contains(video) || player.matches(ad)) return stop();
-        const button = [...player.querySelectorAll<HTMLElement>(cancelButton)].find(usable);
+        if (!activeEnd(player, video, id)) return stop();
+        const button = [...player.querySelectorAll<HTMLElement>(cancelButton)].find(
+          (node) => rendered(node) && getComputedStyle(node).pointerEvents !== "none",
+        );
         if (!button) return;
         stop();
         if (standaloneVideo() === id) button.click();

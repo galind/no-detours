@@ -51,14 +51,14 @@ function shortcuts() {
   return nav;
 }
 
-function disclosure() {
+function disclosure(expanded: boolean) {
   const button = document.createElement("button");
   button.type = "button";
   button.id = "nd-comments";
   const { show, hide } = labels();
-  button.textContent = show;
+  button.textContent = expanded ? hide : show;
   button.setAttribute("aria-controls", "comments");
-  button.ariaExpanded = "false";
+  button.ariaExpanded = String(expanded);
   // YouTube consumes Space on keydown and keyup to toggle playback. Keep
   // Firefox's native button activation when this disclosure has focus.
   function keepSpace(event: KeyboardEvent) {
@@ -79,9 +79,11 @@ let folded = false;
 let currentVideo: string | null = null;
 let control: HTMLElement | undefined;
 const mounts = new MutationObserver(navigate);
+let editing: Element | undefined;
 
 function navigate() {
   mounts.disconnect();
+  editing = undefined;
   const root = document.documentElement;
   const path = location.pathname;
   const query = new URLSearchParams(location.search);
@@ -98,23 +100,29 @@ function navigate() {
   currentVideo = video;
   if (!id || document.readyState === "loading") return;
 
-  // Watch only direct mount points. Feed rows, comments and player updates are irrelevant.
+  // Watch the subtree only until a manager mounts. Its parent can replace it
+  // without another navigation event.
   const manager = document.querySelector("ytd-page-manager");
-  if (manager) {
-    mounts.observe(manager, { childList: true });
-    for (const page of manager.children) {
-      if (page.matches("ytd-browse, ytd-watch-flexy")) {
-        mounts.observe(page, { attributeFilter: ["page-subtype", "hidden"], childList: true });
-      }
+  if (!manager) {
+    mounts.observe(document.body, { childList: true, subtree: true });
+    return control?.remove();
+  }
+  if (manager.parentElement) mounts.observe(manager.parentElement, { childList: true });
+  mounts.observe(manager, { childList: true });
+  for (const page of manager.children) {
+    if (page.matches("ytd-browse, ytd-watch-flexy")) {
+      mounts.observe(page, { attributeFilter: ["page-subtype", "hidden"], childList: true });
     }
   }
   if (home) {
-    const page = document.querySelector('ytd-browse[page-subtype="home"]:not([hidden])');
+    const page = manager.querySelector('ytd-browse[page-subtype="home"]:not([hidden])');
     if (!page) return control?.remove();
+    const copy = page.querySelector(":scope > #nd-shortcuts");
+    if (copy && copy !== control) copy.remove();
     control ??= shortcuts();
     if (control.parentElement !== page) page.prepend(control);
   } else {
-    const page = document.querySelector("ytd-watch-flexy:not([hidden])");
+    const page = manager.querySelector("ytd-watch-flexy:not([hidden])");
     if (!page) return control?.remove();
     // YouTube can replace the whole area below the player between route events.
     for (const mount of page.querySelectorAll("#columns, #primary, #primary-inner, #below")) {
@@ -122,9 +130,22 @@ function navigate() {
     }
     const section = page.querySelector("#below ytd-comments#comments");
     if (!section) return control?.remove();
-    if (section.contains(document.activeElement)) return;
-    control ??= disclosure();
-    if (section.previousElementSibling !== control) section.before(control);
+    const previous = section.previousElementSibling;
+    if (previous === control) return;
+    if (previous?.id === "nd-comments") previous.remove();
+    const focused = section.contains(document.activeElement);
+    if (focused && document.hasFocus()) {
+      editing = section;
+      return;
+    }
+    // Firefox can change the active element in a background tab without
+    // dispatching focusout. Restore the toggle open around a pending draft.
+    if (focused && control?.ariaExpanded === "false") {
+      control.remove();
+      control = undefined;
+    }
+    control ??= disclosure(focused);
+    section.before(control);
   }
 }
 
@@ -135,6 +156,7 @@ settings.watchSite(({ enabled, foldComments, counts }) => {
     events?.abort();
     events = undefined;
     mounts.disconnect();
+    editing = undefined;
     control?.remove();
     control = undefined;
     delete document.documentElement.dataset.ndYoutube;
@@ -148,6 +170,17 @@ settings.watchSite(({ enabled, foldComments, counts }) => {
     for (const name of ["DOMContentLoaded", "yt-navigate-finish", "yt-page-data-updated"]) {
       document.addEventListener(name, navigate, { signal });
     }
+    document.addEventListener(
+      "focusout",
+      (event) => {
+        if (!editing) return;
+        if (event.relatedTarget instanceof Node && editing.contains(event.relatedTarget)) return;
+        queueMicrotask(() => {
+          if (editing) navigate();
+        });
+      },
+      { capture: true, signal },
+    );
     window.addEventListener("popstate", navigate, { signal });
     window.addEventListener("pageshow", navigate, { signal });
     window.addEventListener("hashchange", navigate, { signal });
