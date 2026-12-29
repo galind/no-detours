@@ -48,9 +48,12 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-function showError(message: string) {
-  error.textContent = message;
-  error.hidden = false;
+const errors = new Map<Site, string>();
+function setError(id: Site, message?: string) {
+  if (message) errors.set(id, message);
+  else if (!errors.delete(id)) return;
+  error.textContent = [...errors.values()].join(" ");
+  error.hidden = !errors.size;
 }
 
 type Store<T extends object> = ReturnType<typeof preferences<T>>;
@@ -91,7 +94,7 @@ function sitePanel<T extends { enabled: boolean; counts: boolean }>(
       const option = options[select.selectedIndex];
       if (!option || select.matches(":disabled")) return;
       guide.value = id;
-      error.hidden = true;
+      setError(id);
       store.save(key, option[0]).catch(saveFailed);
     });
     controls.set(key, select);
@@ -117,7 +120,15 @@ function sitePanel<T extends { enabled: boolean; counts: boolean }>(
 
   function saveFailed() {
     render();
-    showError(`Couldn’t save your ${name} settings. Please try again.`);
+    setError(id, `Couldn’t save your ${name} settings. Please try again.`);
+  }
+
+  function loadFailed() {
+    toggle.disabled = true;
+    fields.disabled = true;
+    caption.textContent = "Settings unavailable";
+    caption.classList.add("warning");
+    setError(id, `Couldn’t load your ${name} settings. Reopen No Detours to retry.`);
   }
 
   function expand(open: boolean) {
@@ -131,13 +142,13 @@ function sitePanel<T extends { enabled: boolean; counts: boolean }>(
 
   button.addEventListener("click", () => expand(Boolean(panel.hidden)));
   toggle.addEventListener("change", () => {
-    error.hidden = true;
+    setError(id);
     store.save("enabled", toggle.checked).catch(saveFailed);
   });
   element(`#${id}-panel .access p`).textContent =
     `Allow ${host} and reload ${name}. You can also use about:addons → No Detours → Permissions.`;
   element(`#${id}-panel .access button`).addEventListener("click", async () => {
-    error.hidden = true;
+    setError(id);
     try {
       if (await browser.permissions.request(permission)) {
         allowed = true;
@@ -150,7 +161,7 @@ function sitePanel<T extends { enabled: boolean; counts: boolean }>(
     } catch {
       // Firefox also supports restoring access from the add-on's Permissions page.
     }
-    showError(`Access to ${name} is still off. Try again or use about:addons.`);
+    setError(id, `Access to ${name} is still off. Try again or use about:addons.`);
   });
 
   return {
@@ -160,17 +171,28 @@ function sitePanel<T extends { enabled: boolean; counts: boolean }>(
         [false, "Show"],
         [true, "Hide"],
       ]);
-      allowed = await browser.permissions.contains(permission);
-      await store.watchSettings((values) => {
+      try {
+        allowed = await browser.permissions.contains(permission);
+      } catch {
+        return loadFailed();
+      }
+      await store.watchSettings((values, ready) => {
+        // A switch-off can arrive before the rest of the saved options.
+        // Keep the controls disabled until those options are known.
+        if (!ready) {
+          caption.textContent = "Off";
+          return;
+        }
         saved = values;
+        if (button.disabled) setError(id);
+        button.disabled = false;
         render();
-      });
-      button.disabled = false;
+      }, loadFailed);
     },
     activate() {
       button.setAttribute("aria-current", "page");
       element(`#${id} .current`).hidden = false;
-      expand(true);
+      if (!button.disabled) expand(true);
     },
   };
 }
@@ -208,7 +230,6 @@ Promise.all([activeSite().catch(() => undefined), ...ids.map((id) => sites[id].l
   .then(([active]) => {
     if (active) sites[active].activate();
   })
-  .catch(() => showError("Couldn’t load your settings. Reopen No Detours to retry."))
   .finally(() => {
     settings.ariaBusy = "false";
   });

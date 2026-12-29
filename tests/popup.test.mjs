@@ -3,6 +3,44 @@ import test from "node:test";
 import manifest from "../dist/manifest.json" with { type: "json" };
 import { chooseSetting, firefox, until } from "./firefox.mjs";
 
+test("A failed read affects only that site and the popup recovers on a change", {
+  timeout: 30000,
+}, async (t) => {
+  const { panel } = await firefox(t, "<!doctype html>", { background: true });
+  await until(
+    () => panel('document.querySelector("#settings")?.ariaBusy === "false"'),
+    "Host ready",
+  );
+  // Reload the markup in the same extension window to keep the simulated
+  // failure in place for startup. Blank frames lack the API in Firefox 140.
+  await panel(`const local = browser.storage.local;
+    const get = local.get.bind(local);
+    local.get = async keys => {
+      if (keys.includes("x.enabled")) throw new Error("Read failed");
+      return get(keys);
+    };
+    fetch(location.href).then(response => response.text()).then(html => {
+      document.open(); document.write(html); document.close();
+    })`);
+  const field = (id) => `document.getElementById("${id}")`;
+  const alert = 'document.querySelector("[role=alert]")';
+  await until(() => panel(`${field("settings")}?.ariaBusy === "false"`), "Popup ready");
+  assert.ok(await panel(`${field("x-enabled")}.disabled`));
+  assert.match(await panel(`${alert}.textContent`), /X settings.*retry/);
+  await panel(`${field("youtube-enabled")}.click()`);
+  await until(
+    () => panel(`${field("youtube-summary")}.textContent.startsWith("Off")`),
+    "YouTube off",
+  );
+  assert.ok(await panel(`!${alert}.hidden && ${field("instagram-enabled")}.checked`));
+  await panel(`local.get = get; local.set({"x.wide":false,"x.width":840})`);
+  await until(() => panel(`${alert}.hidden && ${field("x-enabled")}.checked`), "X recovered");
+  assert.equal(await panel(`${field("x-width")}.value`), "840");
+  await panel('local.remove("x.width")');
+  await until(() => panel(`${field("x-width")}.value === "600"`), "Legacy width after deletion");
+  assert.ok(await panel(`!${field("youtube-enabled")}.checked`));
+});
+
 test("Firefox sizes the toolbar popup to the open sections", { timeout: 30000 }, async (t) => {
   const { panel, popup, press } = await firefox(t, "<!doctype html>", { background: true });
   // Open the actual toolbar action with a user gesture from the extension's test tab.
