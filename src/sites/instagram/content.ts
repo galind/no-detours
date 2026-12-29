@@ -1,5 +1,5 @@
 import { inspect, updateRows } from "./feed";
-import { openHome, preferFollowing } from "./following";
+import { onInput, openHome, preferFollowing } from "./following";
 import { clearLayout, updateLayout } from "./layout";
 import { settings } from "./settings";
 
@@ -70,6 +70,7 @@ settings.watchSite(({ enabled, width, counts }) => {
   const { signal } = events;
   document.addEventListener("DOMContentLoaded", navigate, { signal });
   document.addEventListener("visibilitychange", navigate, { signal });
+  window.addEventListener("input", onInput, { capture: true, signal });
   window.addEventListener("click", openHome, { capture: true, signal });
   window.addEventListener("popstate", navigate, { signal });
   window.addEventListener("pageshow", navigate, { signal });

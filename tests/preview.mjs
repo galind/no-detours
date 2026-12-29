@@ -138,7 +138,7 @@ if (process.argv.includes("--youtube")) {
     );
     assert.equal(
       await yt(
-        `Array.from(document.querySelectorAll('ytd-search :is(ytd-ad-slot-renderer, grid-shelf-view-model:has(a[href^="/shorts/"]))')).some(n=>n.checkVisibility())`,
+        `Array.from(document.querySelectorAll('ytd-search :is(ytd-ad-slot-renderer, grid-shelf-view-model a[href^="/shorts/"])')).some(n=>n.checkVisibility())`,
       ),
       false,
     );

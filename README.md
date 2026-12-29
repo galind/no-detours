@@ -84,7 +84,7 @@ On desktop Home, Following aligns to the start when it’s the only tab. Pin a l
 
 - **Home** opens [Following](https://www.instagram.com/?variant=following) when No Detours recognizes the signed-in layout. The For you tab disappears when Following is active. Instagram loads and orders the posts. No Detours hides the Stories tray, recognizable sponsored posts and suggestions.
 - **Feed width** sets the maximum width of desktop posts. Choose **470** for Instagram’s usual width, **600**, **720** (default) or **840**. Home hides the account and footer panel on the right and centers the feed. Photos, carousels and Reels keep their proportions. Narrow windows keep Instagram’s layout.
-- **Messages** stays in the navigation alongside search, notifications, creation tools and your profile. Home hides the floating Messages button when the inbox link is available. No Detours hides Explore and Reels shortcuts. You can still open shared posts, Stories and Reels, including from a conversation.
+- **Messages** stays in the navigation alongside search, notifications, creation tools and your profile. Home hides the floating Messages button when the inbox link is available. No Detours hides Reels and recognized Explore shortcuts. When Search and Explore share an address, shortcuts with unfamiliar labels stay visible. You can still open shared posts, Stories and Reels, including from a conversation.
 - **Switching off** restores hidden controls and stops automatic navigation. It leaves the feed you’re reading in place. Select Home again for Instagram’s default feed.
 
 ## Site access and privacy
@@ -133,7 +133,7 @@ Before merging a PR into `main`, [choose a release](CONTRIBUTING.md#releasing-an
 
 ## Limits
 
-Instagram can change or ignore the Following address. No Detours requests it once on a plain Home visit or when you select a recognized Home shortcut. It leaves explicit feed choices such as Favorites alone. If Instagram serves a different feed, some suggested posts can still appear. The extension never builds a list of people you follow.
+Instagram can change or ignore the Following address. No Detours requests it once on a plain Home visit or when you select a recognized Home shortcut. If you start interacting before Home finishes loading, the automatic switch is canceled. While an editor you’ve typed in remains on the page, Instagram handles Home so it can protect your draft. No Detours leaves explicit feed choices such as Favorites alone. If Instagram serves a different feed, some suggested posts can still appear. The extension never builds a list of people you follow.
 
 YouTube tests different layouts. Unrecognized shelves may remain. If the countdown lacks a recognizable Cancel button or the player advances immediately, the next video may still play. YouTube also controls what happens after the last item in a playlist or queue and may play a recommendation. The extension leaves YouTube’s ranking, player settings, network requests and video streams alone. The extra shortcut and comment labels support English, Spanish and Catalan, with English as the fallback.
 

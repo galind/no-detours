@@ -4,6 +4,9 @@ export const inbox = 'a:is([href="/direct/inbox/"], [href="/direct/inbox"])';
 const following = 'a[href="/?variant=following"]';
 const busy = 'dialog[open], [role="dialog"], [role="alertdialog"], input[type="password"]';
 const homeLink = 'a[href="/"]:is(nav a, [role="navigation"] a, :has(svg[aria-label]))';
+const editor =
+  'textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"], input:not([type]), input[type="text"]';
+const edited = new WeakSet<Element>();
 
 function signedIn() {
   return (
@@ -25,9 +28,17 @@ let start =
     ? location.href
     : null;
 
+// Remember only the editor, never its contents. Blurring it doesn't discard a draft.
+export function onInput(event: Event) {
+  if (!event.isTrusted) return;
+  start = null;
+  if (event.target instanceof Element && event.target.matches(editor)) edited.add(event.target);
+}
+
 export function preferFollowing() {
   if (!start) return;
-  if (location.href !== start) {
+  // The sidebar can arrive after interaction, even while the site was switched off.
+  if (location.href !== start || navigator.userActivation.hasBeenActive) {
     start = null;
     return;
   }
@@ -61,7 +72,8 @@ export function openHome(event: MouseEvent) {
     link.hasAttribute("download") ||
     (link.target && link.target !== "_self") ||
     link.origin !== location.origin ||
-    !signedIn()
+    !signedIn() ||
+    [...document.querySelectorAll(editor)].some((node) => edited.has(node))
   )
     return;
 

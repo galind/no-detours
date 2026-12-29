@@ -2,6 +2,11 @@
 const disclosure =
   'article a[href]:has(+ button :is(use[href="#icon-more-dots-hor"], [data-icon="icon-more-dots-hor"]))';
 const social = '[data-testid="socialContext"]';
+const legacyCount = `[role="group"] :is(
+  [data-testid="reply"], [data-testid="like"], [data-testid="unlike"],
+  [data-testid="retweet"], [data-testid="unretweet"], [data-testid="bookmark"],
+  [data-testid="removeBookmark"], a[href$="/analytics"]
+) span`;
 
 export const ui = {
   chat: '[data-app-frame-nav] a:is([href="/i/chat"], [href="/i/chat/"], [href="/messages"])',
@@ -16,7 +21,8 @@ export const ui = {
   choice: '[role="menuitemradio"], [role="menuitem"], [role="radio"]',
   checked: '[aria-checked="true"], [aria-selected="true"]',
   // Include marked nodes so recycled labels are rechecked even after they change roles.
-  marker: `h2, ${social}, ${disclosure}, [data-nd-ad], [data-nd-suggested]`,
+  marker: `h2, ${social}, ${disclosure}, ${legacyCount}, [data-nd-ad], [data-nd-suggested], [data-nd-count]`,
+  legacyCount,
   social,
   disclosure,
   heading: "h2",

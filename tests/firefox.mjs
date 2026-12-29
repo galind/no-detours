@@ -164,7 +164,7 @@ export async function firefox(
       send("browsingContext.setViewport", { context, viewport: { width, height } });
     const visible = (id) =>
       run(
-        `document.getElementById(${JSON.stringify(id)})?.checkVisibility({visibilityProperty:true})`,
+        `document.getElementById(${JSON.stringify(id)})?.checkVisibility({visibilityProperty:true,opacityProperty:true})`,
       );
     async function shown(expected, ...ids) {
       for (const id of ids) assert.equal(await visible(id), expected, id);
