@@ -97,11 +97,13 @@ No Detours runs on HTTPS pages at `x.com`, `www.youtube.com` and `www.instagram.
 
 Use a separate test profile without other YouTube customization extensions to compare the preview with the native site.
 
-1. Download the **unsigned preview** named `no-detours-X.Y.Z.zip` from [Releases](https://github.com/galind/no-detours/releases), a successful [CI run](https://github.com/galind/no-detours/actions/workflows/ci.yml), or build it below. Extract the extension ZIP into a folder.
+1. Download the **unsigned preview** named `no-detours-X.Y.Z.zip` from [Releases](https://github.com/galind/no-detours/releases) and extract it into a folder. You can also [build it locally](#development).
 2. In Firefox desktop 140 or newer, open `about:debugging#/runtime/this-firefox`. Choose **Load Temporary Add-on…** and select the extracted `manifest.json` or your local `dist/manifest.json`.
 3. Open or reload [YouTube](https://www.youtube.com/), [X Home](https://x.com/home) or [Instagram](https://www.instagram.com/). Allow access to the site if prompted. Find **No Detours** in the extensions menu and pin it if you like.
 
 Each release includes a matching `.zip.sha256` file. To verify the download, put both files in the same folder and run `shasum -a 256 -c no-detours-X.Y.Z.zip.sha256` there, replacing `X.Y.Z` with the version. [Temporary installs](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) last until Firefox restarts. A persistent install in release Firefox requires a Mozilla-signed XPI.
+
+To try an unreleased change, download the **development snapshot** named `no-detours-dev-<short-sha>.zip` from a successful [CI run](https://github.com/galind/no-detours/actions/workflows/ci.yml). Its manifest may still show the last release version. Include the 12-character commit ID from the filename when reporting a problem.
 
 ## Development
 

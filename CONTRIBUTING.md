@@ -18,7 +18,7 @@ Choose the [release decision](#releasing-an-unsigned-preview) for the full chang
 
 Run `npm run check` and `npx --yes web-ext@10.10.0 lint --source-dir=dist --warnings-as-errors`.
 
-CI runs the local fixtures on the oldest supported desktop Firefox (140.0) and the current release. The current release job also validates the package and checks that rebuilding in another time zone produces the same ZIP.
+CI runs the local fixtures on the oldest supported desktop Firefox (140.0) and the current release. The current release job also validates the package and checks that rebuilding in another time zone produces the same ZIP. Ordinary CI uploads a development snapshot named `no-detours-dev-<short-sha>.zip` using the first 12 characters of the tested commit, which can be a PR test merge. Release validation keeps `no-detours-X.Y.Z.zip` for publication.
 
 Use headless Firefox for development. Each run starts a separate process with a disposable profile. Local tests add a loopback host match in a copy of the build and open the popup document in its own tab. The sizing test opens the toolbar popup from that tab to check Firefox’s automatic resizing. Firefox needs WebDriver access to the extension page, so the runner sets `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS` only for those processes. Keep test permissions and fixture code out of the shipping package.
 
@@ -76,13 +76,13 @@ Every PR into `main` needs an explicit decision. For a release, apply **one GitH
 | `major`        | Make an incompatible change to existing behavior             | `v1.0.0`   |
 | **No release** | Documentation, tests, maintenance or an intentional deferral | No bump    |
 
-Choose the highest applicable bump for mixed changes. To skip publication, remove all three release labels and check **No release** in the [PR template](.github/pull_request_template.md). For an existing PR, put `- [x] No release` on its own line in the description. Explain the reason.
+Choose the highest applicable bump for mixed changes. To skip publication, remove all three release labels and check the single **No release** box under **Release** in the [PR template](.github/pull_request_template.md). Explain the reason. For older descriptions without a Release section, put `- [x] No release` on its own line. Fenced examples and HTML comments don't count. Remove duplicate boxes, including unchecked copies.
 
 ### Merge checklist
 
 - Confirm the actual labels and checkbox agree with the final diff. Wait for the latest `release-label` check and both Firefox jobs to pass. If you edit the description or labels, wait for the new check.
 - Merge normally, including squash merge. Avoid CI skip directives. The [Release workflow](https://github.com/galind/no-detours/actions/workflows/release.yml) uses the labels present **at merge time**. The checkbox records intent for review and cannot override a release label.
-- Open the Release run for the merge commit. For a release, verify the expected tag, release title, ZIP and checksum. For a deliberate skip, verify that `publish` was skipped. Either outcome can have a green status.
+- Open the Release run for the merge commit. For a release, verify the expected tag, release title, ZIP and checksum. For a deliberate skip, check that `plan` names the PR and reports no release label at merge. Direct pushes have a separate message. Both skip `publish`.
 
 Both Firefox jobs check the exact versioned source. After they pass, the workflow pushes the version commit and tag together. If another PR landed during testing, a merge commit carries only the version change onto the newer `main`. The tag still contains just the tested source. The draft includes PR titles since the previous release, the tested ZIP and its SHA-256 file. Both uploads must verify before publication.
 
@@ -90,7 +90,10 @@ Both Firefox jobs check the exact versioned source. After they pass, the workflo
 
 - Merging the labels workflow creates missing labels with `issues: write`. The `release-label` check fails for missing or conflicting decisions. GitHub only blocks a merge on this check if the repository requires it. Check the version commit permissions below before changing branch rules.
 - The built-in token needs permission to push the version commit to `main`, create tags and publish releases (`contents: write`). Rules that disallow those pushes stop publication. The workflow never force-pushes or bypasses protection.
+- **Unresolved merge association** means the planner could not confirm a likely merge. It retries missing matches after 5, 10 and 20 seconds, then checks closed PRs into `main` for the exact merge SHA. This also covers earlier commits since the last release. Check the SHA against the merged PR, then rerun all jobs for the original push once GitHub shows the association. A commit title cannot authorize publication.
 - For a transient failure, rerun **all jobs** for the original push. Finish earlier failed releases first. The workflow checks the existing tag and reuses matching draft assets. Investigate conflicting tags or digests before retrying. Never move a published tag.
+- **Unexpected draft notes** can follow a PR title edit. Compare the draft with the original publish log and check the title history of each listed PR. If title edits fully explain the difference, restore the original PR titles, rerun all jobs for the original push and verify publication before reapplying the edits. Otherwise stop and investigate. Keep the draft, assets and tag intact.
+- A failed publication check can occur after GitHub has made the release public. Check the tag and title, confirm the release is public and marked as a full release, and verify both asset digests. A retry verifies an existing publication without modifying it.
 - **Missed a label?** Relabelling a merged PR or rerunning its workflow keeps the original decision. The next labelled merge includes intervening changes. Choose a bump that covers those changes too. Closing an unmerged PR or pushing directly never requests a release.
 - `npm test` exercises the release logic with temporary Git repositories and simulated GitHub responses. It publishes nothing.
 
@@ -109,7 +112,7 @@ git push origin 66d98e815e89e4811657faa777ec865391c9dfd7:refs/tags/v0.2.0
 
 The [Firefox Add-ons listing kit](docs/amo/README.md) contains the submission steps, listing text, artwork and reviewer notes. GitHub Releases publish unsigned previews. Signing and listing on Mozilla are separate steps.
 
-Download the ZIP and its `.zip.sha256` from the same [release](https://github.com/galind/no-detours/releases) into a fresh folder under `artifacts/`. Use the version in the tag name without the leading `v`. A development build can have the same filename but different contents.
+Download the ZIP and its `.zip.sha256` from the same [release](https://github.com/galind/no-detours/releases) into a fresh folder under `artifacts/`. Use the version in the tag name without the leading `v`. Keep CI snapshots and local builds separate from signing downloads.
 
 From the project root, check the download and create a [source archive](https://extensionworkshop.com/documentation/publish/source-code-submission/) from that tag. The extra `BUILD.md` at the archive root explains how to reproduce the bundle. Check its instructions against the chosen tag.
 
