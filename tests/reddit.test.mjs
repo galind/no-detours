@@ -210,6 +210,127 @@ test("Reddit Home centers Following and keeps personal navigation and post contr
   assert.equal(await run("switches"), 0);
 });
 
+test("Subreddits center the header and feed while keeping community information accessible", {
+  timeout: 30000,
+}, async (t) => {
+  // The initial Firefox window can keep keyboard focus in the address bar.
+  const { send, tab, navigate, origin, panel } = await firefox(t, html, { site: "reddit" });
+  const { context: page } = await send("browsingContext.create", { type: "tab" });
+  const { run, shown, resize, key } = tab(page);
+  await resize(1920);
+  await navigate(page, `${origin}/r/garden/`);
+  await run("community()");
+  const expanded = (value) =>
+    until(
+      () => run(`document.getElementById("nd-reddit-community")?.ariaExpanded === "${value}"`),
+      `Community information expanded: ${value}`,
+    );
+  await expanded(false);
+  await shown(false, "subreddit-banner-img", "rules", "wiki", "members");
+  await shown(
+    true,
+    "name",
+    "subreddit-icon-img-desktop",
+    "community-sort",
+    "view",
+    "post",
+    "notifications",
+    "join",
+    "menu",
+    "pins",
+    "first",
+  );
+  assert.equal(
+    await run('document.querySelector("#nd-reddit-community").getAttribute("aria-controls")'),
+    "right-sidebar-container",
+  );
+  for (const width of [720, 600, 840]) {
+    await panel(`browser.storage.local.set({"reddit.width":${width}})`);
+    await until(
+      () =>
+        run(`[".subreddit-feed-masthead","main"].every(selector => {
+      const {x,width}=document.querySelector(selector).getBoundingClientRect();
+      return width === ${width} && Math.abs(x + width/2 - innerWidth/2) < 1;
+    })`),
+      `Centered at ${width}`,
+    );
+  }
+  await run('document.querySelector("#nd-reddit-community").focus()');
+  await key("\uE007");
+  await expanded(true);
+  await shown(true, "rules", "wiki", "members", "first");
+  await shown(false, "sidebar-ad");
+  await key(" ");
+  await expanded(false);
+  await run(`const skip = document.querySelector("reddit-skip-to-sidebar").shadowRoot;
+    skip.querySelector("a:first-child").click()`);
+  await expanded(false);
+  await run('skip.querySelector("a:last-child").click()');
+  await expanded(true);
+  assert.equal(await run("document.activeElement.id"), "wiki");
+  await run('document.getElementById("nd-reddit-community").click()');
+  await expanded(false);
+  await run('location.hash = "right-sidebar-container"');
+  await expanded(true);
+  await shown(true, "rules", "wiki");
+  await run(
+    'history.replaceState({}, "", "/r/garden/"); document.getElementById("nd-reddit-community").click()',
+  );
+  await resize(960);
+  await expanded(false);
+  assert.ok(await run("document.documentElement.scrollWidth <= innerWidth"));
+  await resize(900);
+  await until(() => run('!document.getElementById("nd-reddit-community")'), "Native narrow layout");
+  await shown(true, "subreddit-banner-img", "community-sort");
+  await resize(1920);
+  await expanded(false);
+  await panel('browser.storage.local.set({"reddit.width":0})');
+  await until(() => run('!document.getElementById("nd-reddit-community")'), "Native width");
+  await shown(true, "subreddit-banner-img", "rules");
+  await run('document.getElementById("wiki").focus()');
+  await panel('browser.storage.local.set({"reddit.width":720})');
+  await expanded(true);
+  assert.equal(await run("document.activeElement.id"), "wiki");
+  await run('document.querySelector("shreddit-app").setAttribute("routename","post_page")');
+  await shown(true, "subreddit-banner-img", "rules", "wiki");
+  assert.ok(await run('!document.getElementById("nd-reddit-community")'));
+});
+
+test("Community highlights fold once, respect focus and keep pinned controls and titles", {
+  timeout: 30000,
+}, async (t) => {
+  const { run, load, shown, resize, panel } = await reddit(t);
+  await resize(1440);
+  await load("/r/garden/new/");
+  await run("community()");
+  await shown(true, "interactive", "pinned");
+  await run("defineHighlights()");
+  await until(() => run('!document.getElementById("interactive").checkVisibility()'), "Folded");
+  await shown(true, "pins", "first");
+  await run(
+    'document.querySelector("community-highlight-carousel").shadowRoot.querySelector("button").click()',
+  );
+  await shown(true, "interactive", "calendar", "headline", "pinned");
+  await shown(false, "pin-counts");
+  await panel('browser.storage.local.set({"reddit.counts":false})');
+  await until(
+    () => run('document.getElementById("pin-counts").checkVisibility()'),
+    "Pinned scores",
+  );
+  await shown(true, "calendar", "headline");
+  await panel('browser.storage.local.set({"reddit.enabled":false})');
+  await until(() => run("!document.documentElement.dataset.ndReddit"), "Off");
+  await shown(true, "subreddit-banner-img", "pin-counts", "calendar", "wiki");
+  assert.ok(await run('!document.getElementById("nd-reddit-community")'));
+  await panel('browser.storage.local.set({"reddit.enabled":true})');
+  await until(() => run("!!document.documentElement.dataset.ndReddit"), "On");
+  await shown(true, "calendar");
+  await load("/r/garden/");
+  await run('community(); defineHighlights(); document.getElementById("calendar").focus()');
+  await shown(true, "calendar");
+  assert.equal(await run("document.activeElement.id"), "calendar");
+});
+
 test("Reddit hides promotions and action counts without disturbing native controls", {
   timeout: 30000,
 }, async (t) => {

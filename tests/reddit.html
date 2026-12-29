@@ -54,17 +54,31 @@
   #right-sidebar-contents {
     width: 316px;
   }
+  #subreddit-banner-img {
+    height: 64px;
+  }
+  .subreddit-feed-masthead section > div,
+  .subreddit-feed-masthead section > div > div,
+  #community-tools {
+    display: flex;
+    justify-content: space-between;
+  }
+  #subreddit-icon-img-desktop {
+    display: block;
+    width: 88px;
+    height: 88px;
+  }
   shreddit-post,
   shreddit-feed,
   shreddit-comment-action-row,
   faceplate-tabgroup {
     display: block;
   }
-  @media (max-width: 900px) {
+  @media (width < 960px) {
     .main-container {
       grid-template-columns: minmax(0, 1fr);
     }
-    #right-sidebar-contents {
+    #right-sidebar-container {
       display: none;
     }
   }
@@ -180,7 +194,90 @@
       </div>
     </div>
   </shreddit-app>
+  <template id="community-header">
+    <reddit-skip-to-sidebar></reddit-skip-to-sidebar>
+    <div class="subreddit-feed-masthead">
+      <div><div id="subreddit-banner-img"></div></div>
+      <section aria-label="Community actions">
+        <div>
+          <div>
+            <div><span id="subreddit-icon-img-desktop"></span></div>
+            <div><h1 id="name">r/garden</h1></div>
+          </div>
+          <div>
+            <button type="button" id="post">Create Post</button>
+            <button type="button" id="notifications">Notifications</button>
+            <button type="button" id="join">Joined</button>
+            <button type="button" id="menu">More</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </template>
+  <template id="community-feed">
+    <div id="community-tools">
+      <shreddit-async-loader bundlename="shreddit_sort_dropdown">
+        <button type="button" id="community-sort">Best</button>
+        <button type="button" id="view">Card</button>
+      </shreddit-async-loader>
+    </div>
+    <community-highlight-carousel>
+      <h3 slot="title" id="pins">Community highlights</h3>
+      <a slot="content" href="/r/garden/comments/news/" id="pinned">
+        <community-highlight-card>
+          <span slot="title" id="headline">Garden show</span>
+          <span slot="upvotes-and-comments" id="pin-counts">18 votes · 35 comments</span>
+        </community-highlight-card>
+      </a>
+      <div slot="content" class="highlight-banner" id="interactive">
+        <button type="button" id="calendar">Interactive calendar</button>
+      </div>
+    </community-highlight-carousel>
+  </template>
   <script>
+  customElements.define(
+    "reddit-skip-to-sidebar",
+    class extends HTMLElement {
+      connectedCallback() {
+        const root = this.attachShadow({ mode: "open" });
+        root.innerHTML =
+          '<a href="#left-sidebar-container">Skip to navigation</a><a href="#right-sidebar-container">Skip to sidebar</a>';
+        root.addEventListener("click", (event) => {
+          event.preventDefault();
+          document.querySelector(event.target.hash).querySelector("a")?.focus();
+        });
+      }
+    },
+  );
+  window.community = () => {
+    document.querySelector("shreddit-app").setAttribute("routename", "subreddit");
+    document
+      .querySelector("#subgrid-container")
+      .prepend(document.querySelector("#community-header").content.cloneNode(true));
+    document
+      .querySelector("main")
+      .prepend(document.querySelector("#community-feed").content.cloneNode(true));
+    document.querySelector("#rules").className = "subreddit-right-rail-community-info";
+    document.querySelector("#rules").ariaLabel = "Community information";
+  };
+  window.defineHighlights = () => {
+    customElements.define(
+      "community-highlight-carousel",
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.shadowRoot) return;
+          const root = this.attachShadow({ mode: "open" });
+          root.innerHTML =
+            '<button type="button"><slot name="title"></slot></button><slot name="content"></slot>';
+          const contents = root.querySelector('[name="content"]');
+          root.querySelector("button").onclick = () => {
+            if (contents.isConnected) contents.remove();
+            else root.append(contents);
+          };
+        }
+      },
+    );
+  };
   function defineRow(tag) {
     customElements.define(
       tag,

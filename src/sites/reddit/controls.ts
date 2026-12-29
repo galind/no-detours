@@ -1,3 +1,5 @@
+import { updateCommunity } from "./community";
+
 // Firefox 140 content scripts can't use array methods on adoptedStyleSheets.
 // Add our own style inside each open shadow root, leaving Reddit's sheets alone.
 const navigation = "left-nav-top-section";
@@ -62,6 +64,7 @@ const observer = new MutationObserver((changes) => {
     updateRows(removedNodes);
     updateRows(addedNodes);
   }
+  updateCommunity();
 });
 
 // Server-rendered rows may be upgraded long after they were inserted.
@@ -72,10 +75,12 @@ for (const tag of tags) {
 }
 
 export function filterControls(enabled: boolean, counts: boolean) {
+  updateCommunity();
   if (active === enabled && hideCounts === counts) return;
   active = enabled;
   hideCounts = counts;
-  if (enabled) observer.observe(document, { childList: true, subtree: true });
+  if (enabled)
+    observer.observe(document, { childList: true, subtree: true, attributeFilter: ["routename"] });
   else observer.disconnect();
   for (const host of document.querySelectorAll(hosts)) styleRow(host);
 }

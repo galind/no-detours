@@ -101,8 +101,9 @@ On desktop Home, Following aligns to the start when it’s the only tab. Pin a l
 
 - **Home** selects [Following](https://support.reddithelp.com/hc/en-us/articles/4402284777364-What-are-feed-recommendations) once on a plain Home visit when Reddit shows a recognized feed picker. For You disappears only while Following is active. When Following is the only tab, it lines up with the posts and loses its underline. Direct links, Back, sorting and signed-out Home keep Reddit’s feed.
 - **Navigation** keeps Home, custom feeds, communities, search, chat and the Create button. The signed-in sidebar hides Popular, News, Explore, Start a community, games, recent communities and Resources. On desktop, the sidebar uses a lighter Home highlight and simpler section headings without divider lines.
-- **Reading** hides Recent Posts, recognizable ads, popular community suggestions, related posts and suggested questions. Community highlights and rules, voting, replies and comment navigation stay available.
-- **Feed width** limits the desktop column on Home, Popular and community feeds. Home centers the feed under Search when there’s room. Choose **Native** for Reddit’s usual feed size, **600**, **720** (default) or **840**. Individual threads, search results and narrow windows keep their usual layout.
+- **Subreddits** use a compact header on desktop. Select **Community information** beside the sort controls to open the original sidebar with rules, bookmarks and community details. **Community highlights** starts folded when Reddit offers its toggle. Open it to see pinned posts and interactive cards. Your choice stays in place while you read.
+- **Reading** hides Recent Posts, recognizable ads, popular community suggestions, related posts and suggested questions. Voting, replies and comment navigation stay available. Hiding engagement counts also hides vote and comment totals on pinned cards.
+- **Feed width** limits the desktop column on Home, Popular and community feeds. With **600**, **720** (default) or **840**, Home and subreddit feeds center under Search when there’s room and the right sidebar is closed. Choose **Native** for Reddit’s usual width, banner and sidebar. Individual threads, search results and narrow windows keep their usual layout.
 
 ## Site access and privacy
 
