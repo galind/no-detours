@@ -143,13 +143,17 @@ test("Reddit hides promotions and action counts without disturbing native contro
     await run(`root.activeElement === vote && vote.ariaPressed === "true" && vote.textContent === "Upvote"
     && root.querySelector("[downvote]").checkVisibility() && root.querySelector("[data-action-bar-action=comments]").checkVisibility()`),
   );
+  await run('const late = document.querySelector("#late").parentElement; late.remove()');
   await change("counts", false);
   await counts("first", 1);
   await counts("reply", 1);
+  await run('document.querySelector("shreddit-feed").append(late)');
+  await counts("late", 1);
   await shown(false, ...hidden);
   await change("counts", true);
   await counts("first", 0);
-  assert.equal(await run("root.adoptedStyleSheets.length"), 2);
+  assert.equal(await run("root.adoptedStyleSheets.length"), 1);
+  assert.equal(await run("getComputedStyle(vote).minWidth"), "32px");
   for (const [preset, expected] of [
     [600, 600],
     [0, 732],
