@@ -7,20 +7,23 @@ test("A failed read affects only that site and the popup recovers on a change", 
   timeout: 30000,
 }, async (t) => {
   const { panel } = await firefox(t, "<!doctype html>", { background: true });
-  // Install the failure before the second popup runs its first storage read.
-  await panel(`const frame = document.body.appendChild(document.createElement("iframe"));
-    const doc = frame.contentDocument;
-    const local = frame.contentWindow.browser.storage.local;
+  await until(
+    () => panel('document.querySelector("#settings")?.ariaBusy === "false"'),
+    "Host ready",
+  );
+  // Reload the markup in the same extension window to keep the simulated
+  // failure in place for startup. Blank frames lack the API in Firefox 140.
+  await panel(`const local = browser.storage.local;
     const get = local.get.bind(local);
     local.get = async keys => {
       if (keys.includes("x.enabled")) throw new Error("Read failed");
       return get(keys);
     };
-    fetch("popup.html").then(response => response.text()).then(html => {
-      doc.open(); doc.write(html); doc.close();
+    fetch(location.href).then(response => response.text()).then(html => {
+      document.open(); document.write(html); document.close();
     })`);
-  const field = (id) => `doc.getElementById("${id}")`;
-  const alert = 'doc.querySelector("[role=alert]")';
+  const field = (id) => `document.getElementById("${id}")`;
+  const alert = 'document.querySelector("[role=alert]")';
   await until(() => panel(`${field("settings")}?.ariaBusy === "false"`), "Popup ready");
   assert.ok(await panel(`${field("x-enabled")}.disabled`));
   assert.match(await panel(`${alert}.textContent`), /X settings.*retry/);
