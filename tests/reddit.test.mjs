@@ -37,6 +37,20 @@ test("Reddit selects a recognized Following tab once on plain Home", {
       document.getElementById("feed-tab-2").className="tab-selected"`);
     await shown(false, "feed-tab-1");
     await shown(true, "feed-tab-2", "sort");
+    assert.ok(
+      await run(`document.getElementById("feed-tab-2").getBoundingClientRect().left ===
+        document.getElementById("first").getBoundingClientRect().left`),
+      `${lang} Following aligns with the post`,
+    );
+    assert.ok(
+      await run('!document.querySelector("#feed-tab-2 .bottom-border-selected").checkVisibility()'),
+    );
+    await run(
+      'document.getElementById("feed-tab-group").insertAdjacentHTML("beforeend", "<button>Saved</button>")',
+    );
+    assert.ok(
+      await run('document.querySelector("#feed-tab-2 .bottom-border-selected").checkVisibility()'),
+    );
     await run("tabs()");
     await shown(true, "feed-tab-1", "feed-tab-2");
     assert.equal(await run("switches"), 1);
@@ -96,6 +110,9 @@ test("Reddit Home centers Following and keeps personal navigation and post contr
   await resize(1920);
   await run(`tabs("Following", "For You");
     const nav = document.querySelector("left-nav-top-section");
+    const shortcut = document.getElementById("account-create").cloneNode(true);
+    shortcut.id = "nav-create";
+    nav.after(shortcut);
     const link = id => nav.shadowRoot.getElementById(id).checkVisibility()`);
   const links = async (expected) => {
     for (const id of ["popular-posts", "news-posts", "explore-communities", "games"])
@@ -109,6 +126,8 @@ test("Reddit Home centers Following and keeps personal navigation and post contr
     "games-divider",
     "recent-communities-section",
     "resources",
+    "start-community",
+    "nav-create",
   ];
   await links(false);
   await shown(false, ...distractions, "feed-tab-2", "reposts");
@@ -121,10 +140,36 @@ test("Reddit Home centers Following and keeps personal navigation and post contr
     "search",
     "inbox",
     "create",
+    "account-create",
+    "flex-nav-collapse-button",
     "repost",
     "share-label",
   );
   assert.equal(await run('document.querySelector("#repost").ariaLabel'), "Repost");
+  const navStyle = (selector, property) =>
+    run(`getComputedStyle(document.querySelector("${selector}")).${property}`);
+  const homeBackground =
+    'getComputedStyle(nav.shadowRoot.querySelector("#home-posts > a")).backgroundColor';
+  assert.notEqual(await run(homeBackground), "rgb(40, 50, 55)");
+  assert.equal(
+    await navStyle("#flex-left-nav-container", "borderInlineEndColor"),
+    "rgba(0, 0, 0, 0)",
+  );
+  assert.equal(await navStyle("summary .text-caption-1", "fontWeight"), "500");
+  await shown(false, "nav-divider");
+  await run('document.querySelector("summary").click()');
+  await shown(false, "custom");
+  await shown(true, "communities");
+  await run('document.querySelector("summary").click()');
+  await shown(true, "custom");
+  await run('document.querySelector("flex-left-nav-container").setAttribute("expanded", "0")');
+  await shown(true, "nav-divider", "custom", "communities");
+  await run('document.querySelector("flex-left-nav-container").setAttribute("expanded", "1")');
+  await resize(980);
+  await shown(true, "nav-divider", "custom", "communities", "create");
+  await shown(false, "start-community");
+  assert.equal(await run(homeBackground), "rgb(40, 50, 55)");
+  await resize(1920);
   const centered =
     'Math.abs(document.querySelector("main").getBoundingClientRect().x + 360 - innerWidth/2) < 1';
   assert.ok(await run(centered));
@@ -144,7 +189,12 @@ test("Reddit Home centers Following and keeps personal navigation and post contr
   await panel('browser.storage.local.set({"reddit.enabled":false})');
   await until(() => run("!document.documentElement.dataset.ndReddit"), "Off");
   await links(true);
-  await shown(true, ...distractions, "feed-tab-2");
+  await shown(true, ...distractions, "feed-tab-2", "nav-divider");
+  assert.equal(await run(homeBackground), "rgb(40, 50, 55)");
+  assert.equal(await navStyle("summary .text-caption-1", "fontWeight"), "600");
+  assert.ok(
+    await run('document.querySelector("#feed-tab-1 .bottom-border-selected").checkVisibility()'),
+  );
   await panel('browser.storage.local.set({"reddit.enabled":true})');
   await until(() => run("!!document.documentElement.dataset.ndReddit"), "On");
   await links(false);
@@ -152,6 +202,9 @@ test("Reddit Home centers Following and keeps personal navigation and post contr
   await shown(true, "reposts");
   await run('document.getElementById("feed-tab-2").textContent="Saved"');
   await shown(true, "feed-tab-2");
+  assert.ok(
+    await run('document.querySelector("#feed-tab-1 .bottom-border-selected").checkVisibility()'),
+  );
   await run('tabs("For You", "Following")');
   await shown(true, "feed-tab-1", "feed-tab-2");
   assert.equal(await run("switches"), 0);

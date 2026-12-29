@@ -4,6 +4,8 @@ const recommendations =
   /^(For you|Discover|Explore|Para ti|Descubrir|Explorar|Per a tu|Descobreix|Explora)$/i;
 const subscriptions = /^(Following|Siguiendo|Seguint)$/i;
 const dialogs = 'dialog[open], [role="dialog"], [role="alertdialog"]';
+// Exclude the scroll arrows that Reddit slots beside its feed choices.
+const feedButtons = ':scope > button:not([slot="back-button"], [slot="forward-button"])';
 
 const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
 // Only a fresh, plain Home visit. Never override a feed URL, sort, Back or
@@ -55,16 +57,20 @@ function label(tab: Element) {
 
 function updateTabs() {
   const tabs = picker?.matches("faceplate-tabgroup:defined") ? picker : null;
-  const buttons = [...(tabs?.querySelectorAll<HTMLButtonElement>(":scope > button") ?? [])];
+  const buttons = [...(tabs?.querySelectorAll<HTMLButtonElement>(feedButtons) ?? [])];
   const selected = buttons.find((button) =>
     button.matches('[aria-selected="true"], .tab-selected'),
   );
   const following = buttons.find((button) => subscriptions.test(label(button)));
   // Keep the active feed visible even if Reddit ignores the click or restores another tab.
-  const forYou =
-    following && selected === following && usable(following)
-      ? buttons.find((button) => recommendations.test(label(button)))
-      : undefined;
+  const onFollowing = !!following && selected === following && usable(following);
+  const forYou = onFollowing
+    ? buttons.find((button) => recommendations.test(label(button)))
+    : undefined;
+  document.documentElement.toggleAttribute(
+    "data-nd-reddit-single-tab",
+    onFollowing && buttons.length === (forYou ? 2 : 1) && !tabs?.querySelector(":scope > a"),
+  );
   if (hiddenTab !== forYou) {
     hiddenTab?.removeAttribute("data-nd-reddit-for-you");
     forYou?.setAttribute("data-nd-reddit-for-you", "");

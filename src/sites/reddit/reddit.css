@@ -13,6 +13,8 @@
 
   /* Keep the native Home, custom feeds, communities and account actions. */
   & reddit-header-large :is(advertise-button, #advertise-button),
+  & left-nav-top-section > [slot="sr-creation-entrypoint-experiment"]:not(:focus-within),
+  & reddit-sidebar-nav faceplate-tracker[source="nav"][noun="create_community"]:not(:focus-within),
   &
     :is(reddit-sidebar-nav, #left-sidebar-container)
     :is([noun="games_drawer"], [noun="games_drawer"] + hr),
@@ -32,6 +34,37 @@
     #feed-tab-group
     > [data-nd-reddit-for-you]:not(:focus-within) {
     display: none !important;
+  }
+}
+
+/* Reddit keeps a slot for For You even when its button is hidden. */
+[data-nd-reddit][data-nd-reddit-single-tab]
+  shreddit-app[routename="frontpage"]
+  #feed-tab-group:not(:has(> [data-nd-reddit-for-you]:focus-within)) {
+  --button-gap: 0px;
+  & > button > .bottom-border-selected {
+    display: none !important;
+  }
+}
+
+/* Keep the floating drawer's dividers and the native collapse controls. */
+@media (min-width: 1200px) {
+  [data-nd-reddit]
+    flex-left-nav-container[expanded="1"]
+    #flex-left-nav-container:has(left-nav-top-section[home]) {
+    border-inline-end-color: transparent !important;
+
+    & reddit-sidebar-nav > nav > hr {
+      display: none !important;
+    }
+
+    &
+      summary:is([aria-controls="multireddits_section"], [aria-controls="communities_section"])
+      .text-caption-1 {
+      font-weight: 500 !important;
+      letter-spacing: normal !important;
+      text-transform: none !important;
+    }
   }
 }
 

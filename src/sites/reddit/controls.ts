@@ -11,6 +11,11 @@ let hideCounts = false;
 const shortcuts = `
   :host([home]) :is(#popular-posts, #news-posts, #explore-communities, #games):not(:focus-within) {
     display: none !important;
+  }
+  @media (min-width: 1200px) {
+    :host([home]) #home-posts[rpl-selected] > a:not(:hover, :focus-visible, :active) {
+      background-color: color-mix(in srgb, currentColor 5%, transparent) !important;
+    }
   }`;
 
 // Take the number out of the layout without removing it from the accessible name.
