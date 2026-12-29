@@ -67,7 +67,7 @@ test("Firefox sizes the toolbar popup to the open sections", { timeout: 30000 },
     return panel("toolbarView.innerHeight");
   };
   const closed = await measure();
-  for (const id of ["x", "youtube", "instagram", "instagram", "youtube", "x"]) {
+  for (const id of ["x", "youtube", "instagram", "reddit", "reddit", "instagram", "youtube", "x"]) {
     await panel(`toolbarView.document.getElementById("${id}").click()`);
     const height = await measure();
     const open = await panel(
@@ -130,13 +130,14 @@ for (const dark of [false, true])
       assert.equal(await panel(`${icon}.getAttribute("src")`), manifest.action.default_icon[32]);
       assert.equal(await panel(`${icon}.getAttribute("alt")`), "");
     });
-    await t.test("Other pages show three independent switches and no settings", async () => {
+    await t.test("Other pages show four independent switches and no settings", async () => {
       assert.equal(await expanded(), "");
       assert.equal(await panel("location.pathname"), `/${manifest.action.default_popup}`);
       for (const [id, name] of [
         ["x", "X"],
         ["youtube", "YouTube"],
         ["instagram", "Instagram"],
+        ["reddit", "Reddit"],
       ]) {
         const button = `document.getElementById("${id}")`;
         const toggle = `document.getElementById("${id}-enabled")`;
@@ -199,6 +200,8 @@ for (const dark of [false, true])
         assert.equal(await focus(), "back");
         assert.ok(await panel('document.querySelector("#settings").hidden'));
         assert.ok(await panel('document.querySelector("#instagram-info").checkVisibility()'));
+        await choose("guide", "reddit");
+        assert.ok(await panel('document.querySelector("#reddit-info").checkVisibility()'));
         await choose("guide", "youtube");
         assert.ok(await panel('document.querySelector("#youtube-info").checkVisibility()'));
         await click("back");
@@ -210,12 +213,15 @@ for (const dark of [false, true])
     );
     await t.test("Saved settings stay independent with all sites visible", async () => {
       await click("youtube");
+      await click("reddit");
       assert.equal(await values("x"), "720,simple,true");
       assert.equal(await values("instagram"), "720,true");
+      assert.equal(await values("reddit"), "720,true");
       assert.equal(await values("youtube"), "true,true");
       for (const [id, expected] of [
         ["x", "600,720,840,960"],
         ["instagram", "470,600,720,840"],
+        ["reddit", "0,600,720,840"],
       ]) {
         assert.equal(
           await panel(
@@ -233,6 +239,11 @@ for (const dark of [false, true])
       await saved("instagram.width", 470);
       await choose("instagram-counts", false);
       await saved("instagram.counts", false);
+      assert.equal(await values("reddit"), "720,true");
+      await choose("reddit-width", 0);
+      await saved("reddit.width", 0);
+      await choose("reddit-counts", false);
+      await saved("reddit.counts", false);
       await choose("youtube-foldComments", false);
       await saved("youtube.foldComments", false);
       await choose("x-navigation", "minimal");
@@ -240,6 +251,7 @@ for (const dark of [false, true])
       assert.equal(await values("instagram"), "470,false");
       assert.equal(await values("x"), "840,minimal,true");
       assert.equal(await values("youtube"), "false,true");
+      assert.equal(await values("reddit"), "0,false");
     });
     await t.test("Switches never collapse panels and reopening resets only the view", async () => {
       const all = await height();
@@ -251,17 +263,18 @@ for (const dark of [false, true])
         "Disabled",
       );
       assert.equal(await values("instagram"), "470,false");
-      assert.equal(await expanded(), "x,youtube,instagram");
+      assert.equal(await expanded(), "x,youtube,instagram,reddit");
       assert.equal(await height(), all);
       assert.ok(await panel('document.querySelector("#youtube-counts").matches(":enabled")'));
       await click("x");
       await click("x-enabled");
       await saved("x.enabled", false);
-      assert.equal(await expanded(), "youtube,instagram");
+      assert.equal(await expanded(), "youtube,instagram,reddit");
       await openPopup();
       await ready();
       assert.equal(await height(), closed);
       assert.equal(await expanded(), "");
+      assert.equal(await values("reddit"), "0,false");
       await click("instagram");
       await click("instagram-enabled");
       await saved("instagram.enabled", true);
@@ -313,7 +326,16 @@ for (const dark of [false, true])
       );
       for (const width of [280, 306, 320, 344]) {
         await panel(`document.querySelector("iframe").width=${width}`);
-        for (const id of ["x", "instagram", "youtube", "instagram", "x", "youtube"]) {
+        for (const id of [
+          "x",
+          "instagram",
+          "youtube",
+          "reddit",
+          "instagram",
+          "x",
+          "youtube",
+          "reddit",
+        ]) {
           await panel(`frames[0].document.getElementById("${id}").click()`);
           assert.ok(await panel(`(${fitsInFrame})(${width})`), `${width} px toggling ${id}`);
         }
@@ -321,6 +343,7 @@ for (const dark of [false, true])
     });
     await t.test("Missing access stays visible, with independent recovery", async () => {
       for (const [id, host] of [
+        ["reddit", "www.reddit.com"],
         ["instagram", "www.instagram.com"],
         ["youtube", "www.youtube.com"],
         ["x", "x.com"],

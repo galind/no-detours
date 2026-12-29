@@ -29,11 +29,11 @@ Use the [verified package and matching source ZIP](../../CONTRIBUTING.md#manual-
 
 ### Summary
 
-Search YouTube without a wall of recommendations. Open X and Instagram on Following when available, keep messages within reach and hide engagement counts on each site.
+Search YouTube without a wall of recommendations. Open X, Instagram and Reddit on Following when available. Hide engagement counts on each site.
 
 ### Description
 
-Go straight to the video you wanted, the people you follow or the conversation you came back to. No Detours simplifies three sites in desktop Firefox.
+Go straight to the video you wanted, the people you follow or the conversation you came back to. No Detours simplifies four sites in desktop Firefox.
 
 YouTube
 
@@ -46,6 +46,10 @@ Home selects Following and Recent when available. Hide trends, suggested posts a
 Instagram
 
 Open Following when available and keep Messages close. Home hides the Stories tray and recognized suggestions. Shared posts and Reels still open directly.
+
+Reddit
+
+Start on Following when available. Adjust the feed width and read threads without promoted posts or related post suggestions. Search, community rules, sorting and voting stay available.
 
 Your settings
 
@@ -67,6 +71,6 @@ The screenshots are 1280 × 800 PNGs. The paired views show real popup states si
 
 This desktop Firefox extension bundles TypeScript with esbuild. From the source archive root, use the Node.js version in .nvmrc and its bundled npm on Linux or macOS. Run npm ci and then npm run build. Compare dist/ or the ZIP in artifacts/ with the unsigned submission. BUILD.md includes optional headless tests.
 
-The three content scripts adjust the rendered interface on x.com, www.youtube.com and www.instagram.com. Storage saves local preferences. The popup identifies the active site by messaging its content script and can request restoration of access to a declared host. There is no background script, remote code, analytics or network interception.
+The four content scripts adjust the rendered interface on x.com, www.youtube.com, www.instagram.com and www.reddit.com. Storage saves local preferences. The popup identifies the active site by messaging its content script and can request restoration of access to a declared host. There is no background script, remote code, analytics or network interception.
 
-Open www.youtube.com signed out. Check search, the four Home shortcuts, a watch page with comments and Back. Switch YouTube off and on in the popup. Other sites keep their choices. On signed-in X Home, check Following and Recent when offered. On signed-in Instagram Home, check the Following request and open Messages. Site layouts can vary. The optional fixtures reproduce these controls without real accounts. Loopback permissions and the test launcher exist only in disposable test copies.
+Open www.youtube.com signed out. Check search, the four Home shortcuts, a watch page with comments and Back. Switch YouTube off and on in the popup. Other sites keep their choices. On signed-in X Home, check Following and Recent when offered. On signed-in Instagram Home, check the Following request and open Messages. On Reddit, compare a public community and a thread with the switch on and off. Check Following on a fresh signed-in Home visit. Site layouts can vary. The optional fixtures reproduce these controls without real accounts. Loopback permissions and the test launcher exist only in disposable test copies.

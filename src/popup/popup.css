@@ -210,6 +210,16 @@ input:checked::before {
   margin-left: 28px;
 }
 
+/* Leave room for all nine controls inside Firefox's 600px popup. */
+#settings:not(:has(.panel[hidden])) {
+  & .site {
+    padding-block: 3px;
+  }
+  & .panel {
+    padding-top: 0;
+  }
+}
+
 fieldset label {
   min-height: 37px;
   gap: 5px;

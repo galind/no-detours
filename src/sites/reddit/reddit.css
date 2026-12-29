@@ -1,0 +1,43 @@
+[data-nd-reddit] {
+  /* Promoted cards have their own separator. Keep the one between real posts. */
+  & shreddit-ad-post,
+  & shreddit-feed > shreddit-ad-post + hr,
+  & shreddit-sidebar-ad,
+  & shreddit-comments-page-ad,
+  & #right-sidebar-contents .right-rail-popular-communities,
+  & #right-sidebar-contents #answers-suggested-queries-pdp,
+  & #right-sidebar-contents aside:has(> pdp-right-rail reddit-pdp-right-rail-post) {
+    display: none !important;
+  }
+}
+
+[data-nd-reddit="600"] {
+  --nd-reddit-width: 600px;
+}
+[data-nd-reddit="720"] {
+  --nd-reddit-width: 720px;
+}
+[data-nd-reddit="840"] {
+  --nd-reddit-width: 840px;
+}
+
+/* Keep threads, search, profiles and narrow layouts in Reddit's own grid. */
+@media (min-width: 768px) {
+  [data-nd-reddit]:not([data-nd-reddit="native"])
+    shreddit-app:is([routename="frontpage"], [routename="subreddit"], [routename="popular"])
+    #subgrid-container:has(> .main-container.fixed-sidebar > main shreddit-feed) {
+    & > .main-container > main {
+      max-width: var(--nd-reddit-width);
+      margin-inline: auto;
+    }
+
+    /* Let Reddit size the community sidebar. Only the feed track can grow. */
+    @media (min-width: 1200px) {
+      width: fit-content !important;
+      max-width: 100% !important;
+      & > .main-container.fixed-sidebar {
+        grid-template-columns: minmax(0, var(--nd-reddit-width)) auto !important;
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@ Start with the [development setup](README.md#development). Keep changes small an
 
 ## Matching behavior across sites
 
-Keep Home and distraction filters automatic. On X and Instagram, use each site’s Following feed when available. YouTube Home keeps search and library links because visitors can search without signing in or subscribing. Keep explicit destinations, native ordering, drafts and keyboard focus intact.
+Keep Home and distraction filters automatic. On X, Instagram and Reddit, use each site’s Following feed when available. YouTube Home keeps search and library links because visitors can search without signing in or subscribing. Keep explicit destinations, native ordering, drafts and keyboard focus intact.
 
 - Reuse the same popup row when a choice has the same effect. Store it separately for each site. Keep each switch independent of the open sections. Turning a site off dims its saved options. Flag missing host access on the row and show recovery steps when selected.
 - Feed width applies to a single reading column. Keep the 720 px default and offer each site’s native width. YouTube needs room for its player, playlists and chat. Let it size those surfaces.
@@ -22,13 +22,13 @@ CI runs the local fixtures on the oldest supported desktop Firefox (140.0) and t
 
 Use headless Firefox for development. Each run starts a separate process with a disposable profile. Local tests add a loopback host match in a copy of the build and open the popup document in its own tab. The sizing test opens the toolbar popup from that tab to check Firefox’s automatic resizing. Firefox needs WebDriver access to the extension page, so the runner sets `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS` only for those processes. Keep test permissions and fixture code out of the shipping package.
 
-`npm run preview` builds the extension and saves the overview and each site’s settings, plus the corresponding Help views, in both themes as PNGs in `artifacts/`. For popup changes, review all sixteen views. Check that you can open any combination of sites, each switch stays usable and the source and release links appear in Help. Refresh the eight screenshots for the README and pull request with `cp artifacts/popup-{light,dark}{,-overview,-youtube,-instagram}.png docs/` in Bash or Zsh.
+`npm run preview` builds the extension and saves the overview and each site’s settings, plus the corresponding Help views, in both themes as PNGs in `artifacts/`. For popup changes, review all twenty views. Check that you can open any combination of sites, each switch stays usable and the source and release links appear in Help. Refresh the ten screenshots for the README and pull request with `cp artifacts/popup-{light,dark}{,-overview,-youtube,-instagram,-reddit}.png docs/` in Bash or Zsh.
 
 For a layout check, `npm run preview -- --live` also installs the unchanged build in a fresh headless profile and visits [Firefox on X](https://x.com/Firefox) signed out. It measures the reading area and saves screenshots at five viewport widths from 390 to 1440 pixels. This check depends on public posts being available, so it stays out of CI.
 
 Use `npm run preview -- --youtube` for signed-out YouTube screenshots of Home in both themes, a public search and a public watch page at three widths. It checks layout and visible controls only.
 
-Use `npm run preview -- --instagram` to check the signed-out login form and a public profile. Following and Messages require a signed-in account. Combine the public checks with `npm run preview -- --live --youtube --instagram`.
+Use `npm run preview -- --instagram` to check the signed-out login form and a public profile. Following and Messages require a signed-in account. Use `npm run preview -- --reddit` for signed-out Reddit Home, r/firefox, a thread with comments and search. Combine the public checks with `npm run preview -- --live --youtube --instagram --reddit`.
 
 ### Optional public playback check
 
@@ -40,7 +40,7 @@ The public YouTube checks decline optional cookies when the English consent dial
 
 Report fixture, public and signed-in checks separately. Use a dedicated test profile for signed-in checks. Leave personal browser sessions and cookies alone.
 
-For each site, change **Engagement counts** in an open tab and verify that the other sites keep their choices. Check the Like button and its accessible name. On Instagram try the count with a pointer and a keyboard. On YouTube check video and comment likes with a thread open.
+For each site, change **Engagement counts** in an open tab and verify that the other sites keep their choices. Check the Like or vote buttons and their accessible names. On Instagram try the count with a pointer and a keyboard. On YouTube check video and comment likes with a thread open.
 
 ### YouTube
 
@@ -56,6 +56,11 @@ For each site, change **Engagement counts** in an open tab and verify that the o
 - On Following, check that For you and the right account panel disappear. Try each feed width and resize the window. On desktop, check that photos and videos fill their frames without extra black bars. Advance a carousel, change the width again and check that the selected slide stays centered and keeps its proportions. Check the mute and arrow controls. Verify that X retains its own width.
 - Open Messages and a conversation, then use Home and Back. Check that the floating button and its avatars disappear together only when the navigation has a visible inbox link. Try the keyboard and a narrow window. Open a shared Reel, a profile and search. Leave the editor focused during a layout update. No need to send anything.
 - Disable Instagram and confirm Home and the hidden controls return to normal. Re-enable it and check the other sites’ preferences. On upgrade, try with Instagram access off and again after granting access and reloading the tab.
+
+### Reddit
+
+- Visit plain Home with For You selected. Check that Following opens once if offered. Manually change feeds, choose a sort and use Back from a thread. Try a direct feed URL, a custom feed and search. Leave a draft in the reply editor while changing settings.
+- Check card and compact views, narrow and wide layouts, and another batch of posts and comments. Keep community rules, highlights, vote buttons, reply controls and links to more comments accessible. Check that the site switch restores promoted cards, related posts and the native grid. Test an upgrade with Reddit access off, then grant access and reload.
 
 ### X
 

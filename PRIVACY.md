@@ -18,9 +18,13 @@ The extension activates X’s own controls. X may make requests and remember sel
 
 On HTTPS pages at www.instagram.com, No Detours checks the current page address, navigation controls and Home post header labels. It can open Instagram’s own Following address when you visit Home. Instagram handles that page load, feed order and interactions. No Detours does not read message or caption text, collect a following list or store page addresses.
 
+## Access to Reddit
+
+On HTTPS pages at www.reddit.com, No Detours checks the page address and visible feed controls to select Following when available. Reddit can remember that selection. The extension styles the feed, sidebar and post and comment actions locally. It does not record posts, comments, votes, searches or community memberships.
+
 ## Local preferences
 
-The storage permission saves only site switches and appearance preferences, including each site’s engagement count preference and separate widths for X and Instagram, in Firefox’s local extension storage. No Detours does not sync them. Each site switch preserves your individual preferences. The popup asks the active tab which site script is present so it can select the right settings. It does not store the site or tab address. Removing the extension normally clears its local storage.
+The storage permission saves only site switches and appearance preferences, including each site’s engagement count preference and separate widths for X, Instagram and Reddit, in Firefox’s local extension storage. No Detours does not sync them. Each site switch preserves your individual preferences. The popup asks the active tab which site script is present so it can select the right settings. It does not store the site or tab address. Removing the extension normally clears its local storage.
 
 ## Popup links
 

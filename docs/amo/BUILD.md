@@ -18,7 +18,7 @@ Compare `dist/` with the unpacked submission or compare `artifacts/no-detours-<v
 With desktop Firefox installed, set `FIREFOX_BIN` to its executable if outside the standard macOS location or missing from PATH. After building, run
 
 ```sh
-node --test tests/home.test.mjs tests/instagram.test.mjs tests/youtube.test.mjs
+node --test tests/home.test.mjs tests/instagram.test.mjs tests/reddit.test.mjs tests/youtube.test.mjs
 ```
 
-These headless checks exercise X Home and sort controls, Instagram Following and Messages, and YouTube navigation and playback controls using synthetic pages. They use disposable profiles. The loopback host, popup launcher and test background script are added only to temporary test copies. No account is needed for these fixtures.
+These headless checks exercise X Home and sort controls, Instagram Following and Messages, Reddit feeds and voting controls, and YouTube navigation and playback controls using synthetic pages. They use disposable profiles. The loopback host, popup launcher and test background script are added only to temporary test copies. No account is needed for these fixtures.

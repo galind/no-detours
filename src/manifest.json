@@ -4,7 +4,7 @@
   "version": "0.6.9",
   "author": "Guillem Galindo",
   "homepage_url": "https://github.com/galind/no-detours",
-  "description": "Browse what you came for. Open X on Following, search YouTube without a Home feed and use Instagram with fewer distractions.",
+  "description": "Browse what you came for. Search YouTube without a Home feed. Open X, Instagram and Reddit on Following when available.",
   "browser_specific_settings": {
     "gecko": {
       "id": "no-detours@galind.github.io",
@@ -48,6 +48,12 @@
       "run_at": "document_start",
       "css": ["instagram.css"],
       "js": ["instagram.js"]
+    },
+    {
+      "matches": ["https://www.reddit.com/*"],
+      "run_at": "document_start",
+      "css": ["reddit.css"],
+      "js": ["reddit.js"]
     }
   ]
 }

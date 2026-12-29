@@ -9,6 +9,7 @@
     {
       "includes": [
         "src/sites/instagram/instagram.css",
+        "src/sites/reddit/reddit.css",
         "src/sites/x/x.css",
         "src/sites/youtube/youtube.css"
       ],

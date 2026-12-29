@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-US">
+  <meta charset="utf-8">
+  <style>
+  body {
+    margin: 0;
+  }
+  #subgrid-container {
+    width: 100%;
+    max-width: 1072px;
+    margin: auto;
+  }
+  .main-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 316px;
+    gap: 24px;
+  }
+  main {
+    width: 100%;
+    min-width: 0;
+  }
+  #right-sidebar-contents {
+    width: 316px;
+  }
+  shreddit-post,
+  shreddit-feed,
+  shreddit-comment-action-row,
+  faceplate-tabgroup {
+    display: block;
+  }
+  @media (max-width: 900px) {
+    .main-container {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #right-sidebar-contents {
+      display: none;
+    }
+  }
+  </style>
+  <shreddit-app routename="frontpage">
+    <header>
+      <input id="search" type="search">
+      <a id="login-button" href="/login/" hidden>Log in</a>
+      <a id="inbox" href="/message/inbox/">Inbox</a>
+    </header>
+    <div id="subgrid-container">
+      <div class="main-container fixed-sidebar">
+        <main id="main-content">
+          <div id="interest-feed-header"></div>
+          <button type="button" id="sort">New</button>
+          <shreddit-feed>
+            <article><shreddit-post id="first">Promoted plant varieties</shreddit-post></article>
+            <hr id="divider">
+            <shreddit-ad-post id="promotion">An ad</shreddit-ad-post>
+            <hr id="ad-divider">
+            <article><shreddit-post id="last">Local gardens</shreddit-post></article>
+          </shreddit-feed>
+          <shreddit-comments-page-ad id="inline-ad">An ad</shreddit-comments-page-ad>
+          <shreddit-comment-tree>
+            <shreddit-comment-action-row id="reply"></shreddit-comment-action-row>
+            <button type="button" id="more">
+              <faceplate-number>12</faceplate-number> more replies
+            </button>
+            <textarea id="draft"></textarea>
+          </shreddit-comment-tree>
+        </main>
+        <div id="right-sidebar-contents">
+          <aside class="right-rail-popular-communities" id="popular">Popular communities</aside>
+          <aside id="answers-suggested-queries-pdp">People also ask</aside>
+          <aside id="related">
+            <pdp-right-rail
+              ><reddit-pdp-right-rail-post>Related post</reddit-pdp-right-rail-post></pdp-right-rail
+            >
+          </aside>
+          <aside id="rules">
+            Rules
+            <faceplate-number id="members">123</faceplate-number> members
+            <shreddit-sidebar-ad id="sidebar-ad">An ad</shreddit-sidebar-ad>
+            <a id="wiki" href="/r/garden/wiki/">Community wiki</a>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </shreddit-app>
+  <script>
+  function defineRow(tag) {
+    customElements.define(
+      tag,
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.shadowRoot) return;
+          const root = this.attachShadow({ mode: "open" });
+          const native = new CSSStyleSheet();
+          native.replaceSync("button { min-width: 32px }");
+          root.adoptedStyleSheets = [native];
+          root.innerHTML = `<slot></slot>
+            <shreddit-vote-animations>
+              <button upvote aria-pressed="false">Upvote</button>
+              <span><faceplate-number>27</faceplate-number></span>
+              <button downvote>Downvote</button>
+            </shreddit-vote-animations>
+            <button data-action-bar-action="comments">Comments <faceplate-number>9</faceplate-number></button>
+            <faceplate-number id="views">489</faceplate-number> views`;
+          root.querySelector("[upvote]").onclick = (event) => {
+            event.target.ariaPressed = "true";
+          };
+        }
+      },
+    );
+  }
+  defineRow("shreddit-post");
+  customElements.define("faceplate-tabgroup", class extends HTMLElement {});
+  window.switches = 0;
+  window.tabs = (current = "For You", next = "Following") => {
+    document.querySelector("#interest-feed-header").innerHTML = `
+        <faceplate-tabgroup id="feed-tab-group">
+          <button type="button" id="feed-tab-1" class="tab-selected">${current}</button>
+          <button type="button" id="feed-tab-2">${next}</button>
+        </faceplate-tabgroup>`;
+    document.querySelector("#feed-tab-2").onclick = () => {
+      window.switches++;
+    };
+  };
+  </script>
+</html>
