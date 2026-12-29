@@ -3,8 +3,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setTimeout as delay } from "node:timers/promises";
-import { assets, labelAtMerge, labels, mergedPR, publish, request } from "./github.mjs";
+import { assets, labelAtMerge, labels, mergedPRs, publish, request } from "./github.mjs";
 import { paths, setVersion, versionFiles } from "./version.mjs";
 
 export const milestones = {
@@ -57,23 +56,47 @@ function tagTarget(version) {
 }
 
 function history(baseline) {
-  const commits = git("log", "--first-parent", "--format=%s", `${baseline}..HEAD`);
-  return [...commits.matchAll(/^Release v(\d+\.\d+\.\d+) for #\d+ \(([a-f0-9]{40})\)$/gm)].map(
-    ([, version, source]) => ({ version, source }),
-  );
+  const commits = git("log", "--first-parent", "--format=%H %s", `${baseline}..HEAD`);
+  const record = /^([a-f0-9]{40}) Release v(\d+\.\d+\.\d+) for #\d+ \(([a-f0-9]{40})\)$/gm;
+  return [...commits.matchAll(record)].map(([, commit, version, source]) => ({
+    commit,
+    version,
+    source,
+  }));
 }
 
-export async function plan(api, sha, milestone, originals = milestones) {
+async function associations(api, commits, entries, wait) {
+  // The workflow's own version commit is tagged or carries the tag as a second
+  // parent when main advanced during validation. Don't retry those on every run.
+  const pending = new Set(commits);
+  for (const { commit, version } of entries) {
+    if (!pending.has(commit)) continue;
+    const tag = tagTarget(version);
+    if (tag && (commit === tag || git("show", "-s", "--format=%P", commit).split(" ")[1] === tag)) {
+      pending.delete(commit);
+    }
+  }
+  const matches = await mergedPRs(api, pending, wait);
+  for (const commit of pending) {
+    if (matches.has(commit)) continue;
+    // Missing metadata is ambiguous for merge commits and GitHub-created
+    // single-parent commits (including squashes). Never use a subject as proof.
+    const [parents, committer] = git("show", "-s", "--format=%P%n%ce", commit).split("\n");
+    if (parents.includes(" ") || committer === "noreply@github.com") {
+      throw new Error(
+        `Unresolved merge association for ${commit}. Rerun all jobs after GitHub updates.`,
+      );
+    }
+  }
+  return matches;
+}
+
+export async function plan(api, sha, milestone, originals = milestones, wait) {
   assert.match(sha, /^[a-f0-9]{40}$/);
   git("merge-base", "--is-ancestor", sha, "HEAD");
-  let pr = await mergedPR(api, sha);
-  // The push webhook can precede GitHub's PR association.
-  if (!pr && api === request) {
-    await delay(10000);
-    pr = await mergedPR(api, sha);
-  }
-  if (!pr && !milestone) return;
   const entries = history(originals["0.2.0"]);
+  const pr = (await associations(api, [sha], entries, wait)).get(sha);
+  if (!pr && !milestone) return { skip: `Direct push ${sha} is ineligible for a release.` };
   const existing = entries.findIndex((entry) => entry.source === sha);
   const previous = entries[existing + 1] ?? { version: "0.2.0", source: originals["0.2.0"] };
   let version;
@@ -86,7 +109,7 @@ export async function plan(api, sha, milestone, originals = milestones) {
     start = git("rev-parse", `${sha}^`);
   } else {
     const label = await labelAtMerge(api, pr);
-    if (!label) return;
+    if (!label) return { skip: `No release for #${pr.number}. No release label at merge.` };
     version = bump(previous.version, label);
     start = previous.source;
     if (existing >= 0) {
@@ -103,8 +126,9 @@ export async function plan(api, sha, milestone, originals = milestones) {
   const changes = [];
   const range = git("rev-list", "--first-parent", "--reverse", `${start}..${sha}`).split("\n");
   assert.ok(range.includes(sha), "Out-of-order release. Check earlier runs.");
+  const earlier = await associations(api, range.slice(0, -1), entries, wait);
   for (const commit of range) {
-    const change = commit === sha ? pr : await mergedPR(api, commit);
+    const change = commit === sha ? pr : earlier.get(commit);
     if (!change) continue;
     if (commit !== sha && (await labelAtMerge(api, change))) {
       throw new Error(`Finish the release for #${change.number} first, then retry.`);
@@ -153,8 +177,10 @@ if (import.meta.main) {
   const { MILESTONE, GITHUB_SHA, GITHUB_OUTPUT, RELEASE_TREE } = process.env;
   const candidate = await plan(request, MILESTONE ? milestones[MILESTONE] : GITHUB_SHA, MILESTONE);
   const publishing = process.argv[2] === "publish";
-  if (publishing) assert.ok(candidate, "Missing approved release request");
-  if (candidate) {
+  if (candidate.skip) {
+    assert.ok(!publishing, "Missing approved release request");
+    console.log(candidate.skip);
+  } else {
     const { source, version, tree, notes } = candidate;
     console.log(`No Detours v${version} from ${source}\n${notes}`);
     if (publishing) {
