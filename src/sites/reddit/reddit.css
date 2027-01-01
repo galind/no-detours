@@ -1,0 +1,244 @@
+[data-nd-reddit] {
+  /* Promoted cards have their own separator. Keep the one between real posts. */
+  & shreddit-ad-post,
+  & shreddit-feed > shreddit-ad-post + hr,
+  & shreddit-sidebar-ad,
+  & shreddit-comments-page-ad,
+  & #right-sidebar-container :is(recent-posts, [data-testid="recent-history"]),
+  & #right-sidebar-contents .right-rail-popular-communities,
+  & #right-sidebar-contents #answers-suggested-queries-pdp,
+  & #right-sidebar-contents aside:has(> pdp-right-rail reddit-pdp-right-rail-post) {
+    display: none !important;
+  }
+
+  /* Keep the native Home, custom feeds, communities and account actions. */
+  & reddit-header-large :is(advertise-button, #advertise-button),
+  & left-nav-top-section > [slot="sr-creation-entrypoint-experiment"]:not(:focus-within),
+  & reddit-sidebar-nav faceplate-tracker[source="nav"][noun="create_community"]:not(:focus-within),
+  &
+    :is(reddit-sidebar-nav, #left-sidebar-container)
+    :is([noun="games_drawer"], [noun="games_drawer"] + hr),
+  &
+    :is(reddit-sidebar-nav, #left-sidebar-container):has(left-nav-top-section[home])
+    :is(
+      #recent-communities-section,
+      #recent-communities-section + hr,
+      faceplate-expandable-section-helper:has(> details > summary[aria-controls="RESOURCES"])
+    ),
+  &
+    shreddit-app:has(reddit-header-large #login-button:not([hidden]))
+    #left-sidebar-container
+    > faceplate-tracker[noun="static_left_rail_banner"],
+  &
+    shreddit-app[routename="frontpage"]
+    #feed-tab-group
+    > [data-nd-reddit-for-you]:not(:focus-within) {
+    display: none !important;
+  }
+}
+
+/* Reddit keeps a slot for For You even when its button is hidden. */
+[data-nd-reddit][data-nd-reddit-single-tab]
+  shreddit-app[routename="frontpage"]
+  #feed-tab-group:not(:has(> [data-nd-reddit-for-you]:focus-within)) {
+  --button-gap: 0px;
+  & > button > .bottom-border-selected {
+    display: none !important;
+  }
+}
+
+/* Keep the floating drawer's dividers and the native collapse controls. */
+@media (min-width: 1200px) {
+  [data-nd-reddit]
+    flex-left-nav-container[expanded="1"]
+    #flex-left-nav-container:has(left-nav-top-section[home]) {
+    border-inline-end-color: transparent !important;
+
+    & reddit-sidebar-nav > nav > hr {
+      display: none !important;
+    }
+
+    &
+      summary:is([aria-controls="multireddits_section"], [aria-controls="communities_section"])
+      .text-caption-1 {
+      font-weight: 500 !important;
+      letter-spacing: normal !important;
+      text-transform: none !important;
+    }
+  }
+}
+
+/* Keep titles, flair and links in pinned cards when scores are hidden. */
+[data-nd-reddit-counts] community-highlight-card > [slot="upvotes-and-comments"] {
+  display: none !important;
+}
+
+/* Repost and award buttons are slotted into the action bar from the light DOM. */
+[data-nd-reddit-counts] shreddit-post :is([slot="repost-button"], [slot="award-button"]) {
+  --ab-repost-gap: 0px;
+  --ab-award-gap: 0px;
+  & :is(faceplate-number, rpl-number, .rpl-cab--content) {
+    position: absolute !important;
+    width: 1px !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  & .rpl-cab--leading-icon > span:has(> svg) {
+    margin-inline-end: 0 !important;
+  }
+}
+
+[data-nd-reddit="600"] {
+  --nd-reddit-width: 600px;
+}
+[data-nd-reddit="720"] {
+  --nd-reddit-width: 720px;
+}
+[data-nd-reddit="840"] {
+  --nd-reddit-width: 840px;
+}
+
+/* Home has no community sidebar. Drop Recent Posts and reclaim its grid track. */
+[data-nd-reddit] shreddit-app[routename="frontpage"] #right-sidebar-container {
+  display: none !important;
+}
+
+/* Keep search, profiles and narrow layouts in Reddit's own grid. */
+@media (min-width: 768px) {
+  [data-nd-reddit]:not([data-nd-reddit="native"])
+    shreddit-app:is([routename="subreddit"], [routename="popular"])
+    #subgrid-container:has(> .main-container.fixed-sidebar > main shreddit-feed):not(
+      :has(#nd-reddit-community[aria-expanded="false"])
+    ),
+  [data-nd-reddit]
+    shreddit-app:is([routename="post_page"], [routename="comments_page"])
+    #subgrid-container:has(#nd-reddit-community[aria-expanded="true"]) {
+    & > .main-container > main {
+      max-width: var(--nd-reddit-width);
+      margin-inline: auto;
+    }
+
+    /* Let Reddit size the community sidebar. Only the feed track can grow. */
+    @media (min-width: 1200px) {
+      width: fit-content !important;
+      max-width: 100% !important;
+      & > .main-container.fixed-sidebar {
+        grid-template-columns: minmax(0, var(--nd-reddit-width)) auto !important;
+      }
+    }
+  }
+
+  [data-nd-reddit]:not([data-nd-reddit="native"])
+    shreddit-app[routename="frontpage"]
+    #subgrid-container:has(> .main-container > main :is(shreddit-feed, #feed-tab-group)),
+  [data-nd-reddit]
+    shreddit-app:is([routename="subreddit"], [routename="post_page"], [routename="comments_page"])
+    #subgrid-container:has(#nd-reddit-community[aria-expanded="false"]) {
+    width: 100% !important;
+    max-width: 100% !important;
+    & #right-sidebar-container {
+      display: none !important;
+    }
+    & > .main-container {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    & > :is(.main-container, .subreddit-feed-masthead) {
+      max-width: var(--nd-reddit-width);
+      margin-inline: auto;
+      /* Align with Search when there's room on both sides of the feed. */
+      @media (min-width: 1200px) {
+        margin-inline-start: max(
+          0px,
+          (100% - var(--nd-reddit-width) - var(--flex-nav-width, 0px)) /
+          2
+        );
+      }
+    }
+  }
+}
+
+/* A single header row replaces the banner and overlapping desktop avatar. */
+[data-nd-reddit] shreddit-app[routename="subreddit"] #subgrid-container:has(#nd-reddit-community) {
+  & .subreddit-feed-masthead {
+    & #subreddit-banner-img {
+      display: none !important;
+    }
+    & > section {
+      top: auto !important;
+      margin-block: 1rem 0 !important;
+    }
+    & > section > div {
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center !important;
+    }
+    & > section > div > div:has(h1) {
+      align-items: center !important;
+    }
+    &
+      :is(
+        div:has(> #subreddit-icon-img-desktop),
+        #subreddit-icon-img-desktop,
+        #subreddit-icon-img-desktop img
+      ) {
+      width: 2.75rem !important;
+      height: 2.75rem !important;
+    }
+    & h1 {
+      margin: 0 !important;
+      font-size: 1.375rem !important;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+/* Let long bylines and flair use the full row before wrapping the actions. */
+[data-nd-reddit] #pdp-credit-bar:has(#nd-reddit-community) {
+  flex-wrap: wrap;
+  /* Reddit's floating Back button can overlap the left navigation at 840px. */
+  & pdp-back-button {
+    position: static !important;
+  }
+  & > :has(> #nd-reddit-community) {
+    margin-inline-start: auto;
+  }
+  & #nd-reddit-community {
+    margin-inline-end: 0;
+    padding-inline: 0.5rem;
+  }
+}
+
+[data-nd-reddit] #nd-reddit-community {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-inline-end: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 2rem;
+  color: var(--color-secondary-plain-weak, inherit);
+  background: transparent;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  &:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    color: inherit;
+    background: var(
+      --color-neutral-background-hover,
+      color-mix(in srgb, currentColor 8%, transparent)
+    );
+  }
+  &::after {
+    content: "";
+    width: 0.375rem;
+    height: 0.375rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+  &[aria-expanded="true"]::after {
+    transform: rotate(225deg) translate(-1px, -1px);
+  }
+}

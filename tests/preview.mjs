@@ -22,7 +22,7 @@ for (const dark of [false, true]) {
     );
     await panel("document.fonts.ready");
     const width = await panel("document.body.offsetWidth");
-    for (const site of ["overview", "x", "youtube", "instagram"]) {
+    for (const site of ["overview", "x", "youtube", "instagram", "reddit"]) {
       const prefix = site === "x" ? name : `${name}-${site}`;
       if (site !== "overview") await panel(`document.getElementById("${site}").click()`);
       for (const info of [false, true]) {
@@ -161,5 +161,86 @@ if (process.argv.includes("--youtube")) {
       assert.ok(!(await visible("ytd-watch-flexy #related")));
       await capture(send, page, `youtube-watch-${width}`);
     }
+  });
+}
+
+if (process.argv.includes("--reddit")) {
+  test("Public Reddit Home, community, thread and search", { timeout: 60000 }, async (t) => {
+    const { send, page, evaluate, navigate } = await firefox(t);
+    const reddit = (expression) => evaluate(page, expression);
+    const visit = (path) => navigate(page, `https://www.reddit.com${path}`);
+    const visible = (selector) =>
+      reddit(`document.querySelector('${selector}')?.checkVisibility()`);
+    async function checkColumn() {
+      assert.equal(await reddit("document.querySelector('main').offsetWidth"), 720);
+      assert.ok(!(await visible("#right-sidebar-container")));
+      assert.ok(
+        await reddit(
+          'Math.abs(document.querySelector("main").getBoundingClientRect().x + 360 - innerWidth / 2) <= 1',
+        ),
+        "Reading column centered under Search",
+      );
+    }
+    async function checkCommunity() {
+      await until(() => visible("#nd-reddit-community"), "Community information button");
+      await checkColumn();
+      await reddit('document.querySelector("#nd-reddit-community").click()');
+      assert.ok(await visible("#right-sidebar-container"));
+      assert.ok(await visible("#right-sidebar-contents shreddit-subreddit-header"));
+      await reddit('document.querySelector("#nd-reddit-community").click()');
+    }
+    const filtered = () =>
+      reddit(`![...document.querySelectorAll(
+      'shreddit-ad-post, shreddit-sidebar-ad, shreddit-comments-page-ad, #popular-communities-list, #answers-suggested-queries-pdp, reddit-pdp-right-rail-post'
+    )].some(node => node.checkVisibility())`);
+    const hiddenScore = (host) =>
+      reddit(`[...document.querySelectorAll('${host}')].some(node => {
+      const row = node.shadowRoot;
+      const score = row?.querySelector("shreddit-vote-animations faceplate-number");
+      return score && getComputedStyle(score).opacity === "0" &&
+        row.querySelector("[upvote]")?.checkVisibility() && row.querySelector("[downvote]")?.checkVisibility();
+    })`);
+    await send("browsingContext.setViewport", {
+      context: page,
+      viewport: { width: 1440, height: 900 },
+    });
+    for (const path of ["/", "/r/firefox/"]) {
+      await visit(path);
+      // A fresh profile can get an intermediate page before the signed-out feed.
+      await until(
+        async () =>
+          (await reddit(`location.pathname === "${path}" && document.readyState === "complete"`)) &&
+          (await hiddenScore("shreddit-post")),
+        `Post controls with a hidden score on ${path}`,
+      );
+      assert.ok(await visible("reddit-search-large"));
+      assert.ok(await visible("shreddit-sort-dropdown"));
+      assert.ok(await filtered());
+      assert.equal(await reddit('new URLSearchParams(location.search).has("feed")'), false);
+      if (path === "/") {
+        await checkColumn();
+      } else {
+        await checkCommunity();
+        assert.ok(!(await visible("#subreddit-banner-img")));
+        assert.ok(await visible(".subreddit-feed-masthead h1"));
+      }
+    }
+    await visit("/r/firefox/comments/1xsnvnd/firefox_free_vpn_is_unlimited_for_the_holiday/");
+    await checkCommunity();
+    assert.ok(await visible("#pdp-credit-bar pdp-back-button"));
+    assert.ok(await visible("#pdp-credit-bar shreddit-post-overflow-menu"));
+    // Reddit loads the action rows on scroll and may reset scroll during startup.
+    await until(async () => {
+      await reddit("document.querySelector('shreddit-comment-tree')?.scrollIntoView()");
+      return hiddenScore("shreddit-comment-action-row");
+    }, "Comment votes and score");
+    assert.ok(await visible("shreddit-comment-tree"));
+    assert.ok(await filtered());
+    await visit("/search/?q=firefox");
+    await until(
+      () => visible('[data-testid="search-counter-row"]'),
+      "Search results with metadata",
+    );
+    assert.ok(await visible("reddit-search-large"));
   });
 }

@@ -7,13 +7,18 @@ import manifest from "../dist/manifest.json" with { type: "json" };
 import { assets } from "../scripts/github.mjs";
 import { versionFiles } from "../scripts/version.mjs";
 
-test("Only the three supported HTTPS hosts receive content scripts", () => {
+test("Only the four supported HTTPS hosts receive content scripts", () => {
   assert.deepEqual(manifest.permissions, ["storage"]);
   assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.optional_host_permissions, undefined);
   assert.deepEqual(
     manifest.content_scripts.flatMap((s) => s.matches),
-    ["https://x.com/*", "https://www.youtube.com/*", "https://www.instagram.com/*"],
+    [
+      "https://x.com/*",
+      "https://www.youtube.com/*",
+      "https://www.instagram.com/*",
+      "https://www.reddit.com/*",
+    ],
   );
   assert.equal(manifest.background, undefined);
   for (const script of manifest.content_scripts) {
@@ -42,6 +47,8 @@ test("production ZIP matches the manifest, Firefox ID, files and checksum", () =
     "popup.css",
     "popup.html",
     "popup.js",
+    "reddit.css",
+    "reddit.js",
     "x.css",
     "x.js",
     "youtube.css",

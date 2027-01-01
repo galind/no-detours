@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en-US">
+  <meta charset="utf-8">
+  <style>
+  body {
+    margin: 0;
+  }
+  #subgrid-container {
+    width: 100%;
+    max-width: 1072px;
+    margin: auto;
+  }
+  @media (min-width: 1200px) {
+    .grid-container {
+      display: grid;
+      --flex-nav-width: 272px;
+      grid-template-columns: var(--flex-nav-width) minmax(0, 1fr);
+    }
+    #subgrid-container {
+      grid-column: 2;
+    }
+  }
+  .main-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 316px;
+    gap: 24px;
+  }
+  main {
+    width: 100%;
+    min-width: 0;
+  }
+  #interest-feed-header,
+  shreddit-feed article {
+    padding-inline: 16px;
+  }
+  #feed-tab-group button {
+    padding: 0;
+    border: 0;
+    height: 40px;
+  }
+  .bottom-border-selected {
+    height: 2px;
+    display: block;
+    background: currentColor;
+  }
+  #flex-left-nav-container {
+    border-inline-end: 1px solid grey;
+  }
+  summary .text-caption-1 {
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  #right-sidebar-contents {
+    width: 316px;
+  }
+  #subreddit-banner-img {
+    height: 64px;
+  }
+  #pdp-credit-bar {
+    position: relative;
+  }
+  @media (min-width: 1480px) {
+    pdp-back-button {
+      position: absolute;
+      inset-inline-start: -40px;
+    }
+  }
+  .subreddit-feed-masthead section > div,
+  .subreddit-feed-masthead section > div > div,
+  #pdp-credit-bar,
+  #pdp-credit-bar > span,
+  #community-tools {
+    display: flex;
+    justify-content: space-between;
+  }
+  #subreddit-icon-img-desktop {
+    display: block;
+    width: 88px;
+    height: 88px;
+  }
+  shreddit-post,
+  shreddit-feed,
+  shreddit-comment-tree,
+  shreddit-comment-action-row,
+  faceplate-tabgroup {
+    display: block;
+  }
+  @media (width < 960px) {
+    .main-container {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #right-sidebar-container {
+      display: none;
+    }
+  }
+  </style>
+  <shreddit-app routename="frontpage">
+    <reddit-header-large>
+      <advertise-button id="advertise">Advertise</advertise-button>
+      <input id="search" type="search">
+      <a id="login-button" href="/login/" hidden>Log in</a>
+      <a id="inbox" href="/message/inbox/">Inbox</a>
+      <button id="create" type="button">Create</button>
+      <faceplate-tracker source="nav" noun="create_community" id="account-create"
+        >Start a community</faceplate-tracker
+      >
+    </reddit-header-large>
+    <div id="left-sidebar-container">
+      <faceplate-tracker noun="static_left_rail_banner" id="signup">Sign up</faceplate-tracker>
+    </div>
+    <div class="grid-container">
+      <flex-left-nav-container expanded="1">
+        <div id="flex-left-nav-container">
+          <button id="flex-nav-collapse-button" type="button">Collapse</button>
+          <reddit-sidebar-nav id="left-sidebar">
+            <nav>
+              <left-nav-top-section home popular news explore>
+                <button type="button" id="start-community" slot="sr-creation-entrypoint-experiment">
+                  Start a community
+                </button>
+              </left-nav-top-section>
+              <hr id="nav-divider">
+              <faceplate-tracker noun="games_drawer" id="games-drawer"
+                >Games on Reddit</faceplate-tracker
+              >
+              <hr id="games-divider">
+              <details open>
+                <summary aria-controls="multireddits_section">
+                  <span class="text-caption-1">Custom feeds</span>
+                </summary>
+                <a id="custom" href="/user/example/m/gardens/">Gardens</a>
+              </details>
+              <div id="recent-communities-section">Recent</div>
+              <details open>
+                <summary aria-controls="communities_section">
+                  <span class="text-caption-1">Communities</span>
+                </summary>
+                <a id="communities" href="/r/garden/">r/garden</a>
+              </details>
+              <nav>
+                <faceplate-expandable-section-helper id="resources">
+                  <details open>
+                    <summary aria-controls="RESOURCES">Resources</summary>
+                    <div id="RESOURCES">Advertise</div>
+                  </details>
+                </faceplate-expandable-section-helper>
+              </nav>
+            </nav>
+          </reddit-sidebar-nav>
+        </div>
+      </flex-left-nav-container>
+      <div id="subgrid-container">
+        <div class="main-container fixed-sidebar">
+          <main id="main-content">
+            <div id="interest-feed-header"></div>
+            <button type="button" id="sort">New</button>
+            <shreddit-feed>
+              <article>
+                <shreddit-post id="first"
+                  >Promoted plant varieties
+                  <button type="button" slot="repost-button" aria-label="Repost" id="repost">
+                    <svg width="16" height="16" aria-hidden="true"></svg>
+                    <span class="rpl-cab--content" id="reposts">1</span>
+                  </button>
+                  <button type="button" slot="share-button" id="share">
+                    <span class="rpl-cab--content" id="share-label">Share</span>
+                  </button>
+                </shreddit-post>
+              </article>
+              <hr id="divider">
+              <shreddit-ad-post id="promotion">An ad</shreddit-ad-post>
+              <hr id="ad-divider">
+              <article><shreddit-post id="last">Local gardens</shreddit-post></article>
+            </shreddit-feed>
+            <shreddit-comments-page-ad id="inline-ad">An ad</shreddit-comments-page-ad>
+            <shreddit-comment-tree>
+              <shreddit-comment-action-row id="reply"></shreddit-comment-action-row>
+              <button type="button" id="more">
+                <faceplate-number>12</faceplate-number> more replies
+              </button>
+              <textarea id="draft"></textarea>
+            </shreddit-comment-tree>
+          </main>
+          <div id="right-sidebar-container">
+            <div id="right-sidebar-contents">
+              <recent-posts id="recent-posts">Recent posts</recent-posts>
+              <aside class="right-rail-popular-communities" id="popular">Popular communities</aside>
+              <aside id="answers-suggested-queries-pdp">People also ask</aside>
+              <aside id="related">
+                <pdp-right-rail
+                  ><reddit-pdp-right-rail-post
+                    >Related post</reddit-pdp-right-rail-post
+                  ></pdp-right-rail
+                >
+              </aside>
+              <aside id="rules">
+                Rules
+                <faceplate-number id="members">123</faceplate-number> members
+                <shreddit-sidebar-ad id="sidebar-ad">An ad</shreddit-sidebar-ad>
+                <a id="wiki" href="/r/garden/wiki/">Community wiki</a>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </shreddit-app>
+  <template id="thread">
+    <shreddit-post view-context="CommentsPage" post-type="gallery">
+      <div id="pdp-credit-bar" slot="credit-bar">
+        <span>
+          <pdp-back-button><button type="button" id="back">Back</button></pdp-back-button>
+          <a id="sub" href="/r/garden/">r/garden</a>
+          <a id="author" href="/user/fern/">u/fern</a>
+        </span>
+        <span>
+          <shreddit-post-overflow-menu>
+            <button type="button" id="post-menu">More</button>
+          </shreddit-post-overflow-menu>
+        </span>
+      </div>
+      <h1 id="title">Gardens at sunrise</h1>
+      <div id="gallery">
+        <button type="button" id="next">Next photo</button>
+      </div>
+    </shreddit-post>
+    <comment-body-header>
+      <input type="search" id="search-comments" aria-label="Search comments">
+    </comment-body-header>
+  </template>
+  <template id="community-header">
+    <reddit-skip-to-sidebar></reddit-skip-to-sidebar>
+    <div class="subreddit-feed-masthead">
+      <div><div id="subreddit-banner-img"></div></div>
+      <section aria-label="Community actions">
+        <div>
+          <div>
+            <div><span id="subreddit-icon-img-desktop"></span></div>
+            <div><h1 id="name">r/garden</h1></div>
+          </div>
+          <div>
+            <button type="button" id="post">Create Post</button>
+            <button type="button" id="notifications">Notifications</button>
+            <button type="button" id="join">Joined</button>
+            <button type="button" id="menu">More</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </template>
+  <template id="community-feed">
+    <div id="community-tools">
+      <shreddit-async-loader bundlename="shreddit_sort_dropdown">
+        <button type="button" id="community-sort">Best</button>
+        <button type="button" id="view">Card</button>
+      </shreddit-async-loader>
+    </div>
+    <community-highlight-carousel>
+      <h3 slot="title" id="pins">Community highlights</h3>
+      <a slot="content" href="/r/garden/comments/news/" id="pinned">
+        <community-highlight-card>
+          <span slot="title" id="headline">Garden show</span>
+          <span slot="upvotes-and-comments" id="pin-counts">18 votes · 35 comments</span>
+        </community-highlight-card>
+      </a>
+      <div slot="content" class="highlight-banner" id="interactive">
+        <button type="button" id="calendar">Interactive calendar</button>
+      </div>
+    </community-highlight-carousel>
+  </template>
+  <script>
+  customElements.define(
+    "reddit-skip-to-sidebar",
+    class extends HTMLElement {
+      connectedCallback() {
+        const root = this.attachShadow({ mode: "open" });
+        root.innerHTML =
+          '<a href="#left-sidebar-container">Skip to navigation</a><a href="#right-sidebar-container">Skip to sidebar</a>';
+        root.addEventListener("click", (event) => {
+          event.preventDefault();
+          document.querySelector(event.target.hash).querySelector("a")?.focus();
+        });
+      }
+    },
+  );
+  window.community = () => {
+    document.querySelector("shreddit-app").setAttribute("routename", "subreddit");
+    document
+      .querySelector("#subgrid-container")
+      .prepend(document.querySelector("#community-header").content.cloneNode(true));
+    document
+      .querySelector("main")
+      .prepend(document.querySelector("#community-feed").content.cloneNode(true));
+    document.querySelector("#rules").className = "subreddit-right-rail-community-info";
+    document.querySelector("#rules").ariaLabel = "Community information";
+  };
+  window.defineHighlights = () => {
+    customElements.define(
+      "community-highlight-carousel",
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.shadowRoot) return;
+          const root = this.attachShadow({ mode: "open" });
+          root.innerHTML =
+            '<button type="button"><slot name="title"></slot></button><slot name="content"></slot>';
+          const contents = root.querySelector('[name="content"]');
+          root.querySelector("button").onclick = () => {
+            if (contents.isConnected) contents.remove();
+            else root.append(contents);
+          };
+        }
+      },
+    );
+  };
+  function defineRow(tag) {
+    customElements.define(
+      tag,
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.shadowRoot) return;
+          const root = this.attachShadow({ mode: "open" });
+          const native = new CSSStyleSheet();
+          native.replaceSync("button { min-width: 32px }");
+          root.adoptedStyleSheets = [native];
+          root.innerHTML = `<slot name="credit-bar"></slot><slot></slot><slot name="repost-button"></slot><slot name="share-button"></slot>
+            <shreddit-vote-animations>
+              <button upvote aria-pressed="false">Upvote</button>
+              <span><faceplate-number>27</faceplate-number></span>
+              <button downvote>Downvote</button>
+            </shreddit-vote-animations>
+            <button data-action-bar-action="comments">Comments <faceplate-number>9</faceplate-number></button>
+            <faceplate-number id="views">489</faceplate-number> views`;
+          root.querySelector("[upvote]").onclick = (event) => {
+            event.target.ariaPressed = "true";
+          };
+        }
+      },
+    );
+  }
+  defineRow("shreddit-post");
+  customElements.define(
+    "left-nav-top-section",
+    class extends HTMLElement {
+      connectedCallback() {
+        if (this.shadowRoot) return;
+        this.attachShadow({ mode: "open" }).innerHTML = `
+        <style>#home-posts > a { background-color: rgb(40, 50, 55) }</style>
+        <li id="home-posts" rpl-selected><a href="/?feed=home">Home</a></li>
+        <a id="popular-posts" href="/r/popular/">Popular</a>
+        <a id="news-posts" href="/news/">News</a>
+        <a id="explore-communities" href="/explore/">Explore</a>
+        <a id="games" href="/games/">Games</a>
+        <a id="chat" href="/chat/">Chat</a>
+        <slot name="sr-creation-entrypoint-experiment"></slot>`;
+      }
+    },
+  );
+  customElements.define(
+    "faceplate-tabgroup",
+    class extends HTMLElement {
+      connectedCallback() {
+        if (this.shadowRoot) return;
+        // Each tab keeps its own wrapper and gap even when its button is hidden.
+        this.attachShadow({ mode: "open" }).innerHTML = `
+        <style>:host { --button-gap: 32px } div { display: flex; gap: var(--button-gap) }</style>
+        <div role="tablist">
+          <span role="tab"><slot name="first"></slot></span>
+          <span role="tab"><slot name="second"></slot></span>
+          <slot></slot>
+        </div>`;
+      }
+    },
+  );
+  window.switches = 0;
+  window.tabs = (current = "For You", next = "Following") => {
+    document.querySelector("#interest-feed-header").innerHTML = `
+        <faceplate-tabgroup id="feed-tab-group">
+          <button type="button" id="feed-tab-1" slot="first" class="tab-selected">${current}<span class="bottom-border-selected"></span></button>
+          <button type="button" id="feed-tab-2" slot="second">${next}<span class="bottom-border-selected"></span></button>
+          <button type="button" slot="back-button" aria-label="Back"></button>
+          <button type="button" slot="forward-button" aria-label="Forward"></button>
+        </faceplate-tabgroup>`;
+    document.querySelector("#feed-tab-2").onclick = () => {
+      window.switches++;
+    };
+  };
+  </script>
+</html>

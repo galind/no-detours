@@ -215,6 +215,21 @@ fieldset label {
   gap: 5px;
 }
 
+/* Leave room for wrapping summaries inside Firefox's 600px popup. */
+:where(.compact) {
+  line-height: 1.15;
+
+  & .site {
+    padding-block: 3px;
+  }
+  & .panel {
+    padding-top: 0;
+  }
+  & fieldset label {
+    min-height: 35px;
+  }
+}
+
 select {
   appearance: none;
   background: var(--track);

@@ -1,4 +1,5 @@
 import { settings as instagram, widths as instagramWidths } from "../sites/instagram/settings";
+import { settings as reddit, widths as redditWidths } from "../sites/reddit/settings";
 import type { preferences } from "../sites/settings";
 import { settings as x, widths as xWidths } from "../sites/x/settings";
 import { settings as youtube } from "../sites/youtube/settings";
@@ -22,7 +23,7 @@ const back = element("#back");
 
 const guide = element<HTMLSelectElement>("#guide");
 const error = element('[role="alert"]');
-const ids = ["x", "youtube", "instagram"] as const;
+const ids = ["x", "youtube", "instagram", "reddit"] as const;
 type Site = (typeof ids)[number];
 
 function showTopic() {
@@ -134,6 +135,10 @@ function sitePanel<T extends { enabled: boolean; counts: boolean }>(
   function expand(open: boolean) {
     panel.hidden = !open;
     button.ariaExpanded = String(open);
+    settings.classList.toggle(
+      "compact",
+      settings.querySelectorAll(".panel:not([hidden])").length >= 3,
+    );
     guide.value = open
       ? id
       : (ids.find((other) => !element(`#${other}-panel`).hidden) ?? "overview");
@@ -201,10 +206,11 @@ const sites = {
   x: sitePanel("x", "X", "x.com", x),
   youtube: sitePanel("youtube", "YouTube", "www.youtube.com", youtube),
   instagram: sitePanel("instagram", "Instagram", "www.instagram.com", instagram),
+  reddit: sitePanel("reddit", "Reddit", "www.reddit.com", reddit),
 };
 
 function widthOptions<T extends number>(values: readonly T[]) {
-  return values.map((value) => [value, `${value} px`] as const);
+  return values.map((value) => [value, value === 0 ? "Native" : `${value} px`] as const);
 }
 
 sites.x.choice("width", "Feed width", widthOptions(xWidths));
@@ -218,6 +224,7 @@ sites.youtube.choice("foldComments", "Comments", [
   [true, "Collapsed"],
 ]);
 sites.instagram.choice("width", "Feed width", widthOptions(instagramWidths));
+sites.reddit.choice("width", "Feed width", widthOptions(redditWidths));
 
 // Asking the active tab for its site needs neither the tabs permission nor its URL.
 async function activeSite(): Promise<Site | undefined> {

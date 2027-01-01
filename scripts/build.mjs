@@ -13,12 +13,14 @@ const files = [
   "popup/popup.css",
   "popup/popup.html",
   "sites/instagram/instagram.css",
+  "sites/reddit/reddit.css",
   "sites/x/x.css",
   "sites/youtube/youtube.css",
 ];
 const entryPoints = {
   popup: "src/popup/popup.ts",
   instagram: "src/sites/instagram/content.ts",
+  reddit: "src/sites/reddit/content.ts",
   x: "src/sites/x/content.ts",
   youtube: "src/sites/youtube/content.ts",
 };
