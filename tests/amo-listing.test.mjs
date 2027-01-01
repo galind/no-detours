@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { PNG } from "pngjs";
 import { client } from "../scripts/amo.mjs";
-import { artwork } from "../scripts/amo-artwork.mjs";
+import { pixels } from "../scripts/amo-artwork.mjs";
 import { compare, loadListing, report, sync } from "../scripts/amo-listing.mjs";
 
 // Validate the real assets, but keep the test scenario stable as the listing evolves.
@@ -12,10 +12,17 @@ const listing = {
   publicVersion: "0.7.0",
   categories: ["appearance", "social-communication"],
   tags: [],
-  screenshots: ["settings", "youtube", "help"].map((caption) => ({
-    ...artwork(`${caption}.png`, "1280x800"),
-    caption,
-  })),
+  screenshots: ["settings", "youtube", "help"].map((caption, index) => {
+    const png = new PNG({ width: 16, height: 10 });
+    png.data.fill(255);
+    png.data[0] = index;
+    const bytes = PNG.sync.write(png);
+    return {
+      file: new File([bytes], `${caption}.png`, { type: "image/png" }),
+      hash: pixels(bytes),
+      caption,
+    };
+  }),
 };
 const guid = "no-detours@galind.github.io";
 const path = `addon/${guid}/`;
@@ -47,17 +54,17 @@ function fixture() {
     support_email: en(listing.fields.support_email ?? "unmanaged@example.org"),
     categories: listing.categories.toReversed(),
     tags: listing.tags,
-    icons: { 64: `${media}addon_icons/1/1-64.png?modified=abcd` },
+    icons: { 128: `${media}addon_icons/1/1-128.png?modified=abcd` },
     previews: listing.screenshots.map(({ caption }, position) => ({
       id: position + 1,
       position,
       caption: en(caption),
-      image_size: [1280, 800],
+      image_size: [16, 10],
       image_url: `${media}previews/full/1/${position + 1}.png`,
     })),
   };
   const policy = { eula: en("Untouched"), privacy_policy: en(listing.privacy) };
-  const images = new Map([[addon.icons[64], listing.icon.file]]);
+  const images = new Map([[addon.icons[128], listing.icon.file]]);
   for (const { position, image_url } of addon.previews) {
     images.set(image_url, position === 0 ? rgb : listing.screenshots[position].file);
   }
@@ -73,6 +80,7 @@ function fixture() {
     return file ? new Response(file) : new Response(null, { status: 404 });
   };
   const writes = [];
+  let nextId = 42;
   const api = async (endpoint, method, body) => {
     if (!method) {
       assert.ok(endpoint.endsWith("?show_source=true"));
@@ -82,12 +90,13 @@ function fixture() {
     writes.push({ endpoint, method, data });
     if (method === "POST") {
       assert.equal(endpoint, `${path}previews/`);
+      const id = nextId++;
       const preview = {
-        id: 42,
+        id,
         caption: null,
         position: Number(data.position),
-        image_size: [1280, 800],
-        image_url: `${media}previews/full/1/42.png`,
+        image_size: [16, 10],
+        image_url: `${media}previews/full/1/${id}.png`,
       };
       images.set(preview.image_url, data.image);
       addon.previews.push(preview);
@@ -96,7 +105,7 @@ function fixture() {
     assert.equal(method, "PATCH");
     if (data.icon) {
       assert.equal(endpoint, path);
-      images.set(addon.icons[64], data.icon);
+      images.set(addon.icons[128], data.icon);
     } else {
       const target = addon.previews.find(({ id }) => endpoint === `${path}previews/${id}/`);
       Object.assign(target ?? (await read(endpoint)), data);
@@ -220,11 +229,11 @@ test("multipart icon, new screenshot, separate captions and order preserve unmat
   settings.caption = { fr: "Keep" };
   youtube.position = 5;
   addon.previews.pop();
-  images.set(addon.icons[64], rgb);
+  images.set(addon.icons[128], rgb);
   const old = {
     id: 77,
     position: 2,
-    image_size: [64, 64],
+    image_size: [128, 128],
     image_url: `${media}previews/full/1/77.png`,
     caption: null,
   };
@@ -236,7 +245,7 @@ test("multipart icon, new screenshot, separate captions and order preserve unmat
     return mock.send(url, options);
   };
   const plan = await compare(listing, mock);
-  assert.match(report(plan), /Keep unmatched screenshot #77/);
+  assert.match(report(plan), /Move unmatched screenshot #77 from position 2 to 3/);
   await sync(listing, mock.api, { ...mock, send, wait: () => waited++ });
   assert.equal(waited, 1);
   assert.deepEqual(writes, [
@@ -246,14 +255,42 @@ test("multipart icon, new screenshot, separate captions and order preserve unmat
     {
       endpoint: `${path}previews/`,
       method: "POST",
-      data: { image: listing.screenshots[2].file, position: "3" },
+      data: { image: listing.screenshots[2].file, position: "2" },
     },
     { endpoint: `${path}previews/42/`, method: "PATCH", data: { caption: help.caption } },
+    { endpoint: `${path}previews/77/`, method: "PATCH", data: { position: 3 } },
   ]);
   assert.equal(writes[0].data.icon.name, listing.icon.file.name);
   assert.equal(writes[3].data.image.name, listing.screenshots[2].file.name);
   await sync(listing, mock.api, mock);
-  assert.equal(writes.length, 5);
+  assert.equal(writes.length, 6);
+});
+
+test("the first sync moves the old Settings behind three new screenshots exactly once", async () => {
+  const mock = fixture();
+  const { addon, images, writes } = mock;
+  const old = {
+    id: 502083,
+    position: 0,
+    image_size: [128, 128],
+    image_url: `${media}previews/full/502/502083.png`,
+    caption: { fr: "Ancien" },
+  };
+  addon.previews = [old];
+  images.set(old.image_url, listing.icon.file);
+  await sync(listing, mock.api, mock);
+  const ordered = addon.previews.toSorted((a, b) => a.position - b.position);
+  assert.deepEqual(
+    ordered.map(({ id }) => id),
+    [42, 43, 44, old.id],
+  );
+  assert.deepEqual(old.caption, { fr: "Ancien" });
+  assert.match(report(await compare(listing, mock)), /Keep unmatched screenshot #502083/);
+  await sync(listing, mock.api, mock);
+  assert.deepEqual(
+    writes.map(({ method }) => method),
+    ["POST", "PATCH", "POST", "PATCH", "POST", "PATCH", "PATCH"],
+  );
 });
 
 test("interrupted caption retries reuse the processed upload, blocked while image unavailable", async () => {
@@ -288,10 +325,12 @@ test("unknown media hosts, ambiguous matches and conflicting captions block all 
     { image_size: null },
     { id: 2 },
     { image_url: `${media}previews/full/1/2.png` },
-    { image_url: `${media}addon_icons/1/1-64.png?modified=abcd`, image_size: [64, 64] },
+    { image_url: `${media}addon_icons/1/1-128.png?modified=abcd`, image_size: [128, 128] },
+    { image_url: `${media}previews/full/1/conflict.png`, image_size: [128, 128] },
   ]) {
     const mock = fixture();
     mock.addon.summary = null;
+    mock.images.set(`${media}previews/full/1/conflict.png`, listing.icon.file);
     Object.assign(mock.addon.previews[0], change);
     await assert.rejects(
       sync(listing, mock.api, mock),

@@ -66,7 +66,7 @@ export function loadListing() {
     tags,
     privacy,
     screenshots,
-    icon: artwork(data.icon, "64x64"),
+    icon: artwork(data.icon, "128x128"),
   };
 }
 

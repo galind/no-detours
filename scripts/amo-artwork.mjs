@@ -5,7 +5,7 @@ import { PNG } from "pngjs";
 
 // AMO re-encodes PNGs and may drop an opaque alpha channel. Match full-size
 // pixels, never filenames, thumbnail bytes, positions or editable captions.
-function pixels(bytes) {
+export function pixels(bytes) {
   const { width, height, data } = PNG.sync.read(bytes);
   const digest = createHash("sha256").update(data).digest("hex");
   return `${width}x${height}:${digest}`;
@@ -19,11 +19,11 @@ export function artwork(file, dimensions) {
   return { file: new File([bytes], file, { type: "image/png" }), hash };
 }
 
-async function remotePixels(url, send) {
+async function remotePixels(url, directory, send) {
   // Media requests are always public and separate from the signing client.
   const source = new URL(url);
   assert.equal(source.origin, "https://addons.mozilla.org");
-  assert.match(source.pathname, /^\/user-media\/(addon_icons|previews\/full)\//);
+  assert.ok(source.pathname.startsWith(`/user-media/${directory}/`));
   const response = await send(source, { redirect: "error", signal: AbortSignal.timeout(30000) });
   assert.ok(response.ok);
   return pixels(Buffer.from(await response.arrayBuffer()));
@@ -34,7 +34,7 @@ export async function compareArtwork(plan, listing, addon, send) {
   const previews = new Map();
   const ids = new Set();
   try {
-    const hash = await remotePixels(addon.icons[64], send);
+    const hash = await remotePixels(addon.icons[128], "addon_icons", send);
     if (hash !== listing.icon.hash) {
       plan.icon = listing.icon.file;
       plan.changes.push(`Replace icon with ${plan.icon.name}`);
@@ -43,7 +43,7 @@ export async function compareArtwork(plan, listing, addon, send) {
       assert.ok(Number.isSafeInteger(preview.id) && preview.id > 0 && !ids.has(preview.id));
       ids.add(preview.id);
       assert.ok(Number.isInteger(preview.position));
-      const key = await remotePixels(preview.image_url, send);
+      const key = await remotePixels(preview.image_url, "previews/full", send);
       assert.ok(key.startsWith(`${preview.image_size.join("x")}:`));
       if (previews.has(key)) {
         plan.blockers.push(`Duplicate AMO images #${previews.get(key).id} and #${preview.id}`);
@@ -59,11 +59,10 @@ export async function compareArtwork(plan, listing, addon, send) {
 
   plan.previewIds = ids;
   const managed = new Set(listing.screenshots.map(({ hash }) => hash));
-  const occupied = new Set();
+  const unmatched = [];
   for (const [hash, preview] of previews) {
     if (managed.has(hash)) continue;
-    occupied.add(preview.position);
-    plan.kept.push(`Keep unmatched screenshot #${preview.id} at position ${preview.position}`);
+    unmatched.push(preview);
     if (listing.screenshots.some(({ caption }) => caption === preview.caption?.["en-US"])) {
       plan.blockers.push(
         `Different image #${preview.id} already uses a managed caption. Review it in Developer Hub.`,
@@ -71,9 +70,7 @@ export async function compareArtwork(plan, listing, addon, send) {
     }
   }
 
-  let position = 0;
-  for (const { file, hash, caption } of listing.screenshots) {
-    while (occupied.has(position)) position++;
+  for (const [position, { file, hash, caption }] of listing.screenshots.entries()) {
     const current = previews.get(hash);
     const patch = {};
     if (current?.caption?.["en-US"] !== caption) patch.caption = { "en-US": caption };
@@ -83,7 +80,21 @@ export async function compareArtwork(plan, listing, addon, send) {
       plan.changes.push(`${action} ${file.name} ${JSON.stringify(patch)}`);
       plan.previews.push({ id: current?.id, file, patch });
     }
-    position++;
+  }
+
+  // Keep old artwork and its captions, but let the current release lead.
+  // Move displaced images only after the replacement uploads have succeeded.
+  let next = listing.screenshots.length;
+  for (const preview of unmatched.sort((a, b) => a.position - b.position)) {
+    const position = Math.max(preview.position, next);
+    const label = `unmatched screenshot #${preview.id}`;
+    if (preview.position === position) {
+      plan.kept.push(`Keep ${label} at position ${position}`);
+    } else {
+      plan.changes.push(`Move ${label} from position ${preview.position} to ${position}`);
+      plan.previews.push({ id: preview.id, patch: { position } });
+    }
+    next = position + 1;
   }
 }
 

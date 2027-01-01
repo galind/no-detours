@@ -18,12 +18,12 @@ After approval, check the version, restart persistence, site permissions and set
 
 Edit the following files in a PR, then [preview and sync the listing](../../CONTRIBUTING.md#syncing-the-firefox-add-ons-listing) after Mozilla approves the matching version. The sync reads only these public sources.
 
-| Source                                                                                  | Managed content                                                                                                                                                                     |
-| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [listing.json](listing.json)                                                            | Exact public version required for sync, English (US) name, summary, homepage and support URL, Firefox categories, tags, icon filename and ordered screenshot filenames and captions |
-| [description.txt](description.txt)                                                      | English (US) description                                                                                                                                                            |
-| [Privacy policy](../../PRIVACY.md)                                                      | English (US) policy with Markdown headings and links converted to plain text, including link destinations                                                                           |
-| [Icon](icon-64.png), [Settings](settings.png), [YouTube](youtube.png), [Help](help.png) | Public PNG artwork                                                                                                                                                                  |
+| Source                                                                                   | Managed content                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [listing.json](listing.json)                                                             | Exact public version required for sync, English (US) name, summary, homepage and support URL, Firefox categories, tags, icon filename and ordered screenshot filenames and captions |
+| [description.txt](description.txt)                                                       | English (US) description                                                                                                                                                            |
+| [Privacy policy](../../PRIVACY.md)                                                       | English (US) policy with Markdown headings and links converted to plain text, including link destinations                                                                           |
+| [Icon](icon-128.png), [Settings](settings.png), [YouTube](youtube.png), [Help](help.png) | Public PNG artwork                                                                                                                                                                  |
 
 Set `publicVersion` to the version the copy describes. The four-site copy requires **0.7.0**. Review the copy and advance the value when targeting a newer approved release. This field never changes an extension version. For listing-only PRs, select **No release**.
 
@@ -31,11 +31,13 @@ Categories and tags are complete sets. Changing their order has no effect. Use M
 
 ## Artwork and captions
 
-Use a square 64 × 64 PNG for the listing icon. The [32 px variant](icon-32.png) is a reference. Both use the dark theme version of the popup’s [Canyon Road icon](../../src/icon.svg).
+Use a 128 × 128 PNG for the listing icon. The [64 px](icon-64.png) and [32 px](icon-32.png) variants are references. All three use the dark theme version of the popup’s [Canyon Road icon](../../src/icon.svg).
 
-Use distinct 1280 × 800 PNGs and captions. Set their order in the `screenshots` array. The [AMO API](https://mozilla.github.io/addons-server/topics/api/addons.html#preview-create) accepts new images separately from translated captions. Sync compares decoded full-size pixels to reuse existing screenshots even after PNG recompression. It assigns positions in array order, skipping positions occupied by unmatched images.
+Run `npm run preview -- --amo` to capture both popup themes and render the icon in headless Firefox. Check `artifacts/amo-settings.png`, `artifacts/amo-help.png` and `artifacts/amo-icon-128.png`. Copy the reviewed files here without the `amo-` prefix. Capture the signed-out YouTube screenshot separately.
 
-**Sync never deletes a screenshot.** Removing a file from the list leaves its existing preview in place. Check unmatched images in Developer Hub, including the original three-site Settings image. Retire obsolete artwork there after checking its replacement. If different artwork already uses a desired caption, resolve that conflict in Developer Hub or give the new image a distinct caption first. Keep other locales intact.
+Use distinct 1280 × 800 PNGs and captions. Set their order in the `screenshots` array. The [AMO API](https://mozilla.github.io/addons-server/topics/api/addons.html#preview-create) accepts new images separately from translated captions. Sync compares decoded full-size pixels to reuse existing screenshots even after PNG recompression. It puts the managed screenshots first in array order and moves displaced images behind them in their existing order.
+
+**Sync never deletes a screenshot.** Removing a file from the list keeps its existing preview and captions on AMO. Check unmatched images in Developer Hub, including the original three-site Settings image. Retire obsolete artwork there after checking its replacement. If different artwork already uses a desired caption, resolve that conflict in Developer Hub or give the new image a distinct caption first. Keep other locales intact.
 
 ## Private notes for reviewers
 
