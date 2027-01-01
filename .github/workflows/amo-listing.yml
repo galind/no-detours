@@ -1,0 +1,52 @@
+name: Sync Firefox Add-ons listing
+run-name: ${{ inputs.sync && 'Sync' || 'Preview' }} No Detours listing
+
+on:
+  workflow_dispatch:
+    inputs:
+      sync:
+        description: Apply the proposed public listing changes
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: github.repository == 'galind/no-detours' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Compare with the public listing
+        run: node scripts/amo-listing.mjs ${{ inputs.sync && '--require-ready' || '' }}
+
+  sync:
+    needs: preview
+    if: inputs.sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: amo
+    concurrency: amo-listed
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Recheck the approved version, sync changes and verify
+        run: node scripts/amo-listing.mjs --sync
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}

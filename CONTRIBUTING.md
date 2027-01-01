@@ -123,14 +123,14 @@ Merging a labelled PR publishes an unsigned GitHub preview. To send a release to
 
 ### One-time setup
 
-Create an [environment](https://github.com/galind/no-detours/settings/environments) named `amo`. Restrict deployments to the `main` branch. Generate [Mozilla API credentials](https://addons.mozilla.org/en-US/developers/addon/api/key/) with the publishing account and save the JWT issuer as `AMO_JWT_ISSUER` and JWT secret as `AMO_JWT_SECRET` in that environment. Keep both out of workflow inputs, commits and logs. Only the submission step uses them.
+Create an [environment](https://github.com/galind/no-detours/settings/environments) named `amo`. Restrict deployments to the `main` branch. Generate [Mozilla API credentials](https://addons.mozilla.org/en-US/developers/addon/api/key/) with the publishing account and save the JWT issuer as `AMO_JWT_ISSUER` and JWT secret as `AMO_JWT_SECRET` in that environment. Keep both out of workflow inputs, commits and logs. Only the protected submission and listing sync steps use them. Configure required reviewers for `amo` where available.
 
 ### Verify or submit a release
 
 1. Choose **Run workflow** on `main` and enter a published version such as `0.7.0`, without the `v`. Leave **Submit** off for a dry run. This works without Mozilla credentials and makes no requests to Mozilla.
 2. The workflow checks the tag against the history of `main`, the add-on ID, the version files and GitHub’s digests for the ZIP and checksum. It puts the tag’s build instructions at the root of the source archive, rebuilds with the tag’s Node version and compares the ZIPs byte for byte. Download the `amo-X.Y.Z` artifact for both files.
 3. To submit, run with **Submit** checked. Include optional public English release notes covering changes since the last Mozilla version. Keep any [private reviewer information](docs/amo/README.md#private-notes-for-reviewers) in Developer Hub. The workflow repeats verification, then a separate runner checks both files, checks for previous submissions, and waits for Mozilla’s validation before creating the listed version with source attached.
-4. Check [Developer Hub](https://addons.mozilla.org/developers/addons) for review requests. A successful submission can still be awaiting review. Confirm the new version on the public listing before announcing it. Update the [listing text and artwork](docs/amo/README.md) separately when features change.
+4. Check [Developer Hub](https://addons.mozilla.org/developers/addons) for review requests. A successful submission can still be awaiting review. Confirm the new version on the public listing before announcing it. Update the [listing text and artwork](#syncing-the-firefox-add-ons-listing) separately when features change.
 
 **If a run fails**, check Developer Hub before trying again. A duplicate or older version, including an unlisted one, or a listed version still in review stops the upload. A timeout during validation leaves the version unsubmitted. If creation succeeded but the separate release notes update failed, edit the existing version in Developer Hub. Never resubmit the same version to repair its notes.
 
@@ -155,3 +155,15 @@ git archive --format=zip --add-file="$folder/BUILD.md" \
 Extract the source ZIP into an empty directory. Follow the included `BUILD.md` and compare the rebuilt ZIP byte for byte with the verified download. Stop if either comparison fails. Keep credentials out of the repository and both archives.
 
 For private testing, Mozilla also supports [unlisted signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/). Distribute the signed XPI returned by Mozilla.
+
+## Syncing the Firefox Add-ons listing
+
+The [Sync Firefox Add-ons listing workflow](https://github.com/galind/no-detours/actions/workflows/amo-listing.yml) edits the existing public listing. It runs only by manual dispatch on `main` in `galind/no-detours`. It never uploads a build, submits a version or changes release notes.
+
+1. Review the [public sources and artwork rules](docs/amo/README.md#public-details) in a PR. From a checkout with the pinned Node version and `npm ci`, run `node scripts/amo-listing.mjs` for a local preview. It uses only public Mozilla GETs.
+2. After merge, choose **Actions → Sync Firefox Add-ons listing → Run workflow** on `main`. Leave **Apply** off. Check the run summary for differences, unmatched screenshots and blockers. The preview needs no Mozilla credentials and can run while a version is in review.
+3. Confirm the [public listing](https://addons.mozilla.org/en-US/firefox/addon/no-detours/) matches `publicVersion` exactly. A GitHub release or a pending AMO submission cannot satisfy this check. For example, the four-site listing must wait while AMO serves 0.6.2.
+4. To apply, run the workflow again with **Apply** checked. A blocked preview fails before the protected job. The job uses the [same amo environment](#one-time-setup) and concurrency group as submissions. It rechecks the approved version, reads the latest source text and updates only differences. Public previews can show formatting differences because Mozilla renders Markdown and wraps links.
+5. Check the public copy, links, policy, icon and screenshot order after processing. Mozilla may review changes. Keep private instructions and test access in Developer Hub.
+
+**If a run fails**, check Developer Hub before trying again. Changes can succeed independently. Sync waits briefly for image processing and retries verification reads only. If an image is unavailable, duplicated or ambiguous, wait for processing or resolve the conflict, then run a fresh preview. A retry can finish an interrupted caption update without uploading the same image again. For manual edits, reconcile the repository sources before the next sync.
