@@ -132,6 +132,7 @@ npm run check
 | `npm run dev`                        | Unpacked build with source maps in `dist/`                                  |
 | `npm run watch`                      | Rebuild the development version on source changes                           |
 | `npm run preview`                    | Capture the overview and each site in both themes in `artifacts/`           |
+| `npm run preview -- --amo`           | Capture the Firefox Add-ons popup screenshots and 128 px icon locally       |
 | `npm run preview -- --live`          | Also check a public X profile at five widths and save screenshots           |
 | `npm run preview -- --youtube`       | Also check public YouTube Home, search and watch layouts                    |
 | `npm run preview -- --instagram`     | Also check Instagram sign-in and a public profile                           |
