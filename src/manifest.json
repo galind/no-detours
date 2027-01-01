@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "No Detours",
-  "version": "0.6.9",
+  "version": "0.7.0",
   "author": "Guillem Galindo",
   "homepage_url": "https://github.com/galind/no-detours",
   "description": "Browse what you came for. Search YouTube without a Home feed. Open X, Instagram and Reddit on Following when available.",
