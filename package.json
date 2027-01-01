@@ -24,6 +24,7 @@
     "@types/firefox-webext-browser": "143.0.1",
     "esbuild": "0.28.2",
     "fflate": "0.8.4",
+    "pngjs": "7.0.0",
     "typescript": "7.1.2"
   },
   "allowScripts": {

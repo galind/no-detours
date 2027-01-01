@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import test from "node:test";
+import { artwork } from "./amo-artwork.mjs";
 import { firefox, until } from "./firefox.mjs";
 import { openYouTube } from "./youtube-live.mjs";
 
@@ -41,6 +42,8 @@ for (const dark of [false, true]) {
     }
   });
 }
+
+if (process.argv.includes("--amo")) test("Firefox Add-ons artwork", artwork);
 
 // Opt in explicitly. Use the unmodified shipping build in a fresh signed-out profile.
 if (process.argv.includes("--live")) {

@@ -132,6 +132,7 @@ npm run check
 | `npm run dev`                        | Unpacked build with source maps in `dist/`                                  |
 | `npm run watch`                      | Rebuild the development version on source changes                           |
 | `npm run preview`                    | Capture the overview and each site in both themes in `artifacts/`           |
+| `npm run preview -- --amo`           | Capture the Firefox Add-ons popup screenshots and 128 px icon locally       |
 | `npm run preview -- --live`          | Also check a public X profile at five widths and save screenshots           |
 | `npm run preview -- --youtube`       | Also check public YouTube Home, search and watch layouts                    |
 | `npm run preview -- --instagram`     | Also check Instagram sign-in and a public profile                           |
@@ -157,7 +158,7 @@ Use a separate Firefox profile for temporary builds. For everyday use, [install 
 
 To try an unreleased change, extract the **development snapshot** named `no-detours-dev-<short-sha>.zip` from a successful [CI run](https://github.com/galind/no-detours/actions/workflows/ci.yml) and follow steps 2 and 3. Include the 12-character commit ID when reporting a problem. The manifest may still show the last release version.
 
-GitHub releases and [submissions to Mozilla](CONTRIBUTING.md#submitting-to-firefox-add-ons) are separate. A maintainer can verify and submit a published release from GitHub Actions.
+GitHub releases and [submissions to Mozilla](CONTRIBUTING.md#submitting-to-firefox-add-ons) are separate. A maintainer can verify and submit a published release from GitHub Actions, then [preview and sync the public listing](CONTRIBUTING.md#syncing-the-firefox-add-ons-listing) after Mozilla approval.
 
 ## Limits
 

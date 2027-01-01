@@ -54,7 +54,8 @@ export function client(issuer, secret, send = fetch) {
     const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode(claims)}`;
     const signature = createHmac("sha256", secret).update(token).digest("base64url");
     const headers = { Authorization: `JWT ${token}.${signature}` };
-    if (method === "PATCH") headers["Content-Type"] = "application/json";
+    // Let fetch supply the multipart boundary for icon PATCHes and uploads.
+    if (typeof body === "string") headers["Content-Type"] = "application/json";
     const response = await send(`https://addons.mozilla.org/api/v5/addons/${path}`, {
       method,
       headers,

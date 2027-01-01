@@ -1,0 +1,24 @@
+{
+  "publicVersion": "0.7.0",
+  "name": "No Detours",
+  "summary": "Search YouTube without a wall of recommendations. Open X, Instagram and Reddit on Following when available. Hide engagement counts on each site.",
+  "homepage": "https://github.com/galind/no-detours",
+  "support_url": "https://github.com/galind/no-detours/issues",
+  "categories": ["appearance", "feeds-news-blogging", "social-communication"],
+  "tags": [],
+  "icon": "icon-128.png",
+  "screenshots": [
+    {
+      "file": "settings.png",
+      "caption": "Choose feed widths, navigation, comments and engagement counts independently. The popup follows Firefox’s light or dark theme."
+    },
+    {
+      "file": "youtube.png",
+      "caption": "Search YouTube or jump to your library from Home, shown here signed out."
+    },
+    {
+      "file": "help.png",
+      "caption": "See what changes automatically on X and Instagram in the popup’s Help view."
+    }
+  ]
+}
