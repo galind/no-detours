@@ -1,0 +1,87 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="1280"
+  height="800"
+  viewBox="0 0 800 565"
+  preserveAspectRatio="none"
+>
+  <title>Back to your day — a road winding through a canyon</title>
+  <style>
+  .pair :is(.road, .cacti, .birds) {
+    transform: translateX(209px);
+  }
+  .pair .sun {
+    transform: translateX(218px);
+  }
+  .dusk {
+    --sky-color: #f8ce98;
+    --sky: #f3a277;
+    --cloud: #ffe6b4;
+    --sun: #fff0c1;
+    --ridge: #e97558;
+    --cliff: #bf5051;
+    --butte: #933946;
+    --shade: #6d354b;
+    --valley: #86354d;
+    --sand: #ce6254;
+    --mesa: #4c3144;
+    --hill: #302f41;
+    --plain: #172a32;
+    --asphalt: #21313a;
+  }
+  </style>
+  <path fill="var(--sky-color, #ffeac4)" d="M0 0H800V565H0Z" />
+  <path fill="var(--sky,#ffe1aa)" d="M0 370q110 0 232-13t568 11v197H0Z" />
+  <path
+    fill="var(--cloud,#fff5d5)"
+    d="M0 352h83l-12-3H37l-12-4H0Zm221 29h145l-26-5h-57l-14-4h-23Z"
+  />
+  <circle class="sun" cx="181" cy="413" r="52" fill="var(--sun,#fc6028)" />
+  <path
+    fill="var(--ridge,#ffb965)"
+    d="M0 437 42 426l54 1 43-14 8 4 22-4 22 7 28-2 57-26 16 6 36-8 52-5 106-39 122 42 192-50v227H0Z"
+  />
+  <path
+    fill="var(--cliff,#e98044)"
+    d="m0 428 43-11 60 8 19-4 22 5 37-3 27 9 44-12 32-19 39-2 8-11 19 3 35-5 72-29 86 13 257-6v201H0Z"
+  />
+  <path
+    fill="var(--butte,#c14d2c)"
+    d="M0 375h46l4 4 1 24 6 3 10 16 28 8 20 7 36 4 33-1 48 4 34-9 13-9 15-3 3-27 4-2 2-17h11l1 28 6 9 3-6 2-34h7l4 9 2 20 7 9 49-18 25-2 49 1 61-28 270-3v203H0Z"
+  />
+  <path
+    fill="var(--shade,#81382b)"
+    d="M0 375h34l-3 28 9 15 13 5 13 10 50 12-116 8Zm302 2h7l-4 24 4 22-15 2 4-29 3-2Zm25-3h4l-1 33 8 14-22 8 7-14Z"
+  />
+  <path fill="var(--valley,#ae4122)" d="M0 452h800v113H0Z" />
+  <path fill="var(--sand,#eb8747)" d="M0 443q116 12 193 8l166-6 61 10-144 38L0 516Z" />
+  <path fill="var(--mesa,#613127)" d="M0 424 55 440l119 17 42 1 79-19 88-29 89 6 328-19v168H0Z" />
+  <path
+    fill="var(--hill,#214436)"
+    d="m0 456 30 1 83 11 42-1 27-9h16l70-2 33-6 62-18 80 7 85-11 272-36v173H0Z"
+  />
+  <path
+    fill="var(--plain,#102f29)"
+    d="m0 470 43 2 50 13 66 8 66-15 50-8 109-8 136-9 280-21v133H0Z"
+  />
+  <g class="road">
+    <path fill="#ffd38d" d="M184 455h11L344 565H3Z" />
+    <path fill="var(--asphalt,#213731)" d="M187 455h5l120 110H42Z" />
+    <path
+      fill="#fff0bc"
+      d="M188 462h2l-1 6h-3Zm-3 13h4l-1 14h-7Zm-7 28h10l-2 24h-15Zm-12 46h20l-1 16h-24Z"
+    />
+  </g>
+  <g class="cacti" fill="#132f27">
+    <path
+      d="M44 481v-33l-9-3q-5-2-5-9v-14q3-6 5 0v12q0 6 9 5v-36q4-9 8 0v52q8 0 8-5v-23q4-6 6 0v23q0 11-14 12v20Z"
+    />
+    <path
+      d="M303 469v-26q-11 0-11-8v-9q2-4 4 0v9q0 4 7 4v-29q3-6 6 0v33q6 0 6-4v-13q2-4 4 0v14q0 8-10 8v22Z"
+    />
+    <path d="m85 489-5-29 10 23 4-6 2 16Zm177-8 2-17 1 11 6-6-4 14Z" />
+  </g>
+  <g class="birds" fill="none" stroke="#5d392c" stroke-width="1.6" stroke-linecap="round">
+    <path d="M92 379q6-1 10 4 1-6 8-8m3-8q5-1 8 2 2-4 6-5m110 38q3-1 6 2 2-4 5-4" />
+  </g>
+</svg>

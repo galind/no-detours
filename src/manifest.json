@@ -4,7 +4,7 @@
   "version": "0.7.0",
   "author": "Guillem Galindo",
   "homepage_url": "https://github.com/galind/no-detours",
-  "description": "Browse what you came for. Search YouTube without a Home feed. Open X, Instagram and Reddit on Following when available.",
+  "description": "Hide distractions on X, YouTube, Instagram and Reddit so it’s easier to leave when you’re done.",
   "browser_specific_settings": {
     "gecko": {
       "id": "no-detours@galind.github.io",

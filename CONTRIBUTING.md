@@ -8,7 +8,7 @@ Keep Home and distraction filters automatic. On X, Instagram and Reddit, use eac
 
 - Reuse the same popup row when a choice has the same effect. Store it separately for each site. Keep each switch independent of the open sections. Turning a site off dims its saved options. Flag missing host access on the row and show recovery steps when selected.
 - Feed width applies to a single reading column. Keep the 720 px default and offer each site’s native width. YouTube needs room for its player, playlists and chat. Let it size those surfaces.
-- The **Engagement counts** setting covers numbers alongside actions. Keep the buttons usable and preserve accessible names. If a number is itself a control, retain its target and reveal it on hover and focus. Leave titles, dates, view metadata and profile statistics alone.
+- The count setting names the actions on each site. Keep the buttons usable and preserve accessible names. If a number is itself a control, retain its target and reveal it on hover and focus. Leave titles, dates, view metadata and profile statistics alone.
 - Hide a duplicate chat launcher only while an alternative link is usable. Check a collapsed sidebar, an open conversation and a focused launcher.
 - Keep site-specific choices where the interaction differs. X has sidebar modes and YouTube has a comment disclosure. Match the native layout on each site and leave unfamiliar controls alone.
 
@@ -22,7 +22,7 @@ CI runs the local fixtures on the oldest supported desktop Firefox (140.0) and t
 
 Use headless Firefox for development. Each run starts a separate process with a disposable profile. Local tests add a loopback host match in a copy of the build and open the popup document in its own tab. The sizing test opens the toolbar popup from that tab to check Firefox’s automatic resizing. Firefox needs WebDriver access to the extension page, so the runner sets `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS` only for those processes. Keep test permissions and fixture code out of the shipping package.
 
-`npm run preview` builds the extension and saves the overview and each site’s settings, plus the corresponding Help views, in both themes as PNGs in `artifacts/`. For popup changes, review all twenty views. Check that you can open any combination of sites, each switch stays usable and the source and release links appear in Help. Refresh the ten screenshots for the README and pull request with `cp artifacts/popup-{light,dark}{,-overview,-youtube,-instagram,-reddit}.png docs/` in Bash or Zsh.
+`npm run preview` builds the extension and saves the overview and each site’s settings, plus the corresponding Help views, in both themes as PNGs in `artifacts/`. For popup changes, review all twenty views. Check that you can open any combination of sites, each switch stays usable and the source and release links appear in Help. Refresh the ten menu screenshots for review with `cp artifacts/popup-{light,dark}{,-overview,-youtube,-instagram,-reddit}.png docs/` in Bash or Zsh. Use the [Firefox Add-ons artwork guide](docs/amo/README.md#artwork-and-captions) to refresh the README overview, gallery and icons.
 
 For a layout check, `npm run preview -- --live` also installs the unchanged build in a fresh headless profile and visits [Firefox on X](https://x.com/Firefox) signed out. It measures the reading area and saves screenshots at five viewport widths from 390 to 1440 pixels. This check depends on public posts being available, so it stays out of CI.
 

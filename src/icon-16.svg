@@ -1,28 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32">
-  <title>No Detours — Canyon Road</title>
-  <style>
-  @media (prefers-color-scheme: dark) {
-    .rim {
-      stroke: #ffda95;
-      stroke-width: 2;
-    }
-  }
-  </style>
-  <clipPath id="nd-canyon">
-    <path d="M0 16a16 16 0 1 1 32 0v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2Z" />
-  </clipPath>
-  <g clip-path="url(#nd-canyon)">
-    <path fill="#ffda95" d="M0 0H32V32H0Z" />
-    <circle fill="#e34923" cx="19" cy="10.5" r="7.3" />
-    <path fill="#c65d2d" d="M0 10 5 8 21 17V22H0Z" />
-    <path fill="#873826" d="M10 18 27 9 32 11V22H10Z" />
-    <path fill="#2b2521" d="M0 13 16 16 32 12V32H0Z" />
-    <path
-      class="rim"
-      fill="none"
-      d="M11 29H2a1 1 0 0 1-1-1V16a15 15 0 1 1 30 0v12a1 1 0 0 1-1 1H21"
-    />
-    <path fill="#fff1c8" d="M15.25 16H16.75L26 30H6Z" />
-    <path fill="#2b2521" d="M16 16.75 23 30H9Z" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>No Detours — a road through a canyon at sunset</title>
+  <rect width="16" height="16" rx="4" fill="#163a32" />
+  <path fill="#ffda91" d="M2 9V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5z" />
+  <circle cx="8" cy="7" r="3.5" fill="#fa5523" />
+  <path fill="#163a32" d="M1 5 8 9 15 5v6H1Z" />
+  <path fill="#fff3cd" d="M7.5 9h1l5 5h-3L8 9.5 5.5 14h-3Z" />
 </svg>

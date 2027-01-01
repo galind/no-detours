@@ -1,23 +1,7 @@
-Go straight to the video you wanted, the people you follow or the conversation you came back to. No Detours simplifies four sites in desktop Firefox.
+A quick reply to a friend shouldn’t cost you your whole lunch break.
 
-YouTube
+No Detours gets recommendations and trends out of the way so it’s easier to close the tab when you’re done. You can still follow a link, catch up with friends or settle in for a long read.
 
-Home keeps search and adds shortcuts to Subscriptions, Watch later, Playlists and History. Watch without the recommendation rail and open comments when you want them. After a standalone video ends, No Detours uses YouTube’s one-time Cancel button when available. It leaves your autoplay preference, playlists, queues and video ads alone.
+Choose where No Detours runs from the Firefox toolbar. Each site has its own switch.
 
-X
-
-Home selects Following and Recent when available. Hide trends, suggested posts and promotions, choose a feed width and switch to a simpler sidebar. Search, bookmarks, lists and chat stay accessible.
-
-Instagram
-
-Open Following when available and keep Messages close. Home hides the Stories tray and recognized suggestions. Shared posts and Reels still open directly.
-
-Reddit
-
-Start on Following when available. Adjust the feed width and read threads without promoted posts or related post suggestions. Search, community rules, sorting and voting stay available.
-
-Your settings
-
-Turn each site on or off independently in the toolbar popup. Show or hide engagement counts without losing the buttons. Your preferences stay in Firefox on this device. No Detours has no analytics or browsing logs.
-
-Some features need you to sign in to the site. Sites change their layouts and controls, so some suggestions may still appear.
+Your settings stay on this device. No Detours doesn’t log your browsing or track your time.
