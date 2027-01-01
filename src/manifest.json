@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "No Detours",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "author": "Guillem Galindo",
   "homepage_url": "https://github.com/galind/no-detours",
   "description": "Hide distractions on X, YouTube, Instagram and Reddit so it’s easier to leave when you’re done.",
