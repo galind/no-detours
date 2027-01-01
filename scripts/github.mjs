@@ -159,7 +159,7 @@ function verifyAsset(asset, file) {
   assert.equal(asset.digest, `sha256:${digest(file.data)}`, `Wrong digest for ${file.name}`);
 }
 
-function verifyRelease(release, tag, files, draft) {
+export function verifyRelease(release, tag, files, draft) {
   assert.equal(release.draft, draft, draft ? "Expected a draft" : "Release is still a draft");
   assert.equal(release.prerelease, false, "Unexpected prerelease");
   assert.equal(release.tag_name, tag, "Unexpected release tag");

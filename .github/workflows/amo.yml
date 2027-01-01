@@ -1,0 +1,98 @@
+name: Firefox Add-ons
+run-name: ${{ inputs.submit && 'Submit' || 'Verify' }} No Detours ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published GitHub version without the v (for example 0.7.0)
+        required: true
+        type: string
+      notes:
+        description: Optional public release notes in English
+        type: string
+      submit:
+        description: Submit this version to the existing Firefox Add-ons listing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  verify:
+    if: github.repository == 'galind/no-detours' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      digest: ${{ steps.files.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Verify the GitHub release and archive the tagged source
+        run: node scripts/amo.mjs prepare
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - id: files
+        name: Record both ZIPs before running the tagged build
+        env:
+          DIGEST: ${{ hashFiles('artifacts/amo/*.zip') }}
+        run: |
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          unzip -q "artifacts/amo/no-detours-$VERSION-source.zip" -d "rebuild"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: rebuild/.nvmrc
+          package-manager-cache: false
+      - name: Rebuild from the source ZIP and compare every byte
+        run: |
+          cd "rebuild"
+          npm ci
+          npm run build
+          cmp "artifacts/no-detours-$VERSION.zip" "$GITHUB_WORKSPACE/artifacts/amo/no-detours-$VERSION.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: amo-${{ inputs.version }}
+          path: artifacts/amo/*.zip
+          if-no-files-found: error
+          overwrite: true
+
+  submit:
+    needs: verify
+    if: inputs.submit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: amo
+    concurrency: amo-listed
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: amo-${{ inputs.version }}
+          path: artifacts/amo
+      - name: Check both files against the verified run
+        env:
+          EXPECTED: ${{ needs.verify.outputs.digest }}
+          DIGEST: ${{ hashFiles('artifacts/amo/*.zip') }}
+        run: test -n "$EXPECTED" && test "$EXPECTED" = "$DIGEST"
+      - name: Submit for Mozilla review
+        run: node scripts/amo.mjs submit
+        env:
+          RELEASE_NOTES: ${{ inputs.notes }}
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}

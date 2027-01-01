@@ -117,23 +117,41 @@ git push origin 6fcc04a014f033c3698cc10a832ebaa7006f4273:refs/tags/v0.1.0
 git push origin 66d98e815e89e4811657faa777ec865391c9dfd7:refs/tags/v0.2.0
 ```
 
-## Manual Mozilla signing
+## Submitting to Firefox Add-ons
 
-The [Firefox Add-ons listing kit](docs/amo/README.md) contains the submission steps, listing text, artwork and reviewer notes. GitHub Releases publish unsigned previews. Signing and listing on Mozilla are separate steps.
+Merging a labelled PR publishes an unsigned GitHub preview. To send a release to the [existing No Detours listing](https://addons.mozilla.org/en-US/firefox/addon/no-detours/), use the separate [Firefox Add-ons workflow](https://github.com/galind/no-detours/actions/workflows/amo.yml) on `main`.
+
+### One-time setup
+
+Create an [environment](https://github.com/galind/no-detours/settings/environments) named `amo`. Restrict deployments to the `main` branch. Generate [Mozilla API credentials](https://addons.mozilla.org/en-US/developers/addon/api/key/) with the publishing account and save the JWT issuer as `AMO_JWT_ISSUER` and JWT secret as `AMO_JWT_SECRET` in that environment. Keep both out of workflow inputs, commits and logs. Only the submission step uses them.
+
+### Verify or submit a release
+
+1. Choose **Run workflow** on `main` and enter a published version such as `0.7.0`, without the `v`. Leave **Submit** off for a dry run. This works without Mozilla credentials and makes no requests to Mozilla.
+2. The workflow checks the tag against the history of `main`, the add-on ID, the version files and GitHub’s digests for the ZIP and checksum. It puts the tag’s build instructions at the root of the source archive, rebuilds with the tag’s Node version and compares the ZIPs byte for byte. Download the `amo-X.Y.Z` artifact for both files.
+3. To submit, run with **Submit** checked. Include optional public English release notes covering changes since the last Mozilla version. Keep any [private reviewer information](docs/amo/README.md#private-notes-for-reviewers) in Developer Hub. The workflow repeats verification, then a separate runner checks both files, checks for previous submissions, and waits for Mozilla’s validation before creating the listed version with source attached.
+4. Check [Developer Hub](https://addons.mozilla.org/developers/addons) for review requests. A successful submission can still be awaiting review. Confirm the new version on the public listing before announcing it. Update the [listing text and artwork](docs/amo/README.md) separately when features change.
+
+**If a run fails**, check Developer Hub before trying again. A duplicate or older version, including an unlisted one, or a listed version still in review stops the upload. A timeout during validation leaves the version unsubmitted. If creation succeeded but the separate release notes update failed, edit the existing version in Developer Hub. Never resubmit the same version to repair its notes.
+
+### Manual Mozilla signing
+
+For a manual upload, use the two ZIPs from a successful dry run and follow the [listing guide](docs/amo/README.md#submission). To prepare both files locally, follow the steps below.
 
 Download the ZIP and its `.zip.sha256` from the same [release](https://github.com/galind/no-detours/releases) into a fresh folder under `artifacts/`. Use the version in the tag name without the leading `v`. Keep CI snapshots and local builds separate from signing downloads.
 
 From the project root, check the download and create a [source archive](https://extensionworkshop.com/documentation/publish/source-code-submission/) from that tag. The extra `BUILD.md` at the archive root explains how to reproduce the bundle. Check its instructions against the chosen tag.
 
 ```sh
-version=0.6.2
+version=0.7.0
 folder="artifacts/amo-$version"
 git fetch origin --tags
 (cd "$folder" && shasum -a 256 -c "no-detours-$version.zip.sha256")
-git archive --format=zip --add-file=docs/amo/BUILD.md \
+git show "refs/tags/v$version:docs/amo/BUILD.md" > "$folder/BUILD.md"
+git archive --format=zip --add-file="$folder/BUILD.md" \
   -o "$folder/no-detours-$version-source.zip" "refs/tags/v$version"
 ```
 
-Extract the source ZIP into an empty directory. Follow [BUILD.md](docs/amo/BUILD.md) and compare the rebuilt ZIP byte for byte with the verified download. Stop if either comparison fails. Keep credentials out of the repository and both archives.
+Extract the source ZIP into an empty directory. Follow the included `BUILD.md` and compare the rebuilt ZIP byte for byte with the verified download. Stop if either comparison fails. Keep credentials out of the repository and both archives.
 
 For private testing, Mozilla also supports [unlisted signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/). Distribute the signed XPI returned by Mozilla.
