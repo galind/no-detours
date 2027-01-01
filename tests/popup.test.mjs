@@ -23,7 +23,7 @@ test("A failed read affects only that site and the popup recovers on a change", 
       document.open(); document.write(html); document.close();
     })`);
   const field = (id) => `document.getElementById("${id}")`;
-  const alert = 'document.querySelector("[role=alert]")';
+  const alert = 'document.querySelector("#x-panel + [role=alert]")';
   await until(() => panel(`${field("settings")}?.ariaBusy === "false"`), "Popup ready");
   assert.ok(await panel(`${field("x-enabled")}.disabled`));
   assert.match(await panel(`${alert}.textContent`), /X settings.*retry/);
@@ -83,7 +83,7 @@ function frameProblem(width) {
   const { scrollWidth } = doc.documentElement;
   const { offsetHeight } = doc.body;
   if (scrollWidth > width || offsetHeight > 600) return `Popup is ${scrollWidth} × ${offsetHeight}`;
-  for (const control of doc.querySelectorAll("button, label, select")) {
+  for (const control of doc.querySelectorAll("button, label, select, a")) {
     if (!control.checkVisibility()) continue;
     const box = control.getBoundingClientRect();
     if (box.left < 0 || box.right > width || box.width < 32 || box.height < 32) {
@@ -91,13 +91,14 @@ function frameProblem(width) {
     }
   }
   for (const row of doc.querySelectorAll(".top")) {
+    if (!row.checkVisibility()) continue;
     const toggle = row.querySelector("input");
     const rect = toggle.getBoundingClientRect();
     const y = rect.top + rect.height / 2;
     if (doc.elementFromPoint(rect.left + 4, y) !== toggle) return toggle.id;
-    const arrow = doc.elementFromPoint(rect.left - 24, y);
-    if (arrow?.closest("button") !== row.querySelector("button"))
-      return `Arrow beside ${toggle.id}`;
+    const button = row.querySelector("button");
+    const arrow = doc.elementFromPoint(button.getBoundingClientRect().left + 6, y);
+    if (arrow?.closest("button") !== button) return `Arrow for ${toggle.id}`;
   }
   return "";
 }
@@ -137,18 +138,20 @@ for (const dark of [false, true])
     });
     await t.test("Other pages show four independent switches and no settings", async () => {
       assert.equal(await expanded(), "");
+      assert.ok(closed <= 260);
       assert.equal(await panel("location.pathname"), `/${manifest.action.default_popup}`);
-      for (const [id, name] of [
-        ["x", "X"],
-        ["youtube", "YouTube"],
-        ["instagram", "Instagram"],
-        ["reddit", "Reddit"],
+      for (const [id, name, counts] of [
+        ["x", "X", "Engagement counts"],
+        ["youtube", "YouTube", "Like counts"],
+        ["instagram", "Instagram", "Like & comment counts"],
+        ["reddit", "Reddit", "Scores & counts"],
       ]) {
         const button = `document.getElementById("${id}")`;
         const toggle = `document.getElementById("${id}-enabled")`;
         assert.ok(await panel(`${button}.checkVisibility()`));
         assert.equal(await panel(`${button}.ariaLabel`), `${name} settings`);
         assert.equal(await panel(`${button}.ariaExpanded`), "false");
+        assert.equal(await panel(`${button}.querySelector("small").textContent`), "");
         assert.ok(
           await panel(`document.getElementById(${button}.getAttribute("aria-controls")).hidden`),
         );
@@ -157,10 +160,14 @@ for (const dark of [false, true])
         );
         assert.equal(await panel(`${toggle}.role`), "switch");
         assert.equal(await panel(`${toggle}.ariaLabel`), `Enable No Detours on ${name}`);
+        assert.equal(
+          await panel(`document.getElementById("${id}-counts").labels[0].firstChild.textContent`),
+          counts,
+        );
       }
       await click("info");
       assert.ok(await panel('document.querySelector("#overview").checkVisibility()'));
-      assert.equal(await panel('document.querySelector("#maker").textContent'), manifest.author);
+      assert.equal(await panel('document.querySelector("#project").innerText.trim()'), "GitHub");
       assert.equal(
         await panel('document.querySelector("#version").textContent'),
         `v${manifest.version}`,
@@ -198,16 +205,46 @@ for (const dark of [false, true])
         assert.equal(await focus(), "youtube");
         await key(" ");
         assert.equal(await expanded(), "x,youtube");
+        const top = () => panel('document.querySelector("#instagram").getBoundingClientRect().top');
+        const before = await top();
         await click("instagram");
+        assert.equal(
+          await top(),
+          before,
+          "Opening a third site keeps its heading under the pointer",
+        );
         assert.equal(await expanded(), "x,youtube,instagram");
         assert.ok((await height()) > xHeight);
         await click("info");
         assert.equal(await focus(), "back");
         assert.ok(await panel('document.querySelector("#settings").hidden'));
         assert.ok(await panel('document.querySelector("#instagram-info").checkVisibility()'));
-        await choose("guide", "reddit");
-        assert.ok(await panel('document.querySelector("#reddit-info").checkVisibility()'));
-        await choose("guide", "youtube");
+        await key("\uE004");
+        assert.equal(await focus(), "instagram-tab");
+        for (const [input, id] of [
+          ["\uE014", "reddit"],
+          ["\uE014", "overview"],
+          ["\uE012", "reddit"],
+          ["\uE011", "overview"],
+          ["\uE010", "reddit"],
+        ]) {
+          await key(input);
+          assert.equal(await focus(), `${id}-tab`);
+          assert.ok(
+            await panel(`(() => {
+            const tab = document.activeElement;
+            const selected = document.querySelectorAll('[role=tab][aria-selected=true]');
+            const panels = document.querySelectorAll('[role=tabpanel]:not([hidden])');
+            return selected.length === 1 && tab === selected[0] && tab.tabIndex === 0 &&
+              document.querySelectorAll('[role=tab][tabindex="0"]').length === 1 &&
+              panels.length === 1 && tab.getAttribute("aria-controls") === panels[0].id &&
+              panels[0].getAttribute("aria-labelledby") === tab.id;
+          })()`),
+          );
+        }
+        await key("\uE004");
+        assert.equal(await focus(), "reddit-info");
+        await click("youtube-tab");
         assert.ok(await panel('document.querySelector("#youtube-info").checkVisibility()'));
         await click("back");
         assert.equal(await expanded(), "x,youtube,instagram");
@@ -275,6 +312,10 @@ for (const dark of [false, true])
       await click("x-enabled");
       await saved("x.enabled", false);
       assert.equal(await expanded(), "youtube,instagram,reddit");
+      await click("info");
+      assert.ok(await panel('document.querySelector("#x-info").checkVisibility()'));
+      await key("\uE00C");
+      assert.equal(await expanded(), "youtube,instagram,reddit");
       await openPopup();
       await ready();
       assert.equal(await height(), closed);
@@ -306,15 +347,18 @@ for (const dark of [false, true])
       "A failed write restores the saved selection without closing any site",
       async () => {
         await click("x");
+        await click("youtube");
+        await click("reddit");
         const before = await get();
         await panel('browser.storage.local.set = async () => { throw new Error("Write failed"); }');
         await choose("x-width", 600);
         await until(
-          () => panel('document.querySelector("[role=alert]").checkVisibility()'),
+          () => panel('document.querySelector("#x-panel + [role=alert]").checkVisibility()'),
           "Write error",
         );
         assert.equal(await values("x"), "960,simple,false");
-        assert.equal(await expanded(), "x,instagram");
+        assert.equal(await expanded(), "x,youtube,instagram,reddit");
+        assert.ok((await height()) <= 600);
         assert.deepEqual(await get(), before);
         await openPopup();
         await ready();
@@ -331,33 +375,42 @@ for (const dark of [false, true])
       );
       for (const width of [280, 306, 320, 344]) {
         await panel(`document.querySelector("iframe").width=${width}`);
-        for (const id of [
-          "x",
-          "instagram",
-          "youtube",
-          "reddit",
-          "instagram",
-          "x",
-          "youtube",
-          "reddit",
-        ]) {
-          await panel(`frames[0].document.getElementById("${id}").click()`);
+        // Visit all 16 combinations, ending with every site closed.
+        for (let mask = 15; mask >= 0; mask--) {
+          await panel(`frames[0].document.querySelectorAll(".top button").forEach((button, i) => {
+            if ((button.ariaExpanded === "true") !== Boolean(${mask} & (1 << i))) button.click();
+          })`);
           assert.equal(
             await panel(`(${frameProblem})(${width})`),
             "",
-            `${width} px toggling ${id}`,
+            `${width} px with open panels ${mask.toString(2).padStart(4, "0")}`,
           );
         }
       }
-      // Reproduce two-line summaries even on systems with a narrower UI font.
+      // Check the longest switch-off captions with every panel open.
+      t.after(() =>
+        panel(
+          'browser.storage.local.remove(["x.enabled","youtube.enabled","instagram.enabled","reddit.enabled"])',
+        ),
+      );
       await panel(`document.querySelector("iframe").width=280;
         const doc = frames[0].document;
-        for (const summary of doc.querySelectorAll("small")) {
-          summary.firstChild.splitText(summary.textContent.indexOf(" ")).before(doc.createElement("br"));
-        }`);
+        for (const toggle of doc.querySelectorAll("input")) toggle.click();`);
+      await until(
+        () =>
+          panel(
+            'Array.from(doc.querySelectorAll("small")).every(s=>s.textContent.startsWith("Off"))',
+          ),
+        "All switches off",
+      );
       for (const id of ["x", "instagram", "youtube", "reddit"]) {
         await panel(`frames[0].document.getElementById("${id}").click()`);
-        assert.equal(await panel(`(${frameProblem})(280)`), "", `Wrapped summaries with ${id}`);
+        assert.equal(await panel(`(${frameProblem})(280)`), "", `Saved settings with ${id}`);
+      }
+      await panel('doc.getElementById("info").click()');
+      for (const id of ["overview", "x", "youtube", "instagram", "reddit"]) {
+        await panel(`doc.getElementById("${id}-tab").click()`);
+        assert.equal(await panel(`(${frameProblem})(280)`), "", `Help for ${id}`);
       }
     });
     await t.test("Missing access stays visible, with independent recovery", async () => {
@@ -386,11 +439,19 @@ for (const dark of [false, true])
             `document.querySelector("#${id}-panel .access").innerText.includes("${host}")`,
           ),
         );
-        assert.ok(
-          await panel(
-            `document.querySelector("#${id}-panel .access").innerText.includes("about:addons")`,
-          ),
-        );
+        if (id === "reddit") {
+          await panel("browser.permissions.request=async()=>false");
+          for (const other of ["x", "youtube", "instagram"]) await click(other);
+          await panel('document.querySelector("#reddit-panel .access button").click()');
+          await until(
+            () =>
+              panel(
+                'document.querySelector("#reddit-panel .access").innerText.includes("about:addons")',
+              ),
+            "Recovery on the last row",
+          );
+          assert.ok((await height()) <= 600);
+        }
       }
       await panel(
         "browser.permissions.request=async({origins})=>{window.requested=origins;return !!window.grant}",
@@ -398,7 +459,8 @@ for (const dark of [false, true])
       const allow = () => panel('document.querySelector("#x-panel .access button").click()');
       await allow();
       await until(
-        () => panel('document.querySelector("[role=alert]").checkVisibility()'),
+        () =>
+          panel('document.querySelector("#x-panel .access").innerText.includes("about:addons")'),
         "declined",
       );
       assert.equal(await panel("window.requested.join()"), "https://x.com/*");

@@ -1,15 +1,18 @@
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#fffdf8, #232220);
-  --ink: light-dark(#272621, #faf6ef);
-  --mid: light-dark(#695f51, #cbc4b9);
-  --track: light-dark(#f2eee5, #383630);
-  --rule: light-dark(#e2dcd1, #48453d);
-  --accent: light-dark(#9e4326, #ffb897);
+  --paper: light-dark(#fffcf5, #142721);
+  --ink: light-dark(#172e29, #fff8e6);
+  --mid: light-dark(#51635c, #bed0c5);
+  --rule: light-dark(#d8dfd5, #3c5147);
+  --accent: light-dark(#146655, #94dfbf);
+  --thumb: light-dark(white, #112920);
+  --off: light-dark(#697970, #a2b3aa);
+  --tint: light-dark(#ebf1e9, #1e352c);
+  --warning: light-dark(#923614, #ffb48e);
   background: var(--paper);
   color: var(--ink);
   font:
-    13.5px / 1.35 -apple-system,
+    13px / 1.35 -apple-system,
     system-ui,
     sans-serif;
   letter-spacing: -0.01em;
@@ -26,7 +29,6 @@
 body,
 h1,
 h2,
-h3,
 p,
 fieldset {
   margin: 0;
@@ -36,7 +38,7 @@ fieldset {
 }
 
 body {
-  padding-inline: 17px;
+  padding-inline: 16px;
   width: 344px;
   /* Firefox measures the toolbar popup in a temporary 300px viewport. */
   max-width: 100%;
@@ -46,23 +48,33 @@ header,
 .top,
 footer,
 label,
-h1,
-.access:where(:not([hidden])) {
+h1 {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 header {
-  height: 60px;
+  min-height: 54px;
+  border-bottom: 2px solid var(--ink);
 }
 
 h1 {
   font:
-    bold 20px / 1 Georgia,
+    bold 21px / 1 Georgia,
     serif;
-  letter-spacing: -0.045em;
-  gap: 10px;
+  letter-spacing: -0.047em;
+  gap: 8px;
+}
+
+svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 button,
@@ -74,102 +86,116 @@ select {
 }
 
 button {
-  color: var(--mid);
-  padding: 0 7px;
-  min-height: 36px;
   background: transparent;
   border: 0;
-  font-size: 13px;
-  font-weight: 580;
   border-radius: 6px;
-  margin-right: -7px;
+  padding: 0;
+  min-height: 32px;
+  font-weight: 600;
 }
 
-button:where(:enabled:hover) {
-  background: var(--track);
+button:where(:enabled:hover),
+.switch:where(:has(:enabled):hover) {
+  background: var(--tint);
+}
+
+header button,
+footer a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+}
+
+header button {
+  padding: 0 6px;
+  margin-right: -5px;
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 .site {
-  padding: 9px 0 11px;
+  padding-block: 1px;
+}
+
+.site + .site {
   border-top: 1px solid var(--rule);
 }
 
-h2 {
+.site:last-child {
+  padding-bottom: 5px;
+}
+
+.top {
+  gap: 4px;
+}
+
+.top h2 {
   flex: 1;
 }
 
 h2 button {
-  margin: 0 0 0 -7px;
+  width: 100%;
   min-height: 44px;
-  width: calc(100% + 2px);
   display: grid;
-  grid-template-columns: 19px minmax(0, 1fr) 14px;
+  grid-template-columns: 12px 19px minmax(0, 1fr);
   align-items: center;
   gap: 9px;
   text-align: start;
   font-size: 15px;
   font-weight: 650;
-  letter-spacing: -0.02em;
-  color: inherit;
+  letter-spacing: -0.025em;
 }
 
-h2 svg,
-footer svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
+h2 svg {
+  width: 17px;
+  height: 17px;
   stroke-width: 1.55;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
-h2 button::after {
+h2 button::before {
   content: "";
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border: solid var(--mid);
   border-width: 0 1.6px 1.6px 0;
   transform: rotate(-45deg);
   justify-self: center;
 }
 
-h2 button[aria-expanded="true"]::after {
+h2 button[aria-expanded="true"]::before {
   transform: translateY(-2px) rotate(45deg);
-  border-color: var(--accent);
+}
+
+h2 :where(button[aria-current]) svg,
+.current {
+  color: var(--accent);
 }
 
 .current {
-  font-size: 12px;
-  color: var(--accent);
-  font-weight: 550;
+  font-size: 11px;
+  font-weight: 600;
   letter-spacing: normal;
-  margin-inline-start: 9px;
-}
-
-small,
-p {
-  font-size: 12.5px;
-  color: var(--mid);
-  margin-top: 2px;
+  margin-inline-start: 7px;
 }
 
 small {
   display: block;
+  font-size: 12px;
+  line-height: 1.15;
+  color: var(--mid);
   font-weight: 400;
   letter-spacing: -0.01em;
 }
 
 .switch {
-  width: 52px;
+  width: 44px;
   min-height: 44px;
+  border-radius: 8px;
   justify-content: center;
-  margin-inline-end: -7px;
   align-self: stretch;
 }
 
@@ -182,14 +208,14 @@ input {
   display: block;
   margin: 0;
   padding: 3px;
-  width: 38px;
+  width: 36px;
   height: 22px;
-  border-radius: 20px;
-  background: light-dark(#857f73, #aba497);
+  border-radius: 14px;
+  background: var(--off);
 }
 
 input:checked {
-  background: var(--ink);
+  background: var(--accent);
 }
 
 input::before {
@@ -198,76 +224,62 @@ input::before {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--thumb);
 }
 
 input:checked::before {
-  transform: translateX(16px);
+  transform: translateX(14px);
 }
 
-.panel {
-  padding-top: 5px;
-  margin-left: 28px;
+.panel,
+[role="alert"] {
+  margin-inline: 17px 2px;
+}
+
+/* Keep the same spacing as sections open, including all nine settings at once. */
+fieldset {
+  margin-bottom: 3px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  background: var(--tint);
 }
 
 fieldset label {
-  min-height: 37px;
-  gap: 5px;
-}
-
-/* Leave room for wrapping summaries inside Firefox's 600px popup. */
-:where(.compact) {
-  line-height: 1.15;
-
-  & .site {
-    padding-block: 3px;
-  }
-  & .panel {
-    padding-top: 0;
-  }
-  & fieldset label {
-    min-height: 35px;
-  }
+  min-height: 33px;
+  gap: 4px;
+  line-height: 1.2;
+  font-weight: 510;
 }
 
 select {
-  appearance: none;
-  background: var(--track);
-  height: 32px;
-  padding: 0 26px 0 10px;
-  width: 121px;
-  font-weight: 525;
+  background: transparent;
+  color: var(--accent);
+  min-height: 32px;
+  width: 108px;
+  flex: none;
+  border: 1px solid transparent;
   border-radius: 6px;
-  border: 0;
-  font-size: 13px;
+  padding: 3px 4px;
+  font-weight: 540;
+  text-align: right;
 }
 
 select:where(:enabled:hover) {
-  box-shadow: 0 0 0 1px var(--mid);
+  background: light-dark(white, #263e34);
+  border-color: var(--mid);
 }
 
-.wrap {
-  position: relative;
-  flex: none;
+fieldset:disabled {
+  background: transparent;
+  outline: 1px dashed var(--rule);
 }
 
-.wrap::after {
-  content: "";
-  position: absolute;
-  right: 11px;
-  top: calc(50% - 5px);
-  width: 6px;
-  height: 6px;
-  border: solid var(--mid);
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg);
-  pointer-events: none;
-}
-
+fieldset:disabled label,
 select:disabled,
 input:disabled,
-fieldset:disabled {
+button:disabled {
   color: var(--mid);
+  font-weight: 430;
   cursor: default;
 }
 
@@ -275,98 +287,143 @@ input:disabled {
   opacity: 0.55;
 }
 
-.access {
-  gap: 6px;
-  flex-wrap: wrap;
+.site p {
+  margin-block: 1px 5px;
+  font-size: 12.5px;
+  line-height: 1.3;
 }
 
 .access button {
-  color: var(--accent);
-  background: var(--track);
-  margin: 0;
-  padding: 0 12px;
+  color: var(--thumb);
+  background: var(--accent);
+  margin-bottom: 6px;
+  padding: 5px 10px;
+}
+
+.access button:hover {
+  text-decoration: underline;
 }
 
 .warning,
-[role="alert"],
-[role="status"] {
-  color: var(--accent);
+[role="alert"] {
+  color: var(--warning);
   font-weight: 550;
 }
 
-[role="alert"] {
-  padding: 10px 0;
+[role="status"] {
+  color: var(--accent);
 }
 
 #details {
-  border-top: 1px solid var(--rule);
-  padding: 14px 0 5px;
+  padding-bottom: 5px;
+}
+
+[role="tablist"] {
+  display: flex;
+  border-bottom: 1px solid var(--rule);
+  margin: 0 -2px 2px;
+}
+
+[role="tab"] {
+  flex: auto;
+  min-width: 32px;
+  min-height: 42px;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding-top: 3px;
+  font-weight: 580;
+  letter-spacing: -0.02em;
+  color: var(--mid);
+}
+
+[role="tab"][aria-selected="true"] {
+  color: var(--ink);
+  border-color: var(--accent);
+  font-weight: 720;
+}
+
+[role="tabpanel"] {
+  padding: 12px 0 15px;
 }
 
 #details p {
-  margin: 4px 0 12px;
-  font-size: 13px;
-  line-height: 1.45;
+  color: var(--mid);
+  text-wrap: pretty;
+  line-height: 1.43;
 }
 
-h3 {
-  margin: 10px 0 0;
+#details p:first-child {
+  color: var(--ink);
   font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
 }
 
-#guide {
-  width: 100%;
-  height: 36px;
+#details h2 {
+  font-size: 13.5px;
+  margin: 14px 0 2px;
 }
 
-#overview {
-  margin-top: 12px;
+strong {
+  font-weight: 610;
+  color: var(--ink);
 }
 
 footer {
-  padding-top: 8px;
+  padding-top: 4px;
   border-top: 1px solid var(--rule);
 }
 
 footer a {
+  gap: 4px;
   color: var(--mid);
   text-decoration: none;
-  font-size: 12.5px;
-  line-height: 36px;
+  font-size: 12px;
+  font-weight: 540;
+  line-height: 32px;
 }
 
 footer a:hover {
   text-decoration: underline;
+  color: var(--accent);
 }
 
 footer svg {
   width: 13px;
   height: 13px;
-  vertical-align: -2px;
+  stroke-width: 1.5;
 }
 
-@media (max-width: 325px) {
+@media (max-width: 326px) {
   body {
-    padding-inline: 12px;
+    padding-inline: 11px;
   }
-  .panel {
-    margin: 0;
+  .panel,
+  [role="alert"] {
+    margin-inline: 0;
   }
   h2 button {
     gap: 6px;
-    padding-right: 4px;
+  }
+  .current {
+    font-size: 10px;
+    margin-inline-start: 5px;
+  }
+  fieldset {
+    padding-inline: 5px;
+    font-size: 12.5px;
   }
   select {
-    width: 110px;
-    padding-inline-start: 8px;
+    width: 107px;
   }
-  fieldset label {
-    font-size: 13px;
+  [role="tab"] {
+    font-size: 12px;
   }
 }
 
 @media (pointer: coarse) {
   button,
+  [role="tab"],
   select,
   footer a {
     min-height: 44px;
@@ -381,8 +438,10 @@ footer svg {
   select {
     appearance: auto;
   }
-  input::before,
-  .wrap::after {
+  input::before {
     display: none;
+  }
+  [role="tab"][aria-selected="true"] {
+    border-color: Highlight;
   }
 }

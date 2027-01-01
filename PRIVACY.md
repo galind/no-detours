@@ -28,6 +28,6 @@ The storage permission saves only site switches and appearance preferences, incl
 
 ## Popup links
 
-The popup reads the maker and version from the installed extension. Selecting either link in Help opens the project or its release history on GitHub in a new tab. Neither link shares your settings, browsing history or current page address.
+Help shows the installed version. Its two links open the project or its release history on GitHub in a new tab. Neither link shares your settings, browsing history or current page address.
 
 For questions, [open an issue](https://github.com/galind/no-detours/issues). Please leave out private account details.

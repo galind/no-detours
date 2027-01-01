@@ -1,97 +1,127 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+import listing from "../docs/amo/listing.json" with { type: "json" };
 import { firefox, until } from "./firefox.mjs";
 
-// Run in a disposable extension tab. Both frames load the actual popup so each
-// theme uses Firefox's own fonts, controls, icon and layout at screenshot size.
-function layout() {
-  document.body.style.cssText = `
-    width:1280px; max-width:none; position:relative; height:800px;
-    display:flex; align-items:center; justify-content:space-between; padding:0 62px;
-    background:linear-gradient(#fff0cc,#ffce7e)`;
-  document.body.innerHTML = `
-    <svg viewBox="0 0 1280 800" style="position:absolute;inset:0">
-      <circle cx="640" cy="228" r="77" fill="#e34923"/>
-      <path d="M0 278 136 208 798 482V600H0Z" fill="#c65d2d"/>
-      <path d="M508 502 1014 192 1280 264V600H508Z" fill="#873826"/>
-      <path d="M0 433 640 504 1280 424V800H0Z" fill="#2b2521"/>
-      <path fill="#fff1c8" d="M616 504H664L889 800H391Z"/>
-      <path fill="#2b2521" d="M640 530L780 800H500Z"/>
-      <path fill="#fff1c8" d="M636 565H644L648 596H632ZM629 623H651L658 672H622ZM615 718H665L677 800H603Z"/>
-    </svg>
-    <iframe src="popup.html" style="color-scheme:light"></iframe>
-    <iframe src="popup.html" style="color-scheme:dark"></iframe>`;
-  for (const frame of document.querySelectorAll("iframe")) {
-    frame.style.cssText += `
-      position:relative; width:344px; zoom:1.4; border:none; border-radius:12px;
-      box-shadow:0 9px 23px #2b1d1440,0 1px 5px #2b1d1426`;
-  }
+async function capture({ popup, send }, width, height) {
+  const { data } = await send("browsingContext.captureScreenshot", {
+    context: popup,
+    origin: "document",
+    clip: { type: "box", x: 0, y: 0, width, height },
+  });
+  return data;
 }
 
-async function show(help) {
-  if (help) {
-    document.querySelector("svg").remove();
-    document.body.style.background = "linear-gradient(135deg,#f8ead0,#efe1c9)";
-    document.body.style.padding = "0 120px";
+async function save(name, data) {
+  await writeFile(`artifacts/amo-${name}.png`, Buffer.from(data, "base64"));
+}
+
+// Capture the built popup at twice its normal size before composing the gallery.
+async function snapshot(session) {
+  const height = await session.panel(`(async () => {
+    document.activeElement.blur();
+    document.body.style.zoom = "2";
+    await document.fonts.ready;
+    await document.querySelector("h1 img").decode();
+    const box = document.body.getBoundingClientRect();
+    if (box.width !== 688) throw new Error("Unexpected popup width");
+    return Math.ceil(box.height);
+  })()`);
+  return capture(session, 688, height);
+}
+
+// This runs in the disposable preview tab after all popup captures are complete.
+async function layout(name, landscape, images) {
+  const overview = name === "overview";
+  const help = name === "help";
+  document.body.style.cssText = `
+    width:1280px; max-width:none; position:relative; height:800px; isolation:isolate;
+    display:flex; align-items:center; justify-content:space-between; padding:0 52px`;
+  document.body.innerHTML = landscape;
+  const art = document.querySelector("svg");
+  art.style.cssText = "position:absolute;inset:0;z-index:-1;width:100%;height:100%;stroke:none";
+  art.classList.toggle("pair", !overview);
+  art.classList.toggle("dusk", help);
+  if (overview) {
+    const title = document.createElement("h1");
+    title.style.cssText = `
+      display:block;position:absolute;left:64px;top:148px;
+      font:700 106px/.98 Georgia,serif;letter-spacing:-.059em;color:#152f2c`;
+    title.innerHTML = 'Back to<br><em style="color:#aa391a">your day.</em>';
+    document.body.append(title);
   }
-  const [light, dark] = document.querySelectorAll("iframe");
-  for (const frame of [light, dark]) {
-    const doc = frame.contentDocument;
-    const click = (id) => doc.getElementById(id).click();
-    await doc.fonts.ready;
-    if (help) {
-      frame.style.zoom = 4 / 3;
-      if (frame === dark) click("instagram");
-      click("info");
-    } else if (frame === light) {
-      click("x");
-    } else {
-      click("youtube");
-      click("reddit");
-    }
-    doc.activeElement.blur();
-    frame.style.height = `${doc.body.offsetHeight + 1}px`;
+  for (const data of images) {
+    const img = document.createElement("img");
+    img.src = `data:image/png;base64,${data}`;
+    img.style.cssText = `
+      width:${overview ? 599 : help ? 523 : 533}px; border-radius:22px;
+      box-shadow:0 20px 50px -12px #29182e55,0 2px 6px #34192416,0 0 0 1px #19233524`;
+    if (overview) img.style.cssText += "position:absolute;right:62px;top:150px";
+    document.body.append(img);
+    await img.decode();
   }
+  await document.fonts.ready;
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  for (const frame of [light, dark]) {
-    const bounds = frame.getBoundingClientRect();
-    if (
-      bounds.top < 0 ||
-      bounds.bottom > 800 ||
-      frame.contentWindow.innerHeight < frame.contentDocument.body.offsetHeight
-    )
+  for (const image of document.images) {
+    const bounds = image.getBoundingClientRect();
+    if (bounds.top < 0 || bounds.bottom > 800 || bounds.right > 1280)
       throw new Error("Popup does not fit the listing screenshot");
   }
 }
 
 export async function artwork(t) {
-  const { popup, send, panel } = await firefox(t, "<!doctype html>", {
-    dark: true,
+  // Use separate profiles so each example has its own active tab and saved switches.
+  const fixtureVersion = listing.publicVersion;
+  const light = await firefox(t, "<!doctype html>", {
+    site: "youtube",
     background: true,
+    fixtureVersion,
   });
-  const save = (name, data) => writeFile(`artifacts/amo-${name}.png`, Buffer.from(data, "base64"));
-  const png = await panel(`(async () => {
-    const logo = document.querySelector("h1 img");
-    await logo.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 128;
-    canvas.getContext("2d").drawImage(logo, 0, 0, 128, 128);
-    return canvas.toDataURL();
-  })()`);
-  await save("icon-128", png.split(",")[1]);
-  await panel(`(${layout})()`);
-  await until(
-    () =>
-      panel(`Array.from(document.querySelectorAll("iframe"),
-    frame => frame.contentDocument.querySelector("#settings")?.ariaBusy).join() === "false,false"`),
-    "Listing popups loaded",
+  const dark = await firefox(t, "<!doctype html>", { site: "x", dark: true, fixtureVersion });
+  const ready = ({ panel }) =>
+    until(() => panel('document.querySelector("#settings")?.ariaBusy === "false"'), "Popup ready");
+  await ready(light);
+  for (const size of [32, 64, 128]) {
+    const png = await light.panel(`(async () => {
+      const logo = document.querySelector("h1 img");
+      await logo.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = ${size};
+      canvas.getContext("2d").drawImage(logo, 0, 0, ${size}, ${size});
+      return canvas.toDataURL();
+    })()`);
+    await save(`icon-${size}`, png.split(",")[1]);
+  }
+  const overview = [await snapshot(light)];
+  await light.send("browsingContext.activate", { context: light.page });
+  await dark.panel('browser.storage.local.set({"instagram.enabled":false})');
+  for (const [session, site] of [
+    [light, "youtube"],
+    [dark, "x"],
+  ]) {
+    await session.openPopup();
+    await ready(session);
+    await until(
+      () => session.panel(`document.querySelector("[aria-current=page]")?.id === "${site}"`),
+      "Site selected",
+    );
+  }
+  const settings = [await snapshot(light), await snapshot(dark)];
+  await light.panel(
+    'document.querySelector("#info").click();document.querySelector("#reddit-tab").click()',
   );
-  for (const name of ["settings", "help"]) {
-    await panel(`(${show})(${name === "help"})`);
-    const { data } = await send("browsingContext.captureScreenshot", {
-      context: popup,
-      origin: "document",
-      clip: { type: "box", x: 0, y: 0, width: 1280, height: 800 },
-    });
-    await save(name, data);
+  await dark.panel(
+    'document.querySelector("#info").click();document.querySelector("#instagram-tab").click()',
+  );
+  const help = [await snapshot(light), await snapshot(dark)];
+  const landscape = await readFile("docs/amo/canyon.svg", "utf8");
+  // Keep the compositor in the foreground so Firefox doesn't throttle its frames.
+  await light.panel(
+    "browser.tabs.getCurrent().then(tab => browser.tabs.update(tab.id, {active: true}))",
+  );
+  for (const [name, images] of Object.entries({ overview, settings, help })) {
+    await light.panel(
+      `(${layout})("${name}", ${JSON.stringify(landscape)}, ${JSON.stringify(images)})`,
+    );
+    await save(name, await capture(light, 1280, 800));
   }
 }

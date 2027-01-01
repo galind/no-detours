@@ -11,11 +11,22 @@
   <body>
     <header>
       <h1 id="name">
-        <img src="icon.svg" width="37" height="32" alt="">
+        <img src="icon.svg" width="30" height="30" alt="">
         No Detours
       </h1>
-      <button type="button" id="info" aria-controls="details">Help</button>
-      <button type="button" id="back" hidden>Back</button>
+      <button type="button" id="info" aria-controls="details">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9.5" />
+          <path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01" />
+        </svg>
+        Help
+      </button>
+      <button type="button" id="back" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M20 12H4m7-7-7 7 7 7" />
+        </svg>
+        Back
+      </button>
     </header>
     <main>
       <section id="settings" aria-labelledby="name" aria-busy="true">
@@ -36,7 +47,7 @@
                 </svg>
                 <span
                   >X<span class="current" hidden>This tab</span>
-                  <small id="x-summary">Following by default</small></span
+                  <small id="x-summary"></small></span
                 >
               </button>
             </h2>
@@ -47,11 +58,12 @@
           <div class="panel" id="x-panel" hidden>
             <fieldset aria-label="X settings" disabled></fieldset>
             <div class="access" hidden>
-              <p></p>
+              <p aria-live="polite"></p>
               <button type="button">Request access</button>
             </div>
             <p role="status" hidden></p>
           </div>
+          <p role="alert" hidden></p>
         </section>
         <section class="site" aria-label="YouTube">
           <div class="top">
@@ -75,7 +87,7 @@
                 </svg>
                 <span
                   >YouTube<span class="current" hidden>This tab</span>
-                  <small id="youtube-summary">Search instead of a feed</small></span
+                  <small id="youtube-summary"></small></span
                 >
               </button>
             </h2>
@@ -91,11 +103,12 @@
           <div class="panel" id="youtube-panel" hidden>
             <fieldset aria-label="YouTube settings" disabled></fieldset>
             <div class="access" hidden>
-              <p></p>
+              <p aria-live="polite"></p>
               <button type="button">Request access</button>
             </div>
             <p role="status" hidden></p>
           </div>
+          <p role="alert" hidden></p>
         </section>
         <section class="site" aria-label="Instagram">
           <div class="top">
@@ -116,7 +129,7 @@
                 </svg>
                 <span
                   >Instagram<span class="current" hidden>This tab</span>
-                  <small id="instagram-summary">Following, no Stories</small></span
+                  <small id="instagram-summary"></small></span
                 >
               </button>
             </h2>
@@ -132,11 +145,12 @@
           <div class="panel" id="instagram-panel" hidden>
             <fieldset aria-label="Instagram settings" disabled></fieldset>
             <div class="access" hidden>
-              <p></p>
+              <p aria-live="polite"></p>
               <button type="button">Request access</button>
             </div>
             <p role="status" hidden></p>
           </div>
+          <p role="alert" hidden></p>
         </section>
         <section class="site" aria-label="Reddit">
           <div class="top">
@@ -162,7 +176,7 @@
                 </svg>
                 <span
                   >Reddit<span class="current" hidden>This tab</span>
-                  <small id="reddit-summary">Following on Home</small></span
+                  <small id="reddit-summary"></small></span
                 >
               </button>
             </h2>
@@ -178,136 +192,146 @@
           <div class="panel" id="reddit-panel" hidden>
             <fieldset aria-label="Reddit settings" disabled></fieldset>
             <div class="access" hidden>
-              <p></p>
+              <p aria-live="polite"></p>
               <button type="button">Request access</button>
             </div>
             <p role="status" hidden></p>
           </div>
+          <p role="alert" hidden></p>
         </section>
       </section>
       <section id="details" aria-label="Help" hidden>
-        <div class="wrap">
-          <select id="guide" aria-label="Help topic">
-            <option value="overview">How No Detours works</option>
-            <option value="x">What changes on X</option>
-            <option value="youtube">What changes on YouTube</option>
-            <option value="instagram">What changes on Instagram</option>
-            <option value="reddit">What changes on Reddit</option>
-          </select>
+        <div role="tablist" aria-label="Help topic">
+          <button
+            type="button"
+            role="tab"
+            id="overview-tab"
+            aria-controls="overview"
+            aria-selected="true"
+            tabindex="0"
+          >
+            General
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="x-tab"
+            aria-controls="x-info"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            X
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="youtube-tab"
+            aria-controls="youtube-info"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            YouTube
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="instagram-tab"
+            aria-controls="instagram-info"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            Instagram
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="reddit-tab"
+            aria-controls="reddit-info"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            Reddit
+          </button>
         </div>
-        <div id="overview">
+        <div id="overview" role="tabpanel" aria-labelledby="overview-tab">
           <p>
-            Select a site name to open or close its settings. Open two sites to compare them. Each
-            switch works independently and keeps your choices when off.
+            No Detours hides suggested posts and videos so it’s easier to leave when you’re done.
           </p>
-          <h3>X</h3>
-          <p>
-            Open Following with Recent selected when available. Adjust the feed width and sidebar.
-          </p>
-          <h3>YouTube</h3>
-          <p>
-            Start with search and library shortcuts. Watch without suggested videos and open
-            comments when you want them.
-          </p>
-          <h3>Instagram</h3>
-          <p>Catch up on Following and keep Messages within reach.</p>
-          <h3>Reddit</h3>
-          <p>Open Following when available and read threads without related posts.</p>
+          <h2>Site access</h2>
+          <p>Allow access in Firefox so No Detours can change the layout. Then reload the page.</p>
+          <h2>Privacy</h2>
+          <p>Your settings stay on this device. No Detours doesn’t log your browsing.</p>
         </div>
-        <div id="x-info" hidden>
-          <h3>Home</h3>
+        <div id="x-info" role="tabpanel" aria-labelledby="x-tab" hidden>
           <p>
-            Home opens on Following and selects Recent when available. X’s usual feed width is 600
-            px.
+            Home opens on <strong>Following</strong> with <strong>Recent</strong> selected when
+            available. Trends and suggestions are hidden.
           </p>
-          <h3>Hidden automatically</h3>
-          <p>For You, ads, suggestions, trends, news, Grok and Premium offers.</p>
-          <h3>Navigation</h3>
+          <h2>Sidebar</h2>
           <p>
-            Simple removes shortcuts like Jobs and duplicate Chat buttons. Minimal also hides
-            sidebar labels, legal links and feed borders.
+            Set <strong>Navigation</strong> to <strong>Standard</strong> to bring back shortcuts
+            like Jobs.
           </p>
-          <h3>Engagement counts</h3>
-          <p>Hide the numbers beside post actions. You can still reply, repost and like.</p>
+          <h2>Post counts</h2>
+          <p>You can still like, reply and repost when the numbers are hidden.</p>
         </div>
-        <div id="youtube-info" hidden>
-          <h3>Home</h3>
+        <div id="youtube-info" role="tabpanel" aria-labelledby="youtube-tab" hidden>
+          <p>No Detours hides suggested videos and Shorts shelves.</p>
+          <h2>Comments</h2>
+          <p>Select <strong>Show comments</strong> below a video to read or reply.</p>
+          <h2>Autoplay</h2>
           <p>
-            Search and library links replace the feed. Subscriptions skips “Most relevant” and keeps
-            uploads in order.
+            No Detours only skips the next suggestion if <strong>Cancel</strong> appears in time.
+            Playlists and queues play normally.
           </p>
-          <h3>Hidden automatically</h3>
-          <p>
-            Shorts shelves, sponsored results, related searches and suggestions. No Detours cancels
-            the next suggestion when possible. Queues, playlists and ads play normally.
-          </p>
-          <h3>Comments</h3>
-          <p>
-            Select <strong>Show comments</strong> to open a collapsed thread. Direct comment links
-            open it automatically.
-          </p>
-          <h3>Engagement counts</h3>
-          <p>Hide like counts on videos and comments. Views and dates stay visible.</p>
         </div>
-        <div id="instagram-info" hidden>
-          <h3>Home</h3>
+        <div id="instagram-info" role="tabpanel" aria-labelledby="instagram-tab" hidden>
           <p>
-            Home opens on Following when available. Choose 470 px for Instagram’s usual feed width.
+            Home opens on <strong>Following</strong> when available. The Stories tray and suggested
+            posts are hidden.
           </p>
-          <h3>Hidden automatically</h3>
-          <p>
-            For you, the Stories tray, ads, suggestions and the Explore and Reels shortcuts. Shared
-            links still open.
-          </p>
-          <h3>Messages</h3>
-          <p>Home hides the floating shortcut when Messages is visible in the navigation.</p>
-          <h3>Engagement counts</h3>
-          <p>Hide like and comment counts. Hover over a dash or focus it to see the number.</p>
+          <h2>Shared links</h2>
+          <p>You can still open Reels and Stories from <strong>Messages</strong>.</p>
+          <h2>Likes and comments</h2>
+          <p>Hover over a dash or focus it with the keyboard to see the number.</p>
         </div>
-        <div id="reddit-info" hidden>
-          <h3>Home</h3>
+        <div id="reddit-info" role="tabpanel" aria-labelledby="reddit-tab" hidden>
           <p>
-            When Following is available, Home selects it and hides For You. Direct links and your
-            sort choices stay as they are.
+            Home opens on <strong>Following</strong> when available. Related posts and suggestions
+            are hidden.
           </p>
-          <h3>Hidden automatically</h3>
+          <h2>Community rules</h2>
           <p>
-            Recent Posts, ads, related suggestions and discovery shortcuts. Keep your communities,
-            custom feeds and chat.
+            Select <strong>Community information</strong> beside the sort controls or the post menu.
           </p>
-          <h3>Feed width</h3>
+          <h2>Sidebar</h2>
           <p>
-            Set a maximum width for feeds, posts and comments. Open Community information for the
-            sidebar or choose Native for Reddit’s usual layout.
+            Set <strong>Feed width</strong> to <strong>Native</strong> to restore Reddit’s usual
+            layout and sidebar.
           </p>
-          <h3>Engagement counts</h3>
-          <p>Hide scores and counts for comments, reposts and awards. The buttons still work.</p>
         </div>
-        <p>Your settings stay on this device.</p>
         <footer>
           <a
             id="project"
             href="https://github.com/galind/no-detours"
             target="_blank"
             rel="noopener noreferrer"
-            title="View No Detours on GitHub"
-            >Made by <strong id="maker"></strong></a
+            aria-label="No Detours on GitHub (opens in a new tab)"
           >
+            GitHub
+            <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7" /></svg>
+          </a>
           <a
             id="releases"
             href="https://github.com/galind/no-detours/releases"
             target="_blank"
             rel="noopener noreferrer"
-            title="View releases on GitHub"
           >
             <span id="version">Releases</span>
-            <svg aria-hidden="true" viewBox="0 0 16 16">
-              <path d="M4 12 12 4M5 4h7v7" />
-            </svg>
+            <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7" /></svg>
           </a>
         </footer>
       </section>
-      <p role="alert" hidden></p>
     </main>
   </body>
 </html>

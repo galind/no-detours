@@ -106,7 +106,7 @@ test("Live settings, storage, navigation and virtualized rows", { timeout: 60000
       await panel(
         'Array.from(document.querySelectorAll("#x-panel select"),el=>el.selectedOptions[0].textContent).join()',
       ),
-      "720 px,Simple,Hide",
+      "720 px,Simple,Hidden",
     );
     assert.equal(await panel('document.querySelectorAll("#x-panel option").length'), 9);
     assert.equal(await panel('matchMedia("(prefers-color-scheme: light)").matches'), true);

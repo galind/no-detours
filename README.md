@@ -1,138 +1,107 @@
 # <img src="src/icon.svg" width="32" height="32" alt=""> No Detours
 
-**Browse what you came for.**
+**A quick look shouldn’t cost you half an hour.**<br>
+No Detours hides suggested posts, videos and trends on X, YouTube, Instagram and Reddit.
 
-[**Add No Detours to Firefox**](https://addons.mozilla.org/en-US/firefox/addon/no-detours/) · Desktop Firefox 140 or newer
+[**Add to Firefox**](https://addons.mozilla.org/en-US/firefox/addon/no-detours/) · Desktop Firefox 140 or newer
 
-Search YouTube without a wall of recommendations. Open X on Following with Recent selected when available. Catch up on Instagram through Following and Messages.
+![Back to your day. The No Detours menu has one switch each for X, YouTube, Instagram and Reddit.](docs/amo/overview.png)
 
-Choose **Add to Firefox** on the listing, confirm the permissions and reload any open tabs on those sites. Open **No Detours** from the extensions menu to change your settings. Firefox keeps the extension installed across restarts and updates it automatically by default.
+## Getting started
 
-**Reddit support starts in 0.7.0.** This README shows the latest code. Check the [Firefox Add-ons version history](https://addons.mozilla.org/en-US/firefox/addon/no-detours/versions/) to see which version is available.
+Allow access to the sites you use, then reload them. No Detours works automatically.
 
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark.png">
-    <img
-      src="docs/popup-light.png"
-      width="24%"
-      align="top"
-      alt="X settings with a 720 px feed, simple navigation and hidden engagement counts"
-    >
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark-youtube.png">
-    <img
-      src="docs/popup-light-youtube.png"
-      width="24%"
-      align="top"
-      alt="YouTube settings with comments collapsed and engagement counts hidden"
-    >
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark-instagram.png">
-    <img
-      src="docs/popup-light-instagram.png"
-      width="24%"
-      align="top"
-      alt="Instagram settings with a 720 px feed and hidden engagement counts"
-    >
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark-reddit.png">
-    <img
-      src="docs/popup-light-reddit.png"
-      width="24%"
-      align="top"
-      alt="Reddit settings with a 720 px feed and hidden engagement counts"
-    >
-  </picture>
-</p>
+Open **No Detours** in Firefox’s extensions menu. Select a site’s name to change its settings or **Help** to see what’s hidden. You can switch any site off without losing your settings.
 
-## Toolbar popup
+## What changes
 
-The popup keeps **X**, **YouTube**, **Instagram** and **Reddit** together. All four start enabled. Use the switch on the right to turn No Detours on or off for one site. Turning it off keeps its saved settings visible but dimmed.
+<details>
+<summary><strong>X</strong> · Following, trends and the sidebar</summary>
 
-Select a site name or its arrow to show or hide its settings. Open several sections to compare them. On a supported page, the popup opens that site’s settings and marks it **This tab**. On other pages, it opens with the four switches and a summary for each site. Changing a switch leaves all sections as they were.
+Home opens on **Following** with **Recent** selected when available. X still orders the posts. No Detours hides trends, suggested accounts, recognizable ads and the For You tab when Following is active.
 
-Changes apply to open tabs. Each site starts with **Engagement counts** set to **Hide**. Select **Show** to bring back that site’s numbers. The buttons keep their accessible names either way.
+- **Sidebar** — Choose **Standard** under **Navigation** to bring back shortcuts like Jobs. **Simple** hides less-used shortcuts. **Minimal** keeps just the icons.
+- **Posts** — Click the composer to see the posting tools. You can still like, reply and repost while counts are hidden.
+- **Feed width** — The default is 720 px. Choose 600 px for X’s usual width, or 840 or 960 px for more room.
 
-| Site      | Home                                  | Hidden engagement counts                                                                                                               |
-| --------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| X         | Following, with Recent when available | Numbers beside post actions such as replies, reposts and likes                                                                         |
-| YouTube   | Search and library shortcuts          | Like counts on videos and comments. Views and upload dates stay visible.                                                               |
-| Instagram | Following when available              | Like and comment counts beside post actions on Home and individual posts or Reels. Hover over a dash or focus it to reveal the number. |
-| Reddit    | Following when available              | Post and comment scores, comment counts, reposts and awards. Search metadata and community statistics stay visible.                    |
+If you’re already using a control, No Detours may leave the current feed alone. X can remember the tab and sort order after you turn the extension off.
 
-**Feed width** starts at **720 px** on X, Instagram and Reddit. Each site remembers its own width. YouTube sizes the player around the available space and open panels.
+</details>
 
-The popup follows Firefox’s light or dark theme. Select **Help** and choose a site or the overview to see what changes automatically. **Back** or **Escape** returns to your choices. The maker and version links in Help open the source and release history.
+<details>
+<summary><strong>YouTube</strong> · Suggestions, comments and autoplay</summary>
 
-## What changes on YouTube
+No Detours hides suggested videos and Shorts shelves. Your subscriptions, playlists and history are still available.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/youtube-home-dark.png">
-  <img
-    src="docs/youtube-home.png"
-    width="720"
-    alt="Signed-out YouTube Home with native search and four shortcuts"
-  >
-</picture>
+- **Comments** — Select **Show comments** below a video to read or reply. To keep them open, set **Comments** to **Open**. A link to a comment opens the thread either way.
+- **Likes** — Like counts are hidden by default. Views and upload dates stay visible.
+- **Autoplay** — After a single video ends, No Detours clicks **Cancel** if it appears in time. Otherwise the next video may still play. Your autoplay setting, playlists, queues and video ads stay as they are.
 
-- **Home** keeps YouTube’s search box and adds shortcuts to Subscriptions, Watch later, Playlists and History. Home stays at the same address, so Back works and you can search even when signed out or following no channels. YouTube may ask you to sign in to use your library.
-- **Subscriptions** hides the “Most relevant” shelf once the regular uploads appear. Wider grids fit four to eight videos per row, depending on available space. The upload order, All subscriptions link and narrow layouts stay native.
-- **Search** keeps results, channels, playlists and filters in YouTube’s order. No Detours hides recognized sponsored results, related search shelves and Shorts promotions. You can still open individual Shorts and channel pages directly.
-- **Watching** hides the recommendation rail and suggested video tiles. The player can use the space when no playlist, chat or other panel needs it. Descriptions, chapters, transcripts and playback controls stay available.
-- **Comments** start **Collapsed**. Select **Show comments** below a video to read or reply, then **Hide comments** to close the thread. Choose **Open** in the popup for the usual layout. Direct comment links open the thread.
-- **Autoplay** stays under your control. After a standalone video ends, No Detours looks briefly for YouTube’s [one-time Cancel button](https://support.google.com/youtube/answer/6327615?hl=en) and presses it if available. It leaves the autoplay switch alone, skips playlists and queues, and never pauses, skips or blocks video ads.
+</details>
 
-## What changes on X
+<details>
+<summary><strong>Instagram</strong> · Stories, Reels and Messages</summary>
 
-X still loads and orders every post. No Detours hides For You, recognizable ads and suggested posts, Who to Follow, trends, news, Grok and Premium offers. These filters and the Home timeline choices work automatically.
+When you’re signed in, Home opens on **Following** if available. No Detours hides the Stories tray, suggested posts and the Reels and Explore shortcuts it recognizes.
 
-On desktop Home, Following aligns to the start when it’s the only tab. Pin a list and X’s tab indicator returns. The empty composer takes one line. Focus it to show the posting tools. They stay visible while you have a draft or attachment.
+- **Shared links** — You can still open Stories, Reels and posts from **Messages**.
+- **Likes and comments** — Hover over a dash or focus it with the keyboard to see the number.
+- **Feed width** — Choose 470 px for Instagram’s usual width, 600 px, 720 px (the default) or 840 px.
 
-- **Feed width** sets the maximum desktop width. Choose **600** for X’s usual layout, **720** (default), **840** or **960**. The column shrinks to leave room for navigation and search. Wider presets add line spacing and limit single-photo previews to 38% of the window height. Open a photo to see it full size.
-- **Navigation** defaults to **Simple**. It removes shortcuts such as History, Calls, Jobs and Creator Studio. On desktop it outlines Post, hides the duplicate Chat launcher when the sidebar has a visible Chat link and moves legal links to the bottom of the search column. **Minimal** centers the shortcut icons vertically along the left edge and hides the legal footer and the timeline’s side borders. The timeline stays centered when there’s room for search. Choose **Standard** for X’s usual navigation.
-- **Switching off** restores the original interface and stops automation. X keeps any tab or sort choice already made.
+Instagram may show a different feed. No Detours leaves your drafts and explicit feed choices alone. After you turn it off, select Home again for Instagram’s default feed.
 
-## What changes on Instagram
+</details>
 
-- **Home** opens [Following](https://www.instagram.com/?variant=following) when No Detours recognizes the signed-in layout. The For you tab disappears when Following is active. Instagram loads and orders the posts. No Detours hides the Stories tray, recognizable sponsored posts and suggestions.
-- **Feed width** sets the maximum width of desktop posts. Choose **470** for Instagram’s usual width, **600**, **720** (default) or **840**. Home hides the account and footer panel on the right and centers the feed. Photos, carousels and Reels keep their proportions. Narrow windows keep Instagram’s layout.
-- **Messages** stays in the navigation alongside search, notifications, creation tools and your profile. Home hides the floating Messages button when the inbox link is available. No Detours hides Reels and recognized Explore shortcuts. When Search and Explore share an address, shortcuts with unfamiliar labels stay visible. You can still open shared posts, Stories and Reels, including from a conversation.
-- **Switching off** restores hidden controls and stops automatic navigation. It leaves the feed you’re reading in place. Select Home again for Instagram’s default feed.
+<details>
+<summary><strong>Reddit</strong> · Related posts, rules and voting</summary>
 
-## What changes on Reddit
+Home opens on **Following** when available. No Detours hides related posts, community suggestions and shortcuts such as Popular. You can still open direct links and sort posts.
 
-- **Home** selects [Following](https://support.reddithelp.com/hc/en-us/articles/4402284777364-What-are-feed-recommendations) once on a plain Home visit when Reddit shows a recognized feed picker. For You disappears only while Following is active. When Following is the only tab, it lines up with the posts and loses its underline. Direct links, Back, sorting and signed-out Home keep Reddit’s feed.
-- **Navigation** keeps Home, custom feeds, communities, search, chat and the Create button. The signed-in sidebar hides Popular, News, Explore, Start a community, games, recent communities and Resources. On desktop, the sidebar uses a lighter Home highlight and simpler section headings without divider lines.
-- **Subreddits** use a compact header on desktop. Select **Community information** beside the sort controls to open the original sidebar with rules, bookmarks and community details. **Community highlights** starts folded when Reddit offers its toggle. Open it to see pinned posts and interactive cards. Your choice stays in place while you read.
-- **Reading** hides Recent Posts, recognizable ads, popular community suggestions, related posts and suggested questions. Voting, replies and comment navigation stay available. Hiding engagement counts also hides vote and comment totals on pinned cards.
-- **Posts** keep the title, media and comments together in one column. Use **Community information** beside the post menu to reopen the sidebar without leaving the thread.
-- **Feed width** limits the desktop column on Home, Popular, subreddit feeds and individual posts. With **600**, **720** (default) or **840**, Home, subreddits and posts center under Search when there’s room and the right sidebar is closed. Choose **Native** for Reddit’s usual width, banner and sidebar. Search results and narrow windows keep their usual layout.
+- **Community rules** — Select **Community information** beside the sort controls or the post menu. Expand **Community highlights** to see pinned posts.
+- **Voting** — You can still vote and reply while scores and comment counts are hidden.
+- **Feed width** — Choose **Native** to restore Reddit’s usual layout and sidebar. The other widths are 600, 720 (the default) and 840 px.
 
-## Site access and privacy
+Reddit’s feed picker varies by account. No Detours recognizes English, Spanish and Catalan labels and leaves unfamiliar controls alone.
 
-No Detours runs on HTTPS pages at `x.com`, `www.youtube.com`, `www.instagram.com` and `www.reddit.com`. It excludes embedded YouTube players and Instagram posts and leaves YouTube Music, Studio, old.reddit.com and other domains alone. Only preferences are stored locally. [Privacy policy](PRIVACY.md)
+</details>
 
-**Upgrading?** [Updates can leave new site access ungranted](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions#requested_permissions_and_user_prompts). If a site shows **Access needed**, select the site and choose **Request access**. Allow the host in Firefox and reload that site. You can also restore access from `about:addons` under **No Detours → Permissions**. You can keep using the other sites independently.
+## Privacy and site access
+
+No Detours needs access to change the layout of each site. It saves only your settings in Firefox on this device. It doesn’t log your browsing or send personal data anywhere. [Privacy policy](PRIVACY.md)
+
+<details>
+<summary><strong>A site still looks the same</strong></summary>
+
+1. Open **No Detours** in Firefox’s extensions menu. If you see **Access needed**, select the site’s name, choose **Request access** and allow it in Firefox.
+2. Check that the site is switched on. You can also review access in `about:addons` under **No Detours → Permissions**.
+3. Reload the page. Each site works independently, so you can leave the others off.
+
+No Detours runs on HTTPS pages at `x.com`, `www.youtube.com`, `www.instagram.com` and `www.reddit.com`. It skips embedded YouTube players and Instagram posts. YouTube Music, Studio and old.reddit.com are outside its scope.
+
+Sites try different layouts, so some suggestions may still appear. [Report a problem](https://github.com/galind/no-detours/issues) with the site, page type, language and what you expected to see. Leave out private account details.
+
+</details>
 
 ## Development
 
-Use Node.js 24 (see `.nvmrc`), npm and a current desktop Firefox. Set `FIREFOX_BIN` if Firefox is outside the standard macOS location or missing from your PATH.
+Use Node.js 24, npm and desktop Firefox. The tests run in temporary Firefox profiles.
 
 ```sh
 npm ci
 npm run check
 ```
 
+<details>
+<summary><strong>Build, test and preview commands</strong></summary>
+
+Use the Node.js version in [`.nvmrc`](.nvmrc). Set `FIREFOX_BIN` if Firefox is outside the standard macOS location or missing from your PATH.
+
 | Command                              | Result                                                                      |
 | ------------------------------------ | --------------------------------------------------------------------------- |
 | `npm run dev`                        | Unpacked build with source maps in `dist/`                                  |
 | `npm run watch`                      | Rebuild the development version on source changes                           |
 | `npm run preview`                    | Capture the overview and each site in both themes in `artifacts/`           |
-| `npm run preview -- --amo`           | Capture the Firefox Add-ons popup screenshots and 128 px icon locally       |
+| `npm run preview -- --amo`           | Capture the Firefox Add-ons gallery and icons locally                       |
 | `npm run preview -- --live`          | Also check a public X profile at five widths and save screenshots           |
 | `npm run preview -- --youtube`       | Also check public YouTube Home, search and watch layouts                    |
 | `npm run preview -- --instagram`     | Also check Instagram sign-in and a public profile                           |
@@ -144,11 +113,12 @@ npm run check
 | `npm run test:playback`              | Compare signed-out YouTube playback with and without the extension          |
 | `npm run check`                      | Check formatting, lint, imports, types, build and run the tests             |
 
-Tests and previews run in headless Firefox with temporary profiles. Only the optional `--live`, `--youtube`, `--instagram` and `--reddit` previews and `test:playback` visit public pages. All run signed out. See [Contributing](CONTRIBUTING.md) for browser checks and signing.
+Tests and previews run in headless Firefox with temporary profiles. Only the optional `--live`, `--youtube`, `--instagram` and `--reddit` previews and `test:playback` visit public pages. All run signed out. See [Contributing](CONTRIBUTING.md) for browser checks and signing. Before merging, [choose a release](CONTRIBUTING.md#releasing-an-unsigned-preview).
 
-Before merging a PR into `main`, [choose a release](CONTRIBUTING.md#releasing-an-unsigned-preview). Apply one GitHub label (`patch`, `minor` or `major`) or check **No release** in the PR description and leave all three labels off. Adding a label after merge has no effect.
+</details>
 
-### Testing unsigned previews
+<details>
+<summary><strong>Testing unsigned previews</strong></summary>
 
 Use a separate Firefox profile for temporary builds. For everyday use, [install the signed version from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/no-detours/).
 
@@ -158,18 +128,8 @@ Use a separate Firefox profile for temporary builds. For everyday use, [install 
 
 To try an unreleased change, extract the **development snapshot** named `no-detours-dev-<short-sha>.zip` from a successful [CI run](https://github.com/galind/no-detours/actions/workflows/ci.yml) and follow steps 2 and 3. Include the 12-character commit ID when reporting a problem. The manifest may still show the last release version.
 
-GitHub releases and [submissions to Mozilla](CONTRIBUTING.md#submitting-to-firefox-add-ons) are separate. A maintainer can verify and submit a published release from GitHub Actions, then [preview and sync the public listing](CONTRIBUTING.md#syncing-the-firefox-add-ons-listing) after Mozilla approval.
+GitHub previews and [submissions to Mozilla](CONTRIBUTING.md#submitting-to-firefox-add-ons) are separate. After Mozilla approves a release, a maintainer can [preview and sync the listing](CONTRIBUTING.md#syncing-the-firefox-add-ons-listing).
 
-## Limits
+</details>
 
-Reddit’s feed picker varies by account and language. No Detours recognizes English, Spanish and Catalan tab labels. It leaves unfamiliar controls alone and skips switching if you start interacting first. Some recommendations and counts may remain in other layouts.
-
-Instagram can change or ignore the Following address. No Detours requests it once on a plain Home visit or when you select a recognized Home shortcut. If you start interacting before Home finishes loading, the automatic switch is canceled. While an editor you’ve typed in remains on the page, Instagram handles Home so it can protect your draft. No Detours leaves explicit feed choices such as Favorites alone. If Instagram serves a different feed, some suggested posts can still appear. The extension never builds a list of people you follow.
-
-YouTube tests different layouts. Unrecognized shelves may remain. If the countdown lacks a recognizable Cancel button or the player advances immediately, the next video may still play. YouTube also controls what happens after the last item in a playlist or queue and may play a recommendation. The extension leaves YouTube’s ranking, player settings, network requests and video streams alone. The extra shortcut and comment labels support English, Spanish and Catalan, with English as the fallback.
-
-X varies its UI by language, account and rollout. No Detours uses native controls and recognized labels in the current and older layouts. It leaves unfamiliar controls alone. It cannot identify every unlabelled ad or recommendation. Reposts and replies from followed accounts may still introduce other authors. Recent is X’s own sort, so pinned posts and conversations may appear out of sequence.
-
-If you're already using a control or a dialog is open, No Detours may skip switching feeds or sorting to preserve your focus. If X cannot switch from For You, the active tab stays visible so you can tell which feed you're reading.
-
-Licensed under the [MIT License](LICENSE).
+[Contributing](CONTRIBUTING.md) · [Releases](https://github.com/galind/no-detours/releases) · [Report a problem](https://github.com/galind/no-detours/issues) · [MIT License](LICENSE)

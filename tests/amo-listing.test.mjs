@@ -126,8 +126,14 @@ function fixture() {
 test("dry run compares public v5 shapes and explains the four-site version gate", async () => {
   const mock = fixture();
   const { addon, policy } = mock;
-  assert.ok(actual.publicVersion.localeCompare("0.7.0", "en", { numeric: true }) >= 0);
-  assert.match(listing.fields.description, /Reddit/);
+  assert.ok(actual.publicVersion.localeCompare("0.8.0", "en", { numeric: true }) >= 0);
+  for (const site of ["X", "YouTube", "Instagram", "Reddit"]) {
+    assert.ok(actual.fields.summary.includes(site), `Missing ${site} in the listing summary`);
+  }
+  assert.deepEqual(
+    actual.screenshots.map(({ file }) => file.name),
+    ["overview.png", "settings.png", "youtube.png", "help.png"],
+  );
   assert.match(listing.privacy, /Access to Reddit/);
   assert.doesNotMatch(listing.fields.description, /reviewers|npm ci/);
   addon.current_version = { ...current, version: "0.6.2" };

@@ -17,7 +17,7 @@ export async function until(check, description) {
   assert.fail(description);
 }
 
-async function fixture(t, temp, html, background, site) {
+async function fixture(t, temp, html, background, site, version) {
   const server = createServer((_req, res) => {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.end(html);
@@ -30,6 +30,7 @@ async function fixture(t, temp, html, background, site) {
   await cp("dist", extension, { recursive: true });
   // Only the test copy can run on loopback and open its popup in a separate tab.
   const testManifest = structuredClone(manifest);
+  testManifest.version = version;
   const script = testManifest.content_scripts.find((entry) => entry.js.includes(`${site}.js`));
   script.matches.push("http://127.0.0.1/*");
   if (script.exclude_matches) {
@@ -52,7 +53,13 @@ async function fixture(t, temp, html, background, site) {
 export async function firefox(
   t,
   html,
-  { dark = false, background = false, site = "x", stock = false } = {},
+  {
+    dark = false,
+    background = false,
+    site = "x",
+    stock = false,
+    fixtureVersion = manifest.version,
+  } = {},
 ) {
   const temp = await mkdtemp(join(tmpdir(), "no-detours-"));
   let child;
@@ -68,7 +75,7 @@ export async function firefox(
   });
   const local = html !== undefined;
   const { origin, extension } = local
-    ? await fixture(t, temp, html, background, site)
+    ? await fixture(t, temp, html, background, site, fixtureVersion)
     : { extension: join(process.cwd(), "dist") };
   await writeFile(
     join(temp, "user.js"),
