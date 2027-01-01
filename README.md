@@ -2,7 +2,13 @@
 
 **Browse what you came for.**
 
-No Detours is a Firefox extension for YouTube, X, Instagram and Reddit. Search YouTube without a wall of recommendations. Open X on Following with Recent selected when available. Catch up on Instagram through Following and Messages. Read Reddit threads without a sidebar of related posts.
+[**Add No Detours to Firefox**](https://addons.mozilla.org/en-US/firefox/addon/no-detours/) · Desktop Firefox 140 or newer
+
+Search YouTube without a wall of recommendations. Open X on Following with Recent selected when available. Catch up on Instagram through Following and Messages.
+
+Choose **Add to Firefox** on the listing, confirm the permissions and reload any open tabs on those sites. Open **No Detours** from the extensions menu to change your settings. Firefox keeps the extension installed across restarts and updates it automatically by default.
+
+**Reddit support starts in 0.7.0.** This README shows the latest code. Check the [Firefox Add-ons version history](https://addons.mozilla.org/en-US/firefox/addon/no-detours/versions/) to see which version is available.
 
 <p>
   <picture>
@@ -112,18 +118,6 @@ No Detours runs on HTTPS pages at `x.com`, `www.youtube.com`, `www.instagram.com
 
 **Upgrading?** [Updates can leave new site access ungranted](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions#requested_permissions_and_user_prompts). If a site shows **Access needed**, select the site and choose **Request access**. Allow the host in Firefox and reload that site. You can also restore access from `about:addons` under **No Detours → Permissions**. You can keep using the other sites independently.
 
-## Try it in Firefox
-
-Use a separate test profile without other YouTube customization extensions to compare the preview with the native site.
-
-1. Download the **unsigned preview** named `no-detours-X.Y.Z.zip` from [Releases](https://github.com/galind/no-detours/releases) and extract it into a folder. You can also [build it locally](#development).
-2. In Firefox desktop 140 or newer, open `about:debugging#/runtime/this-firefox`. Choose **Load Temporary Add-on…** and select the extracted `manifest.json` or your local `dist/manifest.json`.
-3. Open or reload [YouTube](https://www.youtube.com/), [X Home](https://x.com/home), [Instagram](https://www.instagram.com/) or [Reddit](https://www.reddit.com/). Allow access to the site if prompted. Find **No Detours** in the extensions menu and pin it if you like.
-
-Each release includes a matching `.zip.sha256` file. To verify the download, put both files in the same folder and run `shasum -a 256 -c no-detours-X.Y.Z.zip.sha256` there, replacing `X.Y.Z` with the version. [Temporary installs](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) last until Firefox restarts. A persistent install in release Firefox requires a Mozilla-signed XPI.
-
-To try an unreleased change, download the **development snapshot** named `no-detours-dev-<short-sha>.zip` from a successful [CI run](https://github.com/galind/no-detours/actions/workflows/ci.yml). Its manifest may still show the last release version. Include the 12-character commit ID from the filename when reporting a problem.
-
 ## Development
 
 Use Node.js 24 (see `.nvmrc`), npm and a current desktop Firefox. Set `FIREFOX_BIN` if Firefox is outside the standard macOS location or missing from your PATH.
@@ -152,6 +146,18 @@ npm run check
 Tests and previews run in headless Firefox with temporary profiles. Only the optional `--live`, `--youtube`, `--instagram` and `--reddit` previews and `test:playback` visit public pages. All run signed out. See [Contributing](CONTRIBUTING.md) for browser checks and signing.
 
 Before merging a PR into `main`, [choose a release](CONTRIBUTING.md#releasing-an-unsigned-preview). Apply one GitHub label (`patch`, `minor` or `major`) or check **No release** in the PR description and leave all three labels off. Adding a label after merge has no effect.
+
+### Testing unsigned previews
+
+Use a separate Firefox profile for temporary builds. For everyday use, [install the signed version from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/no-detours/).
+
+1. Download `no-detours-X.Y.Z.zip` and its matching `.zip.sha256` file from [GitHub Releases](https://github.com/galind/no-detours/releases). In the download folder, run `shasum -a 256 -c no-detours-X.Y.Z.zip.sha256` with the actual version, then extract the verified ZIP. For a local build, run `npm run dev` instead.
+2. Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on…** and select the extracted `manifest.json` or your local `dist/manifest.json`.
+3. Open or reload the site you want to test. [Temporary installs](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) last until Firefox restarts.
+
+To try an unreleased change, extract the **development snapshot** named `no-detours-dev-<short-sha>.zip` from a successful [CI run](https://github.com/galind/no-detours/actions/workflows/ci.yml) and follow steps 2 and 3. Include the 12-character commit ID when reporting a problem. The manifest may still show the last release version.
+
+GitHub releases and [submissions to Mozilla](CONTRIBUTING.md#submitting-to-firefox-add-ons) are separate. A maintainer can verify and submit a published release from GitHub Actions.
 
 ## Limits
 

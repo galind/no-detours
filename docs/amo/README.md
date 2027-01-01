@@ -1,31 +1,34 @@
 # Firefox Add-ons listing
 
-Use the [verified package and matching source ZIP](../../CONTRIBUTING.md#manual-mozilla-signing). Keep the existing ID `no-detours@galind.github.io` for updates. Nothing in this folder runs in the extension.
+[No Detours is listed on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/no-detours/). Use the [Firefox Add-ons workflow](../../CONTRIBUTING.md#submitting-to-firefox-add-ons) to submit updates under the existing ID `no-detours@galind.github.io`. Nothing in this folder runs in the extension.
 
 ## Submission
 
-1. Sign in with the publishing Mozilla account. Enable [two-step authentication](https://blog.mozilla.org/addons/2021/03/11/two-factor-authentication-required-for-extension-developers/), save recovery codes privately and check the public developer name. Review the [distribution agreement](https://extensionworkshop.com/documentation/publish/firefox-add-on-distribution-agreement/).
-2. Check [My Add-ons](https://addons.mozilla.org/developers/addons) first. If No Detours is there, including as an unlisted add-on, choose **Manage Status & Versions → Upload a New Version**. Use a release newer than previous uploads. [Listed and unlisted versions share the same numbers](https://blog.mozilla.org/addons/2017/01/26/mixing-listed-and-unlisted-on-amo/). Only [submit a new add-on](https://addons.mozilla.org/developers/addon/submit/) for a previously unused ID. Choose **On this site** for public distribution.
-3. Upload `no-detours-X.Y.Z.zip` as the extension. Select **Firefox for desktop** for the initial listing. Android testing is still pending. Choose **Yes** for source code and upload `no-detours-X.Y.Z-source.zip` separately. Inspect Mozilla's validation results.
-4. Enter the listing details below. Add the reviewer notes and any required test access privately. Mozilla's [submission policy](https://extensionworkshop.com/documentation/publish/add-on-policies/) requires testing credentials for functionality that needs an account. Use dedicated, permitted test accounts for signed-in checks. Keep personal credentials, cookies and recovery codes out of all submissions, files and issues.
-5. Review and submit. Add the artwork and captions in **Edit Listing** if the initial form omits them. Monitor the submission email and Developer Hub for review requests.
-6. Once listed, install from the public page in a clean desktop profile. Check the version, restart persistence, site permissions and settings. Link the confirmed listing in the project README. Keep GitHub ZIPs identified as unsigned previews.
+For a manual update, use the [verified package and matching source ZIP](../../CONTRIBUTING.md#manual-mozilla-signing).
+
+1. Open [My Add-ons](https://addons.mozilla.org/developers/addons) and choose **No Detours → Manage Status & Versions → Upload a New Version**. Use a newer version than previous uploads. [Listed and unlisted versions share the same numbers](https://blog.mozilla.org/addons/2017/01/26/mixing-listed-and-unlisted-on-amo/).
+2. Upload `no-detours-X.Y.Z.zip` as the extension. Choose **Yes** for source code and upload `no-detours-X.Y.Z-source.zip` separately. Inspect Mozilla’s validation results and enter the release notes.
+3. Add any required reviewer information privately, then submit. Monitor the submission email and Developer Hub for review requests.
+
+For either route, supply required test access privately in Developer Hub under Mozilla’s [submission policy](https://extensionworkshop.com/documentation/publish/add-on-policies/). Use dedicated, permitted test accounts. Keep personal credentials, cookies and recovery codes out of submissions, workflow inputs, files and issues.
+
+After approval, check the version, restart persistence, site permissions and settings in a clean desktop Firefox profile. Use **Edit Listing** for the public copy and screenshots below. Match the features to the published version. Android testing is still pending.
 
 ## Public details
 
-| Field              | Value                                                                  |
-| ------------------ | ---------------------------------------------------------------------- |
-| Name               | No Detours                                                             |
-| Preferred URL slug | `no-detours` if available                                              |
-| Default language   | English (US)                                                           |
-| Categories         | Appearance, Social & Communication                                     |
-| License            | MIT                                                                    |
-| Homepage           | https://github.com/galind/no-detours                                   |
-| Support website    | https://github.com/galind/no-detours/issues                            |
-| Privacy policy     | Paste the [privacy policy](../../PRIVACY.md) for the submitted version |
-| Data collection    | None                                                                   |
-| Payment required   | No                                                                     |
-| Experimental       | No                                                                     |
+| Field            | Value                                                                  |
+| ---------------- | ---------------------------------------------------------------------- |
+| Name             | No Detours                                                             |
+| URL slug         | `no-detours`                                                           |
+| Default language | English (US)                                                           |
+| Categories       | Appearance, Social & Communication                                     |
+| License          | MIT                                                                    |
+| Homepage         | https://github.com/galind/no-detours                                   |
+| Support website  | https://github.com/galind/no-detours/issues                            |
+| Privacy policy   | Paste the [privacy policy](../../PRIVACY.md) for the submitted version |
+| Data collection  | None                                                                   |
+| Payment required | No                                                                     |
+| Experimental     | No                                                                     |
 
 ### Summary
 
